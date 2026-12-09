@@ -35,6 +35,7 @@ _Last reviewed: 2026-12-09._
 ## 1. Get papers (download + prepare)
 | | |
 |---|---|
+| QR links | [2026-12-09 QR codes follow the real source](updates/2026-12-09-sync-sources-qr.md): `data/download_sources.json`; `tools/find_sources.py` for older papers |
 | Last change | [2026-12-09 British Student Room source](updates/2026-12-09-edexcel-bsr-source.md): read first for 4CH1, 4MA1, IAL; PMT fallback. BSR's file server is unreliable. |
 | Files | `studio_worker.py` (papers routes), `core/papers.py`, `core/maths_papers.py`, `core/edexcel_chem_*_papers.py`, `core/pipeline.py`, `core/extract.py` |
 | Works | Real use: 0620 (200 papers), 0610 (70), 9700 (130), 9990 (184), 4CH1 (44), YCH11 (101), 9CH0/8CH0 (47). |
