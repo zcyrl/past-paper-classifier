@@ -35,12 +35,15 @@ screen or step that broke and start in its files.
 
 **What:** a single HTTP server on port 8500. It serves the UI files and fonts, answers `/api/hub` (the home-screen
 list) and proxies every `/api/s/<subject>/…` call to that subject's worker, starting the worker on demand.
+It also answers `/api/extract/…` itself (the PDF extractor is not tied to a subject): upload, list, cancel,
+dismiss, zip, file, open folder, delete.
 Each subject runs in its own process because `core/config.py` reads the subject once at import time.
 
 | File | Role |
 |---|---|
 | `studio.py` | Server, worker lifecycle (`ensure_worker`, `stop_all`) and hub payload (`hub_payload`). |
 | `core/subjects.py` | **The one list of subjects:** code, board, level, folder, port, syllabus PDF, links. |
+| `core/extract_service.py` | PDF extractor jobs for the Studio: saves uploads, runs `tools/pdf_extract.py --progress-json` in its own process (one at a time), lists finished extractions from `output/extracted/`, zips and serves their files (never outside that folder). |
 
 ## 3. Subject worker (the API)
 
@@ -143,3 +146,5 @@ Theme: `.streamlit/config.toml`. Keep it working, but build new features in the 
 `subjects/<key>/data/`: `papers/` (PDFs), `classifier.db` (questions + your fixes), `clean_v*/` and `cache/`
 (rebuilt automatically), `covers/`, `thresholds/`, `build_settings.json`, `studio_activity.jsonl`.
 `subjects/<key>/output/`: built booklets and tests. Physics 0625 uses the top-level `data/` and `output/`.
+`output/extracted/`: PDF extractor results from the Studio (`<name>/<name>.md`, `images/`, `<name>.json`), and the
+uploaded PDFs in `output/extracted/_uploads/` until their extraction is deleted.

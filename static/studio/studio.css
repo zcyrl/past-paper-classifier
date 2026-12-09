@@ -820,3 +820,43 @@ details.fold > .fold-body { padding: 18px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------------------------------------------------- PDF extractor (Tools) */
+.xp-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 30px 20px; border: 1.5px dashed var(--border); border-radius: 12px; cursor: pointer;
+  color: var(--ink); background: var(--surface-2); transition: border-color 0.15s, background 0.15s;
+}
+.xp-drop:hover, .xp-drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.xp-drop .muted { font-size: 12.5px; }
+.xp-options { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-end; }
+.xp-job { display: flex; flex-direction: column; gap: 7px; padding: 10px 0; border-top: 1px solid var(--border); }
+.xp-job:first-of-type { border-top: 0; }
+.xp-name { font-family: var(--serif); font-size: 15px; overflow-wrap: anywhere; }
+.xp-state { font-size: 12.5px; }
+.xp-state .attn { color: var(--danger); }
+.xp-actions { display: flex; gap: 8px; }
+.q-row.xp-row { grid-template-columns: minmax(0, 1fr) auto; }
+.q-row.xp-row .q-actions { padding-right: 18px; }
+.q-links .attn { color: var(--warn); font-weight: 600; cursor: help; }
+.xp-md {
+  max-height: 75vh; overflow: auto; padding: 4px 22px 22px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); font-family: var(--serif); font-size: 15px; line-height: 1.55; color: var(--ink);
+}
+.xp-md h2, .xp-md h3, .xp-md h4, .xp-md h5, .xp-md h6 { font-family: var(--serif); line-height: 1.25; margin: 1.1em 0 0.4em; }
+.xp-md h2 { font-size: 22px; } .xp-md h3 { font-size: 19px; } .xp-md h4 { font-size: 17px; } .xp-md h5, .xp-md h6 { font-size: 15.5px; }
+.xp-md p { margin: 0.5em 0; }
+.xp-md ul { margin: 0.4em 0; padding-left: 1.3em; }
+.xp-md li { margin: 0.2em 0; }
+.xp-md img { display: block; max-width: 100%; height: auto; margin: 10px 0; border-radius: 6px; background: #fff; }
+.xp-md blockquote { margin: 0.8em 0; padding: 4px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.xp-md .xp-table { overflow-x: auto; margin: 0.7em 0; }
+.xp-md table { border-collapse: collapse; font-size: 14px; }
+.xp-md th, .xp-md td { border: 1px solid var(--border); padding: 5px 9px; text-align: left; vertical-align: top; }
+.xp-md th { background: var(--surface-2); font-weight: 600; }
+.xp-md .xp-page {
+  margin: 22px 0 6px; padding-top: 8px; border-top: 1px dashed var(--border);
+  font-family: var(--ui); font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.xp-md a { color: var(--accent); }
+.paper-group-head.xp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

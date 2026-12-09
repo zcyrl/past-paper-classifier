@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -118,6 +119,18 @@ class StudioServer(unittest.TestCase):
         self.assertIn("subjects", data)
         self.assertIn("totals", data)
         self.assertTrue(all("code" in s and "questions" in s for s in data["subjects"]))
+
+    def test_extract_api_and_tools_entry(self):
+        status, body = self.get("/api/extract")
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertIn("jobs", data)
+        self.assertIn("extractions", data)
+        _, index = self.get("/")
+        self.assertIn(b'id="rail-tools"', index)
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            self.get("/api/extract/file/..%2F..%2Fstudio.py/x")
+        self.assertEqual(cm.exception.code, 404)
 
 
 if __name__ == "__main__":

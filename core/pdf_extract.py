@@ -1176,7 +1176,11 @@ class _Extractor:
         return md, pages_json, asdict(rep)
 
     def _header_md(self) -> list[str]:
-        md = [f"# {_esc(self.doc.metadata.get('title') or self.src.stem)}", "",
+        title = _norm(self.doc.metadata.get("title") or "")
+        # metadata titles are often leftovers: "Microsoft Word - task3.docx", "untitled", a file name
+        if not title or re.search(r"(?i)^(microsoft \w+ - |untitled)|\.(docx?|pptx?|xlsx?|indd|pdf|tex)$", title):
+            title = self.src.stem
+        md = [f"# {_esc(title)}", "",
               f"*Extracted from `{_esc(self.src.name)}`, {len(self.doc)} pages.*", ""]
         wanted = set(self.pages)
         toc = [t for t in self.doc.get_toc(simple=True) if t[2] in wanted]

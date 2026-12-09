@@ -150,6 +150,22 @@ Re-processing never overwrites topics you fixed by hand.
 If a download site changes its links, edit them in step 1 > "Download sources".
 
 
+PDF EXTRACTOR  (Tools -> PDF extractor, in the left rail)
+================================================================
+WHAT      Turns any PDF (notes, past papers, scans, notes printed from a phone) into Markdown: every heading,
+          paragraph, list, table and formula (H<sub>2</sub>O), with its pictures and diagrams saved as image files
+          and the words on each diagram listed under it. Repeated headers and footers are left out.
+USE       Drop PDFs on the box (or click it). They are extracted one after another; each shows "Page n of N".
+          OCR "Only where needed" reads scanned pages and phone prints; "On every page" forces it.
+          When done: View (read it here, with pictures), Download .zip (the .md, images/ and a .json),
+          Open folder, or the bin to delete it (the original PDF is never touched).
+SAVED IN  output/extracted/<name>/  inside the app folder.
+COMMAND   The same tool from a terminal:  python tools/pdf_extract.py <PDF or folder> -o <output folder>
+          (add --jobs 8 for long scanned PDFs; see python tools/pdf_extract.py --help).
+LIMITS    Formulas built from drawn fraction bars come out on one line. OCR cannot read tiny subscript labels
+          reliably (ΔH<sub>sol</sub> may come out as "ΔHs./θ").
+
+
 EDEXCEL MATHS 4MA1  (1H / 2H booklets)
 ================================================================
 START     Subject menu -> "Mathematics A 4MA1" card. Several subjects can be open at the same time.

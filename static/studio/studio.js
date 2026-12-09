@@ -251,6 +251,17 @@ async function handleRoute() {
     return;
   }
 
+  if (parts[0] === "tools") {
+    S.subject = null;
+    S.overview = null;
+    S.page = "extract";
+    document.title = "PDF extractor";
+    renderShell();
+    await loadExtract();
+    if (parts[2] && S.extract.view !== decodeURIComponent(parts[2])) await viewExtract(decodeURIComponent(parts[2]));
+    return;
+  }
+
   const key = parts[0];
   const validPages = ["papers", "topics", "build", "review", "test", "history"];
   const page = validPages.includes(parts[1]) ? parts[1] : "papers";
@@ -388,6 +399,17 @@ function renderShell() {
         </span>
       </button>`;
   }).join("");
+
+  // Tools (not tied to a subject)
+  const tools = $("rail-tools");
+  if (tools) {
+    tools.innerHTML = `
+      <button class="rail-item ${S.page === "extract" ? "active-solid" : ""}" onclick="goExtract()">
+        ${icon("file", 15)}
+        <span class="rail-item-body"><span class="rail-item-title">PDF extractor</span>
+          <span class="rail-item-sub">PDF to Markdown + pictures</span></span>
+      </button>`;
+  }
 
   // Workflow section when inside a subject
   const wfSec = $("rail-workflow-section");
@@ -2898,6 +2920,314 @@ document.addEventListener("keydown", (e) => {
     if (t) updateQuestion(cur.uid, { topic: t });
   }
 });
+
+// ------------------------------------------------------------------ PDF EXTRACTOR (Tools)
+// Upload PDFs, watch them being extracted (core/extract_service.py runs tools/pdf_extract.py), then view the
+// Markdown with its pictures, download it as a .zip or open its folder.
+S.extract = { data: null, ocr: "auto", keepRepeats: false, pageImages: false, uploading: [], view: null, viewMd: "", timer: null };
+
+function goExtract() {
+  location.hash = "#/tools/extract";
+}
+
+async function loadExtract() {
+  try {
+    S.extract.data = await api("/api/extract");
+  } catch (e) {
+    S.extract.data = { jobs: [], extractions: [], folder: "", error: e.message };
+  }
+  renderExtract();
+  scheduleExtractPoll();
+}
+
+function scheduleExtractPoll() {
+  const active = (S.extract.data?.jobs || []).some((j) => j.status === "queued" || j.status === "running");
+  if (active && !S.extract.timer && S.page === "extract") {
+    S.extract.timer = setInterval(pollExtract, 1500);
+  } else if ((!active || S.page !== "extract") && S.extract.timer) {
+    clearInterval(S.extract.timer);
+    S.extract.timer = null;
+  }
+}
+
+async function pollExtract() {
+  if (S.page !== "extract") return scheduleExtractPoll();
+  const before = (S.extract.data?.extractions || []).length;
+  try {
+    S.extract.data = await api("/api/extract");
+  } catch {
+    return;
+  }
+  const after = S.extract.data.extractions.length;
+  if (after > before) toast("Extraction finished");
+  updateExtractJobs();
+  if (after !== before) renderExtract();
+  scheduleExtractPoll();
+}
+
+function extractSummaryHtml(s) {
+  if (!s) return "";
+  const bits = [
+    [s.pages, "pages"], [s.headings, "headings"], [s.list_items, "list items"], [s.tables, "tables"],
+    [s.images, "pictures"], [s.figures, "diagrams"],
+  ].filter(([n]) => n).map(([n, l]) => `<span><strong>${Number(n).toLocaleString()}</strong> ${l}</span>`);
+  if (s.ocr_pages) bits.push(`<span class="tag tag-accent">OCR on ${s.ocr_pages} pages</span>`);
+  return bits.join("");
+}
+
+function extractJobsHtml() {
+  const jobs = S.extract.data?.jobs || [];
+  const up = S.extract.uploading;
+  if (!jobs.length && !up.length) return "";
+  const row = (j) => {
+    const pct = j.total ? Math.round((j.done / j.total) * 100) : 0;
+    let state, actions = "";
+    if (j.status === "queued") {
+      state = `<span class="muted">Waiting for the extraction before it to finish</span>`;
+      actions = `<button class="btn btn-sm btn-danger" onclick="cancelExtract('${j.id}')">Cancel</button>`;
+    } else if (j.status === "running") {
+      state = j.total ? `Page <strong>${j.done}</strong> of ${j.total}` : `<span class="muted">Opening the PDF…</span>`;
+      actions = `<button class="btn btn-sm btn-danger" onclick="cancelExtract('${j.id}')">${icon("stop", 13)} Stop</button>`;
+    } else {
+      state = j.status === "cancelled" ? `<span class="muted">Stopped</span>` : `<span class="attn">Failed: ${esc(j.error || "unknown error")}</span>`;
+      actions = `<button class="btn btn-sm" onclick="dismissExtract('${j.id}')">Dismiss</button>`;
+    }
+    return `
+      <div class="xp-job" data-xp-job="${j.id}">
+        <div class="row-between">
+          <strong class="xp-name">${esc(j.file)}</strong>
+          <span class="xp-actions">${actions}</span>
+        </div>
+        ${j.status === "running" || j.status === "queued" ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ""}
+        <div class="muted xp-state">${state}</div>
+      </div>`;
+  };
+  return `
+    <section class="card stack-sm" id="xp-jobs">
+      <div class="card-head"><h3 class="card-title">In progress</h3></div>
+      ${up.map((n) => `<div class="xp-job"><div class="row-between"><strong class="xp-name">${esc(n)}</strong><span class="spinner"></span></div><div class="muted xp-state">Uploading…</div></div>`).join("")}
+      ${jobs.map(row).join("")}
+    </section>`;
+}
+
+function updateExtractJobs() {
+  const box = $("xp-jobs");
+  const html = extractJobsHtml();
+  if (box && html) box.outerHTML = html;
+  else renderExtract();
+}
+
+function renderExtract() {
+  const d = S.extract.data || { jobs: [], extractions: [] };
+  const x = S.extract;
+  const done = d.extractions || [];
+  const list = done.map((e) => `
+    <div class="q-row xp-row">
+      <div class="q-body">
+        <h3 class="q-name"><button onclick="viewExtract(${jsArg(e.folder)})">${esc(e.folder)}</button></h3>
+        <div class="q-meta">${extractSummaryHtml(e.summary)}</div>
+        <div class="q-links">
+          <span class="muted">From ${esc(e.file)}, ${fmtTime(e.finished)}, ${fmtSize(e.size)}</span>
+          ${e.warnings?.length ? `<span class="attn" title="${esc(e.warnings.join("\n"))}">${e.warnings.length} ${e.warnings.length === 1 ? "warning" : "warnings"}</span>` : ""}
+        </div>
+      </div>
+      <div class="q-actions">
+        <button class="btn btn-sm btn-primary" onclick="viewExtract(${jsArg(e.folder)})">${icon("eye", 13)} View</button>
+        <a class="btn btn-sm" href="/api/extract/zip/${encodeURIComponent(e.folder)}" download>${icon("download", 13)} Download .zip</a>
+        <button class="btn btn-sm" onclick="openExtractFolder(${jsArg(e.folder)})">Open folder</button>
+        <button class="btn btn-sm btn-ghost btn-danger" title="Delete this extraction" onclick="deleteExtract(${jsArg(e.folder)})">${icon("trash", 13)}</button>
+      </div>
+    </div>`).join("");
+
+  $("view").innerHTML = `
+    <div class="view-inner">
+      <div class="index-intro">
+        <div class="stack-sm">
+          <h2 class="index-title">PDF extractor</h2>
+          <p class="page-lead">Turns a PDF into Markdown you can read, search and copy: every heading, paragraph, list, table and formula, with its pictures and diagrams saved next to it. Scanned pages, and notes printed from a phone, are read with OCR.</p>
+        </div>
+      </div>
+      ${d.error ? `<div class="alert alert-danger"><div>${esc(d.error)}</div></div>` : ""}
+      <section class="card stack">
+        <label class="xp-drop" id="xp-drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropExtractFiles(event)">
+          <input type="file" accept="application/pdf,.pdf" multiple onchange="uploadExtractFiles(this.files); this.value=''" hidden>
+          ${icon("file", 22)}
+          <strong>Drop PDFs here, or click to choose</strong>
+          <span class="muted">Several at once is fine: they are extracted one after another.</span>
+        </label>
+        <div class="xp-options">
+          <label class="field" style="max-width:260px">
+            <span class="field-label">Read text with OCR</span>
+            <select onchange="S.extract.ocr=this.value">
+              <option value="auto" ${x.ocr === "auto" ? "selected" : ""}>Only where needed (scans, phone prints)</option>
+              <option value="always" ${x.ocr === "always" ? "selected" : ""}>On every page</option>
+              <option value="never" ${x.ocr === "never" ? "selected" : ""}>Never</option>
+            </select>
+          </label>
+          <label class="check-row"><input type="checkbox" ${x.keepRepeats ? "checked" : ""} onchange="S.extract.keepRepeats=this.checked"> Keep headers and footers</label>
+          <label class="check-row"><input type="checkbox" ${x.pageImages ? "checked" : ""} onchange="S.extract.pageImages=this.checked"> Also save a picture of every page</label>
+        </div>
+      </section>
+      ${extractJobsHtml()}
+      ${x.view ? extractPreviewHtml() : ""}
+      <section class="paper">
+        <div class="stack-sm">
+          <div class="paper-group-head xp-head"><h2>Extractions<span>${done.length}</span></h2>
+            ${d.folder ? `<button class="btn btn-sm btn-ghost" onclick="openExtractFolder('')">Open the extractions folder</button>` : ""}</div>
+          <div class="paper-group">${list || `<div class="q-row empty"><div class="q-body"><span class="muted">Nothing extracted yet.</span></div></div>`}</div>
+        </div>
+      </section>
+    </div>`;
+}
+
+function dropExtractFiles(ev) {
+  ev.preventDefault();
+  $("xp-drop")?.classList.remove("over");
+  uploadExtractFiles(ev.dataTransfer.files);
+}
+
+async function uploadExtractFiles(fileList) {
+  const files = [...(fileList || [])].filter((f) => /\.pdf$/i.test(f.name));
+  if (!files.length) return toast("Choose PDF files", true);
+  const x = S.extract;
+  for (const f of files) {
+    x.uploading.push(f.name);
+    updateExtractJobs();
+    try {
+      const q = new URLSearchParams({ name: f.name, ocr: x.ocr, keep_repeats: x.keepRepeats ? "1" : "0", page_images: x.pageImages ? "1" : "0" });
+      await api(`/api/extract/upload?${q}`, { method: "POST", body: f });
+    } catch (e) {
+      toast(`${f.name}: ${e.message}`, true);
+    }
+    x.uploading.splice(x.uploading.indexOf(f.name), 1);
+    S.extract.data = await api("/api/extract");
+    updateExtractJobs();
+  }
+  scheduleExtractPoll();
+}
+
+async function cancelExtract(id) {
+  await api(`/api/extract/cancel/${id}`, { method: "POST" });
+  await loadExtract();
+}
+async function dismissExtract(id) {
+  await api(`/api/extract/dismiss/${id}`, { method: "POST" });
+  await loadExtract();
+}
+async function openExtractFolder(folder) {
+  try {
+    await api(`/api/extract/open${folder ? "/" + encodeURIComponent(folder) : ""}`, { method: "POST" });
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+async function deleteExtract(folder) {
+  if (!confirm(`Delete the extraction "${folder}"? The Markdown and its pictures are removed; the original PDF is not touched.`)) return;
+  await api(`/api/extract/${encodeURIComponent(folder)}`, { method: "DELETE" });
+  if (S.extract.view === folder) S.extract.view = null;
+  toast("Extraction deleted");
+  await loadExtract();
+}
+
+async function viewExtract(folder) {
+  try {
+    S.extract.viewMd = await api(`/api/extract/file/${encodeURIComponent(folder)}/${encodeURIComponent(folder)}.md`);
+    S.extract.view = folder;
+    renderExtract();
+    $("xp-preview")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+function closeExtractView() {
+  S.extract.view = null;
+  S.extract.viewMd = "";
+  renderExtract();
+}
+
+function extractPreviewHtml() {
+  const f = S.extract.view;
+  return `
+    <section class="card stack-sm" id="xp-preview">
+      <div class="card-head row-between">
+        <h3 class="card-title">${esc(f)}</h3>
+        <span class="row" style="gap:8px">
+          <a class="btn btn-sm" href="/api/extract/file/${encodeURIComponent(f)}/${encodeURIComponent(f)}.md" target="_blank">${icon("file", 13)} Raw Markdown</a>
+          <button class="btn btn-sm" onclick="copyExtractMd()">${icon("copy", 13)} Copy text</button>
+          <button class="btn btn-sm btn-ghost" onclick="closeExtractView()">Close</button>
+        </span>
+      </div>
+      <div class="xp-md">${mdToHtml(S.extract.viewMd, `/api/extract/file/${encodeURIComponent(f)}/`)}</div>
+    </section>`;
+}
+
+async function copyExtractMd() {
+  try {
+    await navigator.clipboard.writeText(S.extract.viewMd);
+    toast("Markdown copied");
+  } catch {
+    toast("Could not copy: use Raw Markdown instead", true);
+  }
+}
+
+// A small Markdown renderer for the extractor's own output (headings, paragraphs, nested lists, tables,
+// quotes, pictures, bold/italic and <sub>/<sup>). Everything else is shown as text, never as HTML.
+function mdInline(s, base) {
+  const keep = [];
+  const hold = (html) => `\u0001${keep.push(html) - 1}\u0002`;
+  s = s.replace(/\\([\\*_`|<>#\[\]])/g, (m, c) => hold(esc(c)));
+  s = s.replace(/<(\/?)(sub|sup)>/g, (m, sl, t) => hold(`<${sl}${t}>`));
+  s = s.replace(/&(lt|gt|amp);/g, (m, e) => hold(`&${e};`));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) =>
+    hold(`<img src="${esc(/^images\//.test(src) ? base + src.split("/").map(encodeURIComponent).join("/") : "")}" alt="${esc(alt)}" loading="lazy">`));
+  s = s.replace(/\[([^\]]+)\]\(#page-(\d+)\)/g, (m, txt, n) => hold(`<a href="javascript:void(0)" onclick="document.getElementById('xp-page-${n}')?.scrollIntoView({behavior:'smooth'})">`) + txt + hold("</a>"));
+  s = esc(s);
+  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+?)\*/g, "$1<em>$2</em>");
+  return s.replace(/\u0001(\d+)\u0002/g, (m, i) => keep[Number(i)]);
+}
+
+function mdToHtml(md, base) {
+  const lines = md.replace(/<!--[\s\S]*?-->/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    let m;
+    if (!line.trim()) { i++; continue; }
+    if ((m = line.match(/^<a id="page-(\d+)"><\/a>$/))) {
+      out.push(`<div class="xp-page" id="xp-page-${m[1]}">Page ${m[1]}</div>`);
+      i++;
+    } else if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+      const lv = Math.min(m[1].length + 1, 6);
+      out.push(`<h${lv}>${mdInline(m[2], base)}</h${lv}>`);
+      i++;
+    } else if (line.startsWith(">")) {
+      const block = [];
+      while (i < lines.length && lines[i].startsWith(">")) block.push(lines[i++].replace(/^> ?/, ""));
+      out.push(`<blockquote>${mdToHtml(block.join("\n"), base)}</blockquote>`);
+    } else if (/^\|.*\|\s*$/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      const cells = (r) => r.trim().slice(1, -1).split(/(?<!\\)\|/).map((c) => mdInline(c.trim(), base));
+      const body = rows.filter((r, k) => !(k === 1 && /^\|[\s\-:|]+\|$/.test(r.trim())));
+      const [head, ...rest] = body.map(cells);
+      out.push(`<div class="xp-table"><table><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    } else if (/^\s*- /.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*- /.test(lines[i])) {
+        const mm = lines[i++].match(/^(\s*)- (.*)$/);
+        items.push(`<li style="margin-left:${(mm[1].length / 2) * 1.4}em">${mdInline(mm[2], base)}</li>`);
+      }
+      out.push(`<ul>${items.join("")}</ul>`);
+    } else {
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|>|\||\s*- |<a id=)/.test(lines[i])) para.push(lines[i++]);
+      if (!para.length) { out.push(`<p>${mdInline(lines[i++], base)}</p>`); continue; }
+      out.push(`<p>${mdInline(para.join(" "), base)}</p>`);
+    }
+  }
+  return out.join("\n");
+}
 
 // ------------------------------------------------------------------ Boot
 // ------------------------------------------------------------------ KEEP SCROLL POSITION ON REDRAW

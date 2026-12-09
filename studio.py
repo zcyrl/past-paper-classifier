@@ -25,13 +25,14 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from core.subjects import HUB_PORT, SUBJECTS
+from core import extract_service
 
 STATIC = HERE / "static"
 STUDIO_DIR = STATIC / "studio"
@@ -370,6 +371,50 @@ class StudioHandler(BaseHTTPRequestHandler):
         except Exception as e:
             self._send(json.dumps({"error": f"Subject worker unreachable: {e}"}), "application/json", 502)
 
+    # ---- PDF extractor
+    def _json(self, obj, code=200):
+        return self._send(json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8", code)
+
+    def _extract_get(self, rest):
+        if not rest:
+            return self._json(extract_service.listing())
+        if rest[0] == "zip" and len(rest) == 2:
+            res = extract_service.zip_bytes(unquote(rest[1]))
+            if res is None:
+                return self._json({"error": "Not found"}, 404)
+            data, fname = res
+            return self._send(data, "application/zip",
+                              extra={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(fname)}"})
+        if rest[0] == "file" and len(rest) >= 3:
+            f = extract_service.file_path(unquote(rest[1]), "/".join(unquote(x) for x in rest[2:]))
+            if f is None:
+                return self._json({"error": "Not found"}, 404)
+            ctype = {".md": "text/markdown; charset=utf-8", ".json": "application/json; charset=utf-8",
+                     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}.get(
+                f.suffix.lower(), "application/octet-stream")
+            return self._send(f.read_bytes(), ctype)
+        return self._json({"error": "Not found"}, 404)
+
+    def _extract_post(self, rest, q):
+        if rest == ["upload"]:
+            name = (q.get("name") or [""])[0]
+            n = int(self.headers.get("Content-Length") or 0)
+            opts = {"ocr": (q.get("ocr") or ["auto"])[0] if (q.get("ocr") or ["auto"])[0] in ("auto", "always", "never") else "auto",
+                    "keep_repeats": (q.get("keep_repeats") or ["0"])[0] == "1",
+                    "page_images": (q.get("page_images") or ["0"])[0] == "1"}
+            try:
+                job = extract_service.add_upload(name, self.rfile, n, opts)
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+            return self._json(job)
+        if len(rest) == 2 and rest[0] in ("cancel", "dismiss"):
+            fn = extract_service.cancel if rest[0] == "cancel" else extract_service.dismiss
+            return self._json({"ok": fn(rest[1])})
+        if rest and rest[0] == "open":
+            ok = extract_service.open_folder(unquote(rest[1]) if len(rest) > 1 else None)
+            return self._json({"ok": ok}, 200 if ok else 404)
+        return self._json({"error": "Not found"}, 404)
+
     def do_GET(self):
         u = urlparse(self.path)
         path = u.path
@@ -381,6 +426,10 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/hub":
             return self._send(json.dumps(hub_payload(), ensure_ascii=False), "application/json; charset=utf-8")
+
+        # PDF extractor (core/extract_service.py)
+        if parts[:2] == ["api", "extract"]:
+            return self._extract_get(parts[2:])
 
         if path in ("/", "/index.html"):
             return self._send((STUDIO_DIR / "index.html").read_bytes(), MIME[".html"])
@@ -422,6 +471,8 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         parts = [p for p in u.path.split("/") if p]
+        if parts[:2] == ["api", "extract"]:
+            return self._extract_post(parts[2:], parse_qs(u.query))
         if len(parts) >= 3 and parts[0] == "api" and parts[1] == "s":
             return self._proxy("POST", parts[2], "/".join(parts[3:]), u.query)
         if len(parts) == 3 and parts[0] == "api" and parts[1] == "stop" and parts[2] in SUBJECTS:
@@ -432,6 +483,9 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_DELETE(self):
         u = urlparse(self.path)
         parts = [p for p in u.path.split("/") if p]
+        if parts[:2] == ["api", "extract"] and len(parts) == 3:
+            ok = extract_service.delete(unquote(parts[2]))
+            return self._send(json.dumps({"ok": ok}), "application/json", 200 if ok else 404)
         if len(parts) >= 3 and parts[0] == "api" and parts[1] == "s":
             return self._proxy("DELETE", parts[2], "/".join(parts[3:]), u.query)
         self._send(json.dumps({"error": "Not found"}), "application/json", 404)
