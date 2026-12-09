@@ -257,6 +257,44 @@ def _fits_in_gaps(small: "Line", host: "Line") -> bool:
     return total > 0 and hits <= max(0, total // 5)
 
 
+def _ocr_lines(page, dpi: int = 300, lang: str = "eng") -> list[Line]:
+    """OCR one page with the tesseract program (its TSV word boxes). About 4x faster than PyMuPDF's built-in
+    OCR on these pages. Words get evenly split character boxes: enough for line building and for putting
+    real symbols back (_inject_real_chars); OCR text never gets sub/superscripts anyway."""
+    import subprocess
+    pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
+    r = subprocess.run(["tesseract", "stdin", "stdout", "-l", lang, "--psm", "3", "tsv"],
+                       input=pix.tobytes("png"), capture_output=True, timeout=600)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.decode("utf-8", "replace").strip()[-300:] or f"tesseract exit {r.returncode}")
+    pr = page.rect
+    sx, sy = pr.width / pix.width, pr.height / pix.height
+    groups: dict[tuple, list] = {}
+    for row in r.stdout.decode("utf-8", "replace").splitlines()[1:]:
+        f = row.split("\t")
+        if len(f) < 12 or f[0] != "5" or not f[11].strip():
+            continue
+        left, top, w, h = (int(v) for v in f[6:10])
+        x0, y0 = pr.x0 + left * sx, pr.y0 + top * sy
+        groups.setdefault((f[2], f[3], f[4]), []).append((x0, y0, x0 + w * sx, y0 + h * sy, f[11].strip()))
+    lines = []
+    for words in groups.values():
+        words.sort()
+        y0 = min(w[1] for w in words)
+        y1 = max(w[3] for w in words)
+        size = y1 - y0
+        chars = []
+        for k, (wx0, wy0, wx1, wy1, text) in enumerate(words):
+            if k:
+                px1 = words[k - 1][2]
+                chars.append(Char(" ", (px1, y0, max(wx0, px1 + 0.1), y1), size, False, False, False, y1))
+            step = (wx1 - wx0) / max(len(text), 1)
+            for i, c in enumerate(text):
+                chars.append(Char(c, (wx0 + i * step, wy0, wx0 + (i + 1) * step, wy1), size, False, False, False, wy1))
+        lines.append(Line(chars))
+    return lines
+
+
 def _merge_lines(lines: list[Line]) -> list[Line]:
     """Put sub/superscripts back into the line they belong to, and join pieces of one line that PyMuPDF split."""
     horiz = [ln for ln in lines if ln.horizontal]
@@ -616,10 +654,8 @@ class _Extractor:
         A cluster is (bbox, curves, paths). Many curves in tiny clusters = ticks and crosses in ink."""
         pr = page.rect
         bullets, boxes, paths = [], [], []
-        try:
-            drawings = page.get_drawings()
-        except Exception as e:
-            self.report.warnings.append(f"page {page.number + 1}: drawings unreadable ({e})")
+        drawings = getattr(self, "_page_drawings", None)
+        if drawings is None:
             return [], [], [], 0
         for d in drawings:
             r = d["rect"]
@@ -895,18 +931,20 @@ class _Extractor:
         img_cover = sum(_area(i["bbox"]) for i in infos) / max(_area(tuple(pr)), 1)
         scanned = body_chars < 30 and img_cover > 0.5
         outlined = False
+        try:
+            self._page_drawings = page.get_drawings()   # read once, used here and by _drawings
+        except Exception as e:
+            self._page_drawings = None
+            self.report.warnings.append(f"page {pno}: drawings unreadable ({e})")
         if body_chars < 30 and not scanned:
-            try:
-                glyphs = sum(1 for d in page.get_drawings()
-                             if d.get("fill") is not None and d["rect"].width < 25 and d["rect"].height < 25)
-            except Exception:
-                glyphs = 0
+            glyphs = sum(1 for d in self._page_drawings or []
+                         if d.get("fill") is not None and d["rect"].width < 25 and d["rect"].height < 25)
             outlined = glyphs >= 30
         self.outlined_now = outlined
         if ((scanned or outlined) and self.ocr == "auto") or self.ocr == "always":
             if self.tesseract:
                 try:
-                    textpage = page.get_textpage_ocr(flags=_TEXT_FLAGS, language="eng", dpi=300, full=True)
+                    textpage = _ocr_lines(page)
                     self.report.ocr_pages.append(pno)
                 except Exception as e:
                     self.report.warnings.append(f"page {pno}: OCR failed ({e})")
@@ -923,7 +961,7 @@ class _Extractor:
             infos = []  # the scan itself is the page picture
 
         self.ocr_now = textpage is not None
-        raw = _raw_lines(page, textpage)
+        raw = textpage if self.ocr_now else _raw_lines(page)
         if self.ocr_now and outlined:
             _inject_real_chars(raw, _raw_lines(page))
         lines = _merge_ocr_rows(raw) if self.ocr_now else _merge_lines(raw)

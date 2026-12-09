@@ -55,6 +55,8 @@ page header bar/footer are dropped; drawn letters never count as "ink".
 `extract_pdf(jobs=…)` / `--jobs` splits the pages over worker processes (spawned, each with
 `OMP_THREAD_LIMIT=1`: one page takes ~1.5 s that way, but over 100 s when 8 multi-threaded Tesseracts fight over
 8 cores). Automatic for PDFs of 60+ pages. `progress=` callback and `--progress-json` for the Studio.
+OCR calls the `tesseract` program directly and reads its TSV word boxes (`_ocr_lines`): ~1.5 s per page instead of
+~8-25 s with PyMuPDF's built-in OCR on these pages. Each page's drawings are read once.
 
 ## Works
 Final run on 31 PDFs (1,332 pages), all OK, checked by a script: every image link exists, no text page is empty,
