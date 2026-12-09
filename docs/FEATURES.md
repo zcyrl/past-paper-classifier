@@ -51,6 +51,7 @@ _Last reviewed: 2026-12-09._
 | Auto | Every `topics.json` loads and has units. |
 | Not tested | Merge/rename topics, then re-sort, on a large library. Custom grouping save. |
 | Known issues | Questions still needing a topic: 9990 68, 9CH0 9, 9700 2, 4CH1 2. Shown in red on the home screen. |
+| 4CH1 accuracy | 94.9 % against hand labels of all 393 questions (`tools/eval_topics.py`), was 83.7 % · [update note](updates/2026-12-09-4ch1-booklets.md) |
 
 ## 3. Build booklet
 | | |

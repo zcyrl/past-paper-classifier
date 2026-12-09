@@ -2611,6 +2611,16 @@ class ChemEdexcelIGCSEAnalyzer(BaseAnalyzer):
         R(r"carboxylic\s+acids?|ethanoic\s+acid|\bvinegar|propanoic\s+acid|butanoic\s+acid|methanoic\s+acid", "Carboxylic acids", 8.5, ("p2",))
         R(r"\besters?\b|ethyl\s+ethanoate|esterification", "Esters", 9.0, ("p2",))
         R(r"\bpolymers?\b|\bmonomers?\b|repeat\s+unit|poly\(|\bpolyesters?\b|biopolyester|\bdiol\b|dicarboxylic", "Synthetic polymers", 9.0)
+        # --- added 2026-12-09 from a hand-labelled audit of all 393 4CH1 questions (tools/audit_4ch1.py) ---
+        R(r"(?:piece|lump)\s+of\s+(?:lithium|sodium|potassium|rubidium|caesium)\b(?!\s+(?:chloride|permanganate|hydroxide|carbonate|nitrate|sulfate|oxide|iodide|bromide))|\b(?:lithium|sodium|potassium|caesium)\s+(?:reacts?|is\s+added)\s+(?:with|to)\s+(?:cold\s+)?water|\btrough\b", "Group 1 (alkali metals)", 9.0)
+        R(r"changes?\s+in\s+(?:the\s+)?electron(?:ic)?\s+configurations?|in\s+terms\s+of\s+electrons[^.]{0,80}\bions?\b|form(?:s|ing)?\s+(?:the\s+)?ions\s+in|cations?\s+and\s+(?:the\s+)?anions?|ionic\s+compounds?", "Ionic bonding", 9.0)
+        R(r"methods?\s+(?:used\s+)?(?:to|in\s+the)\s+separat\w+|separation\s+of\s+mixtures|separate\s+(?:the\s+)?mixtures?|elements?,\s+(?:mixtures?|compounds?)\s+(?:and|or)\s+(?:mixtures?|compounds?)|(?:an?\s+)?element,\s+(?:an?\s+)?(?:mixture|compound)\s+or|represents?\s+a\s+mixture|name\s+a\s+(?:mixture|compound)|give\s+the\s+name\s+of\s+a\s+(?:mixture|compound)", "Elements, compounds and mixtures", 9.0)
+        R(r"(?:dry|pure)\s+crystals\s+of|prepare\s+(?:some\s+)?(?:\w+\s+){0,3}crystals|insoluble\s+salt|precipitat\w+\s+reaction", "Acids, bases and salt preparations", 8.5)
+        R(r"crystal[^.]{0,60}(?:placed|added|put)[^.]{0,60}(?:water|beaker)|spreads?\s+(?:out\s+)?throughout|two\s+processes\s+that\s+cause", "States of matter", 8.0)
+        R(r"organic\s+compounds?|displayed\s+formulae\s+of\s+(?:some|six|five|four|these)", "Introduction to organic chemistry", 7.0)
+        R(r"nitrogen\s+monoxide|car\s+engines?|percentage\s+composition\s+by\s+volume|mixture\s+of\s+(?:three\s+)?gases|noble\s+gas(?:es)?|group\s+0", "Gases in the atmosphere", 7.0)
+        R(r"hydrogen\s+peroxide[^.]{0,120}catalyst|catalyst[^.]{0,120}hydrogen\s+peroxide", "Rates of reaction", 8.0)
+        R(r"use\s+the\s+periodic\s+table\s+to\s+help|positions?\s+of\s+(?:some\s+)?elements\s+in\s+(?:part\s+of\s+)?the\s+periodic\s+table", "The Periodic Table", 8.0)
 
     def domain_adjust(self, normed, focus, stem, opts, scores, year, category, qnum):
         lead = stem[:340]
@@ -2675,6 +2685,103 @@ class ChemEdexcelIGCSEAnalyzer(BaseAnalyzer):
             boost("Esters", mul=0.5)
             boost("Carboxylic acids", mul=0.5)
             boost("Alcohols", mul=0.5)
+        # 11. Esters / esterification use the ⇌ sign: that makes them 4g, not 3c
+        if category == "p2" and re.search(r"\besters?\b|esterification", lead):
+            boost("Esters", 10.0)
+            boost("Reversible reactions and equilibria", mul=0.4)
+        # 12. An equilibrium question quotes ΔH: it stays 3c, not 3a
+        if re.search(r"equilibrium|⇌|\breversible", lead):
+            boost("Reversible reactions and equilibria", 8.0)
+            boost("Energetics", mul=0.5)
+        # 13. Separating mixtures is 1b even when the box lists "fractional distillation"
+        if re.search(r"separat\w+\s+(?:of\s+)?mixtures?|methods?\s+(?:used\s+)?(?:to|in\s+the)\s+separat", lead) \
+                and not re.search(r"crude\s+oil", lead):
+            boost("Elements, compounds and mixtures", 10.0)
+            boost("Crude oil", mul=0.35)
+        # 14. Preparing crystals of a salt: 2g, even though the first part asks for ion formulae
+        if re.search(r"crystals|pure,?\s+dry\s+sample", lead) and re.search(r"prepar\w*|make\s+(?:some\s+)?(?:dry\s+)?(?:\w+\s+)?crystals|obtain\s+(?:a\s+)?(?:pure\s+)?(?:dry\s+)?(?:sample|crystals)", lead) \
+                and not re.search(r"water\s+of\s+crystallisation|value\s+of\s+x|colourless\s+liquid", lead):
+            boost("Acids, bases and salt preparations", 8.0)
+            boost("Chemical formulae, equations and calculations", mul=0.6)
+            boost("Chemical tests", mul=0.6)
+        # 15. A Group 1 metal dropped into water: 2a, not 2f (the indicator) or 3a
+        if re.search(r"(?:piece|lump)\s+of\s+(?:lithium|sodium|potassium)(?!\s+(?:chloride|permanganate|hydroxide|carbonate|nitrate|sulfate|oxide))|\btrough\b", lead) or re.search(r"group\s+1|alkali\s+metals", lead):
+            boost("Group 1 (alkali metals)", 10.0)
+            boost("Acids, alkalis and titrations", mul=0.5)
+            boost("Energetics", mul=0.5)
+        # 16. Gases in air named in a box / pie chart: 2c, the 'carbon monoxide' option must not make it crude oil
+        if re.search(r"gases\s+in\s+(?:the\s+)?(?:air|atmosphere)|about\s+gases|names\s+of\s+some\s+gases", lead) \
+                and not re.search(r"crude\s+oil|fraction", lead):
+            boost("Gases in the atmosphere", 10.0)
+            boost("Crude oil", mul=0.3)
+        # 18. Electron changes when atoms form ions: 1f, not 1d (the shared words are "electronic configuration")
+        if re.search(r"electron(?:ic)?\s+configurations?|in\s+terms\s+of\s+electrons", normed) and \
+                re.search(r"form\w*\s+(?:the\s+)?ions|ionic\s+(?:compound|bond)|lose|gain|transfer", normed):
+            boost("Ionic bonding", 8.0)
+            boost("The Periodic Table", mul=0.55)
+        # 19. Getting salt (or water) out of a mixture is separation (1b), not salt preparation (2g) or a test (2h)
+        if re.search(r"mixture\s+of\s+(?:salt|sand|rock\s+salt)|(?:salt|sand)\s+and\s+(?:sand|salt|water)\b|obtain\s+pure\s+water|simple\s+distillation|fractional\s+distillation\s+(?:of|to\s+separate)\s+(?:a\s+)?(?:mixture|ethanol|water)", normed) \
+                and not re.search(r"crude\s+oil", normed):
+            boost("Elements, compounds and mixtures", 9.0)
+            boost("Acids, bases and salt preparations", mul=0.5)
+            boost("Chemical tests", mul=0.7)
+        # 17. Organic compounds shown as displayed formulae: 4a-4d, not the formula-counting topic 1e
+        if re.search(r"organic\s+compounds?|displayed\s+formulae", lead):
+            boost("Chemical formulae, equations and calculations", mul=0.6)
+            boost("Synthetic polymers", mul=0.7)
+
+    # ---------------------------------------------------------------- 4CH1: score by marks
+    # A 4CH1 question is one theme in several parts, (a) (b) (c) ..., each with its marks printed "(2)".
+    # Scoring the whole text lets a 1-mark aside in part (d) ("test for ...", "calculate the mass") outvote
+    # a 6-mark part (a). So each part is scored on its own, normalised, and weighted by its marks; the lead
+    # (the text before (a), usually "This question is about ...") counts as a part worth LEAD_MARKS.
+    LEAD_MARKS = 4.0
+    _PART_RE = re.compile(r"\(([a-h])\)(?=\s|[a-z(])")      # "(b) Calculate", "(b)calculate", "c10h16(a)", "(a)(i)"
+    _MARK_RE = re.compile(r"\((\d{1,2})\)")                   # "(2)" also when answer lines follow: "(2)1 2"
+    _ABOUT_RE = re.compile(r"this\s+(?:question|is\s+a\s+question)\s+is\s+about\s+([^.\n(]{3,80})")   # stop before part (a)
+
+    def score_text(self, text, year=None, category=None, qnum=None, explain=False):
+        whole = super().score_text(text, year=year, category=category, qnum=qnum, explain=explain)
+        if explain:
+            return whole
+        normed = self.normalize(text)
+        cuts, want = [], "a"                 # only (a), (b), (c) ... in order: "(g)" is also a state symbol
+        for m in self._PART_RE.finditer(normed):
+            if m.group(1) == want:
+                cuts.append(m.start())
+                want = chr(ord(want) + 1)
+        if len(cuts) < 2:
+            return whole
+        pieces = [(normed[:cuts[0]], self.LEAD_MARKS)]
+        for i, a in enumerate(cuts):
+            seg = normed[a:cuts[i + 1] if i + 1 < len(cuts) else len(normed)]
+            marks = sum(int(x) for x in self._MARK_RE.findall(seg)) or 1
+            pieces.append((seg, float(marks)))
+        vote: dict[str, float] = {}
+        for i, (seg, w) in enumerate(pieces):
+            if len(seg) < 25:
+                continue
+            sc = super().score_text(seg, year=year, category=category, qnum=qnum)
+            top = max(sc.values()) if sc else 0.0
+            if top < (10.0 if i == 0 else 4.0):   # a part with no real evidence doesn't vote; the lead needs a clear rule hit
+                continue
+            for t, v in sc.items():
+                if v > 0:
+                    vote[t] = vote.get(t, 0.0) + w * (v / top) ** 2
+        about = self._ABOUT_RE.search(normed[:300])
+        if about:
+            sc = super().score_text(about.group(1), year=year, category=category, qnum=qnum)
+            top = max(sc.values()) if sc else 0.0
+            if top >= 8.0:                        # only when "about ..." clearly names a topic (a rule-level hit)
+                for t, v in sc.items():
+                    if v > 0:
+                        vote[t] = vote.get(t, 0.0) + 2.0 * self.LEAD_MARKS * (v / top)
+        if not vote:
+            return whole
+        w_top = max(whole.values()) or 1.0
+        v_top = max(vote.values())
+        # final = 40 % whole-text evidence + 60 % mark-weighted part vote, on the whole-text scale
+        return {t: 0.4 * whole.get(t, 0.0) + 0.6 * w_top * vote.get(t, 0.0) / v_top for t in whole}
 
 
 # ---------------------------------------------------------------- Factory

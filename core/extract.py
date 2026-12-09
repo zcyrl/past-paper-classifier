@@ -64,7 +64,8 @@ EDEXCEL_CHEM_DIVIDER_RE = re.compile(
     re.I,
 )
 MS_LABEL_RE = re.compile(r"^(\d{1,2})\*?\s*(?:\(|$|\s)")
-MS_LABEL_EDX_RE = re.compile(r"^\*?(\d{1,2})\*?\s*(?:\(|[a-h](?:\(|$|\s)|$|\s)")
+# also "10ai" / "3bii" written without spaces or brackets (4CH1 June 2019)
+MS_LABEL_EDX_RE = re.compile(r"^\*?(\d{1,2})\*?\s*(?:\(|[a-h](?:[ivx]{1,4})?(?:\(|$|\s)|$|\s)")
 MCQ_KEY_RE = re.compile(r"(?<![\d.])(\d{1,2})\s+([ABCD])(?![A-Za-z])")
 
 
@@ -579,6 +580,34 @@ def _first_column_edge(page):
     return nxt[0] if nxt else None
 
 
+def _vertical_rules(page):
+    """Vertical table lines on a page as (x, y0, y1), for finding the column divider at a given height."""
+    out = []
+    h = page.rect.height
+    for d in page.get_drawings():
+        for it in d["items"]:
+            if it[0] == "l":
+                p1, p2 = it[1], it[2]
+                if abs(p1.x - p2.x) < 1.5 and abs(p1.y - p2.y) > 8:
+                    out.append((p1.x, min(p1.y, p2.y), max(p1.y, p2.y)))
+            elif it[0] == "re":
+                r = it[1]
+                if r.width < 2.5 and 8 < r.height < 0.9 * h:
+                    out.append((r.x0, r.y0, r.y1))
+    return out
+
+
+def _column_edge_at(rules, y, fallback):
+    """First divider of the table row at height y: tables on one page can start at different x
+    (4CH1 mark schemes), so only the lines that span this row count. Falls back to the page-wide edge."""
+    xs = sorted({round(x) for x, y0, y1 in rules if y0 - 2 <= y <= y1 + 2})
+    if len(xs) >= 2:
+        nxt = [x for x in xs if x > xs[0] + 8]
+        if nxt:
+            return nxt[0]
+    return fallback
+
+
 def extract_ms_theory(path: str, n_questions: int):
     """Map question number -> segments in the mark scheme."""
     src = clean_copy(path)
@@ -606,9 +635,11 @@ def extract_ms_theory(path: str, n_questions: int):
         # (e.g. the abbreviations list on 0580's first page) can sit further left than the question labels
         body = [L for L in inf.lines if not inf.headers or L.y0 > inf.headers[0][1]]
         minx = min(L.x0 for L in (body or inf.lines))
-        sep = _first_column_edge(doc[p]) if EDEXCEL else None
+        page_sep = _first_column_edge(doc[p]) if EDEXCEL else None
+        rules = _vertical_rules(doc[p]) if EDEXCEL else []
         ms_rx = MS_LABEL_EDX_RE if EDEXCEL else MS_LABEL_RE
         for L in sorted(inf.lines, key=lambda l: (round(l.y0, 1), l.x0)):
+            sep = _column_edge_at(rules, L.y0 + 3, page_sep) if EDEXCEL else None
             if sep is not None:
                 # Edexcel: a question number sits in the table's first column (left of its first divider),
                 # so numbers in the working column are never taken for labels
