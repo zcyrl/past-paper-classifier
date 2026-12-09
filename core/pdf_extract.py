@@ -651,7 +651,7 @@ class _Extractor:
     # ---- drawings -> bullets, text boxes and diagram regions
     def _drawings(self, page, table_boxes, lines):
         """Returns (bullet boxes, text boxes, diagram clusters, curves in tiny clusters).
-        A cluster is (bbox, curves, paths). Many curves in tiny clusters = ticks and crosses in ink."""
+        A cluster is (bbox, curves, paths, stroked paths). Many curves in tiny clusters = ticks and crosses in ink."""
         pr = page.rect
         bullets, boxes, paths = [], [], []
         drawings = getattr(self, "_page_drawings", None)
@@ -683,7 +683,7 @@ class _Extractor:
                 if inner and (cover >= 0.12 or sum(len(ln.plain) for ln in inner) >= 40):
                     boxes.append(box)
                     continue
-            paths.append((box, kinds, d.get("type") == "s"))
+            paths.append((box, kinds, d.get("type") in ("s", "fs")))
         figs, loose_curves = self._cluster(paths)
         return bullets, boxes, figs, loose_curves
 
@@ -694,6 +694,7 @@ class _Extractor:
         boxes = [list(p[0]) for p in paths]
         kinds = [list(p[1]) for p in paths]
         stroked = [p[2] for p in paths]
+        nstroked = [int(p[2]) for p in paths]
         counts = [1] * len(paths)
         changed = True
         while changed:
@@ -713,16 +714,18 @@ class _Extractor:
                         kinds[a] += kinds[b]
                         counts[a] += counts[b]
                         stroked[a] = stroked[a] and stroked[b]
+                        nstroked[a] += nstroked[b]
                         alive.discard(b)
                         changed = True
             boxes = [boxes[i] for i in sorted(alive)]
             kinds = [kinds[i] for i in sorted(alive)]
             counts = [counts[i] for i in sorted(alive)]
             stroked = [stroked[i] for i in sorted(alive)]
+            nstroked = [nstroked[i] for i in sorted(alive)]
         # loose curves: pen strokes (ticks, crosses) count fully; filled shapes (icons, logo letters) count
         # only in bulk, e.g. handwriting stored as outlines
         out, loose = [], 0.0
-        for box, ks, n, st in zip(boxes, kinds, counts, stroked):
+        for box, ks, n, st, ns in zip(boxes, kinds, counts, stroked, nstroked):
             w, h = box[2] - box[0], box[3] - box[1]
             curves = sum(k in ("c", "qu") for k in ks)
             if w < 20 or h < 20 or w * h < 1200:
@@ -734,7 +737,7 @@ class _Extractor:
                 continue  # a frame or a few rules
             if curves == 0 and lines == 0 and rects <= 12:
                 continue  # stacked boxes (highlight bars, cell shading)
-            out.append((tuple(box), curves, n))
+            out.append((tuple(box), curves, n, ns))
         return out, loose
 
     # ---- tables
@@ -991,7 +994,9 @@ class _Extractor:
         # in ink over typed text. Ink gets one picture of the whole page so the marks are not lost.
         figures, ink = [], loose_curves >= 40 and not outlined
         page_area = _area(tuple(pr))
-        for box, curves, n in clusters:
+        for box, curves, n, ns in clusters:
+            if outlined and ns < 2:
+                continue  # only filled shapes: letters drawn as shapes (header bar, titles), not a diagram
             cover = sum(_inter(ln.bbox, box) for ln in lines) / max(_area(box), 1)
             if cover > 0.18 or _area(box) > page_area * 0.6:
                 ink = ink or (curves >= 30 and not outlined)
