@@ -2900,6 +2900,56 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ------------------------------------------------------------------ Boot
+// ------------------------------------------------------------------ KEEP SCROLL POSITION ON REDRAW
+// Every screen redraws itself by replacing #view's HTML (e.g. Create a test redraws twice per topic click:
+// "checking..." then the result). Replacing the HTML creates new scroll boxes that start at the top, and the
+// short "checking..." version can also pull the page itself up. This wraps #view's innerHTML once so that,
+// while you stay on the same screen (same #hash), the page and every inner scroll box (topic lists, tables,
+// triage queue) come back where they were. Opening another screen still starts at the top.
+function scrollKeyedBoxes(root, visit) {
+  const seen = {};
+  for (const el of root.querySelectorAll("*")) {
+    if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) continue;
+    const base = el.id ? `#${el.id}` : `${el.tagName}.${el.className}`;
+    const n = (seen[base] = (seen[base] || 0) + 1);
+    visit(el, `${base}|${n}`);
+  }
+}
+function snapshotScroll(root) {
+  const snap = { screen: location.hash, top: root.scrollTop, boxes: {} };
+  scrollKeyedBoxes(root, (el, key) => {
+    if (el.scrollTop || el.scrollLeft) snap.boxes[key] = [el.scrollTop, el.scrollLeft];
+  });
+  return snap;
+}
+function restoreScroll(root, snap) {
+  if (!snap || snap.screen !== location.hash) return;
+  const apply = () => {
+    root.scrollTop = snap.top;
+    scrollKeyedBoxes(root, (el, key) => {
+      const pos = snap.boxes[key];
+      if (pos) [el.scrollTop, el.scrollLeft] = pos;
+    });
+  };
+  apply();
+  requestAnimationFrame(apply);            // again after pictures and fonts have taken their space
+}
+(function keepScrollOnRedraw() {
+  const view = $("view");
+  const native = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  let last = null;                          // the screen we last drew, to tell "redraw" from "new screen"
+  Object.defineProperty(view, "innerHTML", {
+    configurable: true,
+    get() { return native.get.call(view); },
+    set(html) {
+      const snap = last === location.hash ? snapshotScroll(view) : null;
+      native.set.call(view, html);
+      last = location.hash;
+      restoreScroll(view, snap);
+    },
+  });
+})();
+
 window.addEventListener("hashchange", handleRoute);
 setTheme(S.theme);
 handleRoute();

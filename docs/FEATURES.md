@@ -21,6 +21,7 @@ _Last reviewed: 2026-12-09._
 | Works | Home screen lists all 11 subjects grouped by board + level, with counts. Rail, light/dark/auto theme. |
 | Auto | Server answers `/`, `/api/hub`, CSS, JS and fonts. JS parses (`node --check`). Open fonts exist on disk and stay in the font stacks. |
 | Not tested | Inside the PyQt6 window (only checked in Chromium). Windows/macOS rendering. Narrow screens below 820 px. |
+| Fixes | [2026-12-09 keep scroll position on redraw](updates/2026-12-09-keep-scroll-on-select.md) (topic lists no longer jump to the top) |
 | Last change | [2026-12-09 Paper Sync theme](updates/2026-12-09-papersync-theme.md) (replaced the [exam-paper redesign](updates/2026-12-09-exam-paper-redesign.md)) |
 
 ## Launch, install, desktop window
