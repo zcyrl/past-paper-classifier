@@ -80,8 +80,8 @@ const S = {
     min_part_marks: 0,
     title: "",
     titleTouched: false,
-    author: "Eng. Omar Adel",
-    wm: "Eng. Omar Adel",
+    author: "",
+    wm: "",
     op: 0.08,
     order: "random",
     mix: false,
@@ -219,7 +219,7 @@ function resetSubjectLocalState() {
   S.topics = { data: null, tab: "include", advTab: "removed", lookGroup: null, customStart: null, customName: "Custom", customRows: null, yearInputs: {}, renameOld: "", renameNew: "", mergeSel: [], mergeName: "", removedRows: null, kwRows: null, testText: "", testRes: null };
   S.build = { data: null, settings: null, check: null, previewPage: "question", coverVersion: 0, checkTimer: null };
   S.review = { tab: "booklet", bookletName: null, which: "Questions", bookletPage: 1, bookletData: null, layout: "triage", qFilter: { category: null, topic: "(all)", paper: "(all)", show: "All", search: "", page: 1, per: 24 }, qData: null, selectedUid: null, showMs: true, thTheory: 0.80, thMcq: 0.85 };
-  S.test = { data: null, units: [], topics: [], topicFilter: "", papers: [], years: null, sessions: null, lengths: {}, minutes: 60, minutesTouched: false, difficulty: "any", strictness: "strict", use_thresholds: true, min_part_marks: 0, title: "", titleTouched: false, author: "Eng. Omar Adel", wm: "Eng. Omar Adel", op: 0.08, order: "random", mix: false, avoid_used: true, show_source: false, answer_sheet: true, instructions: "", seed: Math.floor(Date.now() / 1000) % 100000, plan: null, planLoading: false };
+  S.test = { data: null, units: [], topics: [], topicFilter: "", papers: [], years: null, sessions: null, lengths: {}, minutes: 60, minutesTouched: false, difficulty: "any", strictness: "strict", use_thresholds: true, min_part_marks: 0, title: "", titleTouched: false, author: "", wm: "", op: 0.08, order: "random", mix: false, avoid_used: true, show_source: false, answer_sheet: true, instructions: "", seed: Math.floor(Date.now() / 1000) % 100000, plan: null, planLoading: false };
   S.history = { data: null, tab: "booklets", confirmDelete: null, confirmDeleteTest: null, dlFilter: "all", dlSearch: "" };
   S.jobs = {};
 }
@@ -1589,11 +1589,11 @@ function renderBuild() {
             <div class="grid-2">
               <div class="field">
                 <span class="field-label">Name on cover and footer</span>
-                <input class="input" value="${esc(s.author)}" oninput="setBuild('author',this.value,false)" />
+                <input class="input" value="${esc(s.author)}" placeholder="Leave empty for no name" oninput="setBuild('author',this.value,false)" />
               </div>
               <div class="field">
                 <span class="field-label">Watermark text</span>
-                <input class="input" value="${esc(s.wm)}" oninput="setBuild('wm',this.value,false)" />
+                <input class="input" value="${esc(s.wm)}" placeholder="Leave empty for no watermark" oninput="setBuild('wm',this.value,false)" />
               </div>
             </div>
             <div class="field">
@@ -2369,8 +2369,8 @@ function renderTest() {
             <h3 class="card-title">4  Look and options</h3>
             <div class="grid-3">
               <div class="field"><span class="field-label">Test title</span><input class="input" value="${esc(t.title)}" oninput="S.test.title=this.value;S.test.titleTouched=true" /></div>
-              <div class="field"><span class="field-label">Name on paper</span><input class="input" value="${esc(t.author)}" oninput="S.test.author=this.value" /></div>
-              <div class="field"><span class="field-label">Watermark</span><input class="input" value="${esc(t.wm)}" oninput="S.test.wm=this.value" /></div>
+              <div class="field"><span class="field-label">Name on paper</span><input class="input" value="${esc(t.author)}" placeholder="Leave empty for no name" oninput="S.test.author=this.value" /></div>
+              <div class="field"><span class="field-label">Watermark</span><input class="input" value="${esc(t.wm)}" placeholder="Leave empty for no watermark" oninput="S.test.wm=this.value" /></div>
             </div>
             <div class="grid-3">
               <div class="field">

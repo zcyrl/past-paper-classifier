@@ -337,8 +337,8 @@ with st.container(border=True):
     diff_tag = "" if difficulty == "any" else f" ({D.DIFFICULTY_LABELS[difficulty].split(' (')[0]})"
     default_title = f"{INFO['code']} {INFO['name']} — {R.paper_names(chosen_papers)}{diff_tag} test"
     title = c1.text_input("Test title", default_title, key=f"ts_title_{'-'.join(lengths)}_{difficulty}")
-    author = c2.text_input("Name on the paper", "Eng. Omar Adel", **keep("ts_author"))
-    wm = c3.text_input("Watermark", "Eng. Omar Adel", **keep("ts_wm"))
+    author = c2.text_input("Name on the paper", "", **keep("ts_author"))
+    wm = c3.text_input("Watermark", "", **keep("ts_wm"))
     c1, c2, c3 = st.columns([1.4, 1, 1])
     order = c1.segmented_control(
         "Question order", ["random", "easy_to_hard", "hardest", "newest"], default="random", required=True,

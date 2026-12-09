@@ -58,7 +58,7 @@ def _header(page, w, title, sub, author):
     page.insert_text((w - 14 - tw, 19), author, fontsize=10, fontname="hebo", color=(1, 1, 1))
 
 
-def export_ms_images(qs, out_dir: Path, author="Eng. Omar Adel", zoom=2.2):
+def export_ms_images(qs, out_dir: Path, author="", zoom=2.2):
     """One PNG per question with its mark scheme (theory) or answer (MCQ). Returns {uid: path}."""
     out_dir.mkdir(parents=True, exist_ok=True)
     docs, done = {}, {}

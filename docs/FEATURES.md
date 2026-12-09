@@ -56,6 +56,7 @@ _Last reviewed: 2026-12-09._
 | Works | Real use: booklets on disk for 0620, 9700, 9990, YCH11, 9CH0. Live A4 proof on the Build screen. |
 | Auto | Compiles. |
 | Not tested | Building is not automated (needs real papers and takes minutes). QR "link" mode upload. Custom cover with a CMYK PDF source. |
+| Last change | [2026-12-09 empty name/watermark defaults](updates/2026-12-09-empty-name-defaults.md). A build with both boxes empty hasn't been run yet. |
 
 ## 4. Review & fix
 | | |

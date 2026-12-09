@@ -377,7 +377,7 @@ def watermark_size(text, W, H, fill=0.80):
 
 # ---------------------------------------------------------------- builders
 def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups=False,
-          author="Eng. Omar Adel", wm_text="Eng. Omar Adel", wm_opacity=0.10,
+          author="", wm_text="", wm_opacity=0.10,
           new_page_per_topic=True, title="IGCSE Physics 0625", out_dir: Path = OUTPUT,
           name_suffix="", with_cover=False, per_topic_numbers=True, show_also=True,
           divider_pages=True, qr_mode="off", qr_base_url="", require_ms=True, drop_removed=True,
