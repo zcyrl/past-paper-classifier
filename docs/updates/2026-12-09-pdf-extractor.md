@@ -45,6 +45,17 @@ Bugs found by running it on real PDFs, all fixed before this commit:
 - an off-page diagram region crashed PNG writing (9700 red-ink test): empty renders are skipped with a warning;
 - a no-break space touching the next letter was dropped ("offstraight").
 
+### Second commit: text drawn as shapes, parallel OCR
+Save My Exams notes printed to PDF from an iPhone ("iOS Quartz PDFContext") have every letter drawn as a shape;
+only a few symbols (Δ, θ) stay real text. Such pages ("outlined": under 30 characters of real text, 30+ small
+filled shapes) are now OCR'd like scans, but keep their pictures, tables and diagrams; the real Δ/θ characters
+replace OCR's guesses (`_inject_real_chars`: "AH" becomes ΔH); OCR pieces of one row are glued back
+(`_merge_ocr_rows`); headings come from line height relative to the page; bullets OCR misreads as "=" and the
+page header bar/footer are dropped; drawn letters never count as "ink".
+`extract_pdf(jobs=…)` / `--jobs` splits the pages over worker processes (spawned, each with
+`OMP_THREAD_LIMIT=1`: one page takes ~1.5 s that way, but over 100 s when 8 multi-threaded Tesseracts fight over
+8 cores). Automatic for PDFs of 60+ pages. `progress=` callback and `--progress-json` for the Studio.
+
 ## Works
 Final run on 31 PDFs (1,332 pages), all OK, checked by a script: every image link exists, no text page is empty,
 no unreadable glyphs, 98-100 % of each PDF's words are in the Markdown (the missing ones are the removed
@@ -54,16 +65,20 @@ no unreadable glyphs, 98-100 % of each PDF's words are in the Markdown (the miss
 - Cambridge 0610/22 M16 and 0620/22 M16, Edexcel WCH11 J19: labelled diagrams with their labels (W X Y Z, A-D).
 - 9990 / 9700 tests with handwriting fonts, red ink and examiner boxes.
 - A picture-only PDF: OCR text + page pictures.
+- Cambridge 9701 AS (583 p) and A2 (381 p) Save My Exams notes printed from an iPhone: all pages OCR'd with 8
+  jobs; Δ and θ restored. OCR still garbles tiny subscript labels (ΔH<sub>sol</sub> comes out "ΔHs./θ").
 
 ## Tested
-- Automated: `python -m unittest discover -s tests -v`: 24 tests OK (10 new in `tests/test_pdf_extract.py`).
+- Automated: `python -m unittest discover -s tests -v`: 26 tests OK (12 new in `tests/test_pdf_extract.py`,
+  including a page whose letters are drawn as shapes with a real Δ on it, and jobs=1 vs jobs=2 giving identical output).
 - Manual: read the Markdown for SME A2 pages 1-8 and 40-42 (formulas, tables, Worked Examples, bullets), the 9990
   marked test pages 1-2, 0610 page 3 and WCH11 page 5; looked at a contact sheet of the 0610 diagram PNGs.
 
 ## Not tested
 - Two-column layouts (code path only), rotated pages, right-to-left text, forms.
 - Equations made of drawn fraction bars / brackets come out flattened on one line.
-- OCR quality depends on Tesseract (`eng` only); headings and sub/superscripts are switched off on OCR pages.
+- OCR quality depends on Tesseract (`eng` only); sub/superscripts are not detected on OCR pages, and headings
+  on OCR pages come only from relative line height (scanned pages: no headings).
 - Very large PDFs: memory is per page, but the JSON for 400 pages is several MB.
 - Not in the Studio UI: command line only.
 

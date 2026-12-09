@@ -124,6 +124,7 @@ class Report:
     notes: int = 0
     ocr_pages: list = field(default_factory=list)
     scanned_without_ocr: list = field(default_factory=list)
+    outlined_pages: list = field(default_factory=list)   # text drawn as shapes, read with OCR
     unreadable_glyphs: int = 0
     warnings: list = field(default_factory=list)
     seconds: float = 0.0
@@ -295,6 +296,55 @@ def _merge_lines(lines: list[Line]) -> list[Line]:
     return merged + other
 
 
+def _inject_real_chars(ocr_lines: list[Line], real_lines: list[Line]):
+    """Pages printed from an iPhone keep a few symbols (Δ, θ, δ+) as real text while the letters become
+    shapes. OCR guesses those symbols ("AH" for ΔH). Put each real symbol in place of the OCR character(s)
+    it covers, or into the OCR line it sits on."""
+    for rl in real_lines:
+        for rc in rl.chars:
+            if rc.c.isspace():
+                continue
+            area = max((rc.x1 - rc.x0) * (rc.y1 - rc.y0), 0.1)
+            host, best = None, 0.0
+            for ln in ocr_lines:
+                if _vover(ln.bbox, (rc.x0, rc.y0, rc.x1, rc.y1)) > 0.3 and ln.x0 - 3 <= rc.x0 <= ln.x1 + 3:
+                    ov = _vover(ln.bbox, (rc.x0, rc.y0, rc.x1, rc.y1))
+                    if ov > best:
+                        host, best = ln, ov
+            if host is None:
+                continue
+            hits = [i for i, c in enumerate(host.chars)
+                    if not c.c.isspace() and _inter((c.x0, c.y0, c.x1, c.y1), (rc.x0, rc.y0, rc.x1, rc.y1)) > 0.3 * min(
+                        area, max((c.x1 - c.x0) * (c.y1 - c.y0), 0.1))]
+            new = Char(rc.c, (rc.x0, rc.y0, rc.x1, rc.y1), rc.size, False, False, False, rc.base)
+            if hits:
+                host.chars = host.chars[:hits[0]] + [new] + [c for i, c in enumerate(host.chars)
+                                                             if i > hits[0] and i not in hits]
+            else:
+                k = next((i for i, c in enumerate(host.chars) if c.x0 > rc.x0), len(host.chars))
+                host.chars.insert(k, new)
+            host.refresh()
+
+
+def _merge_ocr_rows(lines: list[Line]) -> list[Line]:
+    """OCR splits one printed line into pieces whose boxes overlap and start at slightly different heights.
+    Glue pieces of the same row back together, left to right, with a space between them."""
+    lines = sorted(lines, key=lambda l: l.x0)
+    out: list[Line] = []
+    for ln in lines:
+        for m in out:
+            if (_vover(ln.bbox, m.bbox) > 0.5 and ln.x0 >= m.x0
+                    and ln.x0 - m.x1 < max(m.size, ln.size) * 1.5):
+                c0 = ln.chars[0]
+                sp = Char(" ", (m.x1, c0.y0, m.x1 + 0.1, c0.y1), c0.size, False, False, False, c0.base)
+                m.chars = m.chars + [sp] + ln.chars
+                m.refresh()
+                break
+        else:
+            out.append(ln)
+    return out
+
+
 def _clean_chars(ln: Line):
     cs = ln.chars
     solid = [c for c in cs if not c.c.isspace()]
@@ -410,7 +460,7 @@ def _render_line(ln: Line, allow_bold: bool, scripts: bool = True) -> tuple[str,
 # --------------------------------------------------------------------------------------------- the extractor
 class _Extractor:
     def __init__(self, src: Path, out_root: Path, *, dpi=200, ocr="auto", keep_repeats=False,
-                 page_images=False, pages=None, tables=True, min_image=24, log=None):
+                 page_images=False, pages=None, tables=True, min_image=24, log=None, progress=None):
         self.src = src
         self.doc = pymupdf.open(str(src))
         if self.doc.needs_pass:
@@ -425,11 +475,14 @@ class _Extractor:
         self.tables = tables
         self.min_image = min_image
         self.log = log or (lambda *_: None)
+        self.progress = progress or (lambda done, total: None)   # called as pages finish
         n = len(self.doc)
         self.pages = [p for p in (pages or range(1, n + 1)) if 1 <= p <= n]
         self.report = Report(source=str(src))
         self.saved_images: dict[str, str] = {}  # digest -> relative path
         self.tesseract = shutil.which("tesseract") is not None
+        self.options = dict(dpi=dpi, ocr=ocr, keep_repeats=keep_repeats, page_images=page_images,
+                            tables=tables, min_image=min_image)
 
     # ---- pass 1: statistics over the whole document
     def _stats(self):
@@ -483,8 +536,12 @@ class _Extractor:
         self.heading_level = {s: max(1, i - extra + 1) for i, s in enumerate(big)}
 
     def _heading_level(self, size: float) -> int:
-        if getattr(self, "ocr_now", False):  # OCR guesses letter sizes: no headings from them
-            return 0
+        if getattr(self, "ocr_now", False):
+            # OCR only estimates letter sizes: headings only for lines clearly taller than the page's body text
+            if not getattr(self, "outlined_now", False):
+                return 0
+            r = size / max(getattr(self, "ocr_body", size), 1)
+            return 1 if r >= 2.0 else 2 if r >= 1.55 else 3 if r >= 1.3 else 0
         s = round(size * 2) / 2
         if s in self.heading_level:
             return self.heading_level[s]
@@ -763,8 +820,8 @@ class _Extractor:
                     ln.bullet is not None
                     or boxed[id(ln)] != boxed[id(prev)]
                     or (not same_row and (
-                        gap > max(prev.height, ln.height) * 0.65
-                        or abs(ln.size - prev.size) > 0.8
+                        gap > max(prev.height, ln.height) * (1.1 if self.ocr_now else 0.65)
+                        or abs(ln.size - prev.size) > (2.5 if self.ocr_now else 0.8)
                         or self._heading_level(ln.size) != self._heading_level(prev.size)
                         or ln.x0 < cur[0].x0 - ln.size * (0.8 if cur[0].bullet is not None else 1.6)
                         or ln.x0 > prev.x0 + ln.size * 2.5
@@ -804,9 +861,14 @@ class _Extractor:
                 continue
             for b in bullet_boxes:
                 cy = (b[1] + b[3]) / 2
-                if ln.y0 - 1 <= cy <= ln.y1 + 1 and ln.x0 - 22 <= b[2] <= ln.x0 + 0.5:
+                if ln.y0 - 1 <= cy <= ln.y1 + 1 and ln.x0 - 22 <= b[2] <= ln.x0 + 8:
                     ln.bullet = b[0]
                     marks.append(b[0])
+                    if self.ocr_now and re.match(r"^[^\w(\[\"'$]{1,2}\s", ln.plain):
+                        k = next(i for i, c in enumerate(ln.chars) if not c.c.isspace())
+                        ln.chars = ln.chars[k + 1:] if len(ln.chars) > k + 1 else ln.chars
+                        ln.refresh()
+                        ln.text, ln.plain = _render_line(ln, False, scripts=False)
                     break
         if marks:
             base = min(marks)
@@ -821,20 +883,39 @@ class _Extractor:
         elems: list[Element] = []
         textpage = None
 
-        # scanned page?
+        # no real text on the page? Either a scan (one big picture) or text drawn as shapes ("outlined": what
+        # printing to PDF from an iPhone does). Both need OCR; repeated headers/footers do not count as text.
         infos = page.get_image_info(hashes=True, xrefs=True)
-        text_chars = len(page.get_text("text").strip())
+        body_chars = 0
+        for b in page.get_text("dict", flags=_STAT_FLAGS)["blocks"]:
+            for l in b.get("lines", []):
+                t = "".join(sp["text"] for sp in l["spans"])
+                if _repeat_key(t, l["bbox"][1]) not in self.repeat_lines and len(t.strip()) >= 3:
+                    body_chars += len(t.strip())
         img_cover = sum(_area(i["bbox"]) for i in infos) / max(_area(tuple(pr)), 1)
-        scanned = text_chars < 30 and img_cover > 0.5
-        if (scanned and self.ocr == "auto") or self.ocr == "always":
+        scanned = body_chars < 30 and img_cover > 0.5
+        outlined = False
+        if body_chars < 30 and not scanned:
+            try:
+                glyphs = sum(1 for d in page.get_drawings()
+                             if d.get("fill") is not None and d["rect"].width < 25 and d["rect"].height < 25)
+            except Exception:
+                glyphs = 0
+            outlined = glyphs >= 30
+        self.outlined_now = outlined
+        if ((scanned or outlined) and self.ocr == "auto") or self.ocr == "always":
             if self.tesseract:
                 try:
                     textpage = page.get_textpage_ocr(flags=_TEXT_FLAGS, language="eng", dpi=300, full=True)
                     self.report.ocr_pages.append(pno)
                 except Exception as e:
                     self.report.warnings.append(f"page {pno}: OCR failed ({e})")
-            elif scanned:
+            elif scanned or outlined:
                 self.report.scanned_without_ocr.append(pno)
+        if outlined:
+            self.report.outlined_pages.append(pno)
+            # keep the real pictures; a picture covering most of the page is a background
+            infos = [i for i in infos if _area(i["bbox"]) < _area(tuple(pr)) * 0.4]
         if scanned:
             rel = self._render_clip(page, tuple(pr), f"p{pno:04d}-page")
             if rel:
@@ -843,11 +924,23 @@ class _Extractor:
 
         self.ocr_now = textpage is not None
         raw = _raw_lines(page, textpage)
-        lines = raw if self.ocr_now else _merge_lines(raw)
+        if self.ocr_now and outlined:
+            _inject_real_chars(raw, _raw_lines(page))
+        lines = _merge_ocr_rows(raw) if self.ocr_now else _merge_lines(raw)
+        if self.ocr_now and lines:
+            self.ocr_body = statistics.median(ln.size for ln in lines)
         for ln in lines:
             ln.text, ln.plain = _render_line(ln, self.allow_bold and not self.ocr_now, scripts=not self.ocr_now)
             self.report.unreadable_glyphs += ln.plain.count("�")
         lines = [ln for ln in lines if ln.plain]
+        if self.ocr_now:
+            # OCR reads drawn bullets and specks as lone symbols ("=", "«", "e"): not text
+            lines = [ln for ln in lines if not re.fullmatch(r"[^\w]{1,3}|\w", ln.plain)]
+            if outlined:
+                # the header bar and footer of the page (topic name, logo, "Your notes") repeat on every page
+                top, bottom = pr.y0 + pr.height * 0.085, pr.y1 - pr.height * 0.085
+                lines = [ln for ln in lines if ln.y1 > top and ln.y0 < bottom and
+                         not re.fullmatch(r"(?i)your\s*notes", ln.plain)]
         if self.repeat_lines:
             lines = [ln for ln in lines if _repeat_key(ln.plain, ln.y0) not in self.repeat_lines]
 
@@ -858,12 +951,12 @@ class _Extractor:
 
         # a drawing region that is mostly text is not a diagram: a decorated panel, or handwriting / marking
         # in ink over typed text. Ink gets one picture of the whole page so the marks are not lost.
-        figures, ink = [], loose_curves >= 40
+        figures, ink = [], loose_curves >= 40 and not outlined
         page_area = _area(tuple(pr))
         for box, curves, n in clusters:
             cover = sum(_inter(ln.bbox, box) for ln in lines) / max(_area(box), 1)
             if cover > 0.18 or _area(box) > page_area * 0.6:
-                ink = ink or curves >= 30
+                ink = ink or (curves >= 30 and not outlined)
                 continue
             figures.append(box)
 
@@ -914,6 +1007,9 @@ class _Extractor:
             fig_elems.append(Element("figure", pno, region, image=rel, labels=labels))
         for k, (bb, info) in enumerate(pics, 1):
             inside = [i for i, ln in enumerate(lines) if i not in used and _inside(ln.bbox, bb, 0.7)]
+            if self.ocr_now:
+                used.update(inside)  # OCR of words printed inside a picture: noise, and already in the picture
+                inside = []
             labels = [lines[i].plain for i in sorted(inside, key=lambda i: (lines[i].y0, lines[i].x0))]
             rel = None
             if inside and sum(len(l) for l in labels) <= 600:
@@ -996,25 +1092,21 @@ class _Extractor:
             return f"![Page {e.page}, {e.md}]({e.image})"
         return e.md
 
-    def run(self) -> Report:
-        t0 = time.time()
-        self.out.mkdir(parents=True, exist_ok=True)
-        if self.img_dir.exists():
-            shutil.rmtree(self.img_dir)
-        self._stats()
+    # ---- statistics shared with worker processes
+    _STAT_FIELDS = ("body", "repeat_lines", "repeat_imgs", "repeat_draws", "allow_bold", "heading_level", "body_sizes")
+
+    def stats(self) -> dict:
+        return {k: getattr(self, k) for k in self._STAT_FIELDS}
+
+    def use_stats(self, st: dict):
+        for k, v in st.items():
+            setattr(self, k, v)
+
+    # ---- pages -> Markdown blocks (no header); used directly and by worker processes
+    def render_pages(self, pages) -> tuple[list[str], list[dict], dict]:
         rep = self.report
-        md = [f"# {_esc(self.doc.metadata.get('title') or self.src.stem)}", "",
-              f"*Extracted from `{_esc(self.src.name)}`, {len(self.doc)} pages.*", ""]
-        toc = self.doc.get_toc(simple=True)
-        wanted = set(self.pages)
-        toc = [t for t in toc if t[2] in wanted]
-        if toc:
-            md += ["## Contents", ""]
-            for lvl, title, pg in toc:
-                md.append("  " * (lvl - 1) + f"- [{_esc(_norm(title))}](#page-{pg}) (p. {pg})")
-            md.append("")
-        pages_json = []
-        for k, pno in enumerate(self.pages, 1):
+        md, pages_json = [], []
+        for k, pno in enumerate(pages, 1):
             elems = self._page(pno)
             md += ["", f'<a id="page-{pno}"></a>', f"<!-- page {pno} -->", ""]
             prev = None
@@ -1040,8 +1132,36 @@ class _Extractor:
             pages_json.append({"page": pno, "elements": [
                 {k2: v for k2, v in asdict(e).items() if v not in (None, "", [], 0) or k2 in ("kind", "page")}
                 for e in elems]})
+            self.progress(k, len(pages))
             if k % 25 == 0:
-                self.log(f"  {self.stem}: page {k}/{len(self.pages)}")
+                self.log(f"  {self.stem}: page {k}/{len(pages)}")
+        return md, pages_json, asdict(rep)
+
+    def _header_md(self) -> list[str]:
+        md = [f"# {_esc(self.doc.metadata.get('title') or self.src.stem)}", "",
+              f"*Extracted from `{_esc(self.src.name)}`, {len(self.doc)} pages.*", ""]
+        wanted = set(self.pages)
+        toc = [t for t in self.doc.get_toc(simple=True) if t[2] in wanted]
+        if toc:
+            md += ["## Contents", ""]
+            for lvl, title, pg in toc:
+                md.append("  " * (lvl - 1) + f"- [{_esc(_norm(title))}](#page-{pg}) (p. {pg})")
+            md.append("")
+        return md
+
+    def run(self, jobs: int = 1) -> Report:
+        t0 = time.time()
+        self.out.mkdir(parents=True, exist_ok=True)
+        if self.img_dir.exists():
+            shutil.rmtree(self.img_dir)
+        self._stats()
+        rep = self.report
+        md = self._header_md()
+        if jobs > 1 and len(self.pages) >= 2 * jobs:
+            body, pages_json = self._run_parallel(jobs)
+        else:
+            body, pages_json, _ = self.render_pages(self.pages)
+        md += body
         rep.pages = len(self.pages)
         text = "\n".join(md)
         text = re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
@@ -1060,12 +1180,66 @@ class _Extractor:
         self.doc.close()
         return rep
 
+    def _run_parallel(self, jobs: int):
+        """Split the pages over worker processes (each runs OCR with one thread: several single-threaded
+        Tesseracts are far faster than several multi-threaded ones fighting over the same cores)."""
+        import concurrent.futures as cf
+        import multiprocessing as mp
+        n = len(self.pages)
+        size = max(1, -(-n // (jobs * 4)))  # ~4 chunks per worker keeps them all busy to the end
+        chunks = [self.pages[i:i + size] for i in range(0, n, size)]
+        st = self.stats()
+        results = {}
+        done = 0
+        ctx = mp.get_context("spawn")
+        with cf.ProcessPoolExecutor(jobs, mp_context=ctx, initializer=_worker_init) as ex:
+            futs = {ex.submit(_worker, str(self.src), str(self.out.parent), self.options, c, st): i
+                    for i, c in enumerate(chunks)}
+            for f in cf.as_completed(futs):
+                results[futs[f]] = f.result()
+                done += len(chunks[futs[f]])
+                self.progress(done, n)
+                self.log(f"  {self.stem}: {done}/{n} pages")
+        body, pages_json = [], []
+        rep = self.report
+        for i in range(len(chunks)):
+            md, pj, r = results[i]
+            body += md
+            pages_json += pj
+            for k in ("characters", "headings", "paragraphs", "list_items", "tables", "images", "figures",
+                      "notes", "unreadable_glyphs"):
+                setattr(rep, k, getattr(rep, k) + r[k])
+            for k in ("ocr_pages", "scanned_without_ocr", "outlined_pages", "warnings"):
+                getattr(rep, k).extend(r[k])
+        return body, pages_json
 
-def extract_pdf(src, out_dir, **options) -> Report:
+
+def _worker_init():
+    import os
+    os.environ["OMP_THREAD_LIMIT"] = "1"
+
+
+def _worker(src, out_root, options, pages, stats):
+    ex = _Extractor(Path(src), Path(out_root), **options)
+    ex.use_stats(stats)
+    try:
+        return ex.render_pages(pages)
+    finally:
+        ex.doc.close()
+
+
+def extract_pdf(src, out_dir, jobs: int = 0, **options) -> Report:
     """Extract one PDF into out_dir/<name>/<name>.md (+ <name>.json, images/). Returns a Report.
 
+    jobs: worker processes; 0 = automatic (one per core, max 8, for PDFs of 60+ pages). Pages are split between
+          them; worth it for long or scanned PDFs, where OCR is slow.
     options: dpi=200 (diagram renders), ocr='auto'|'always'|'never', keep_repeats=False (keep headers/footers),
     page_images=False (also save a picture of every page), pages=[1, 2, ...] (1-based), tables=True,
-    min_image=24 (smallest picture kept, in points), log=print-like callable for progress.
+    min_image=24 (smallest picture kept, in points), log=print-like callable for progress messages,
+    progress=callable(done_pages, total_pages).
     """
-    return _Extractor(Path(src), Path(out_dir), **options).run()
+    ex = _Extractor(Path(src), Path(out_dir), **options)
+    if jobs <= 0:  # automatic: one worker per core (at most 8) for long PDFs, otherwise one process
+        import os
+        jobs = min(8, os.cpu_count() or 1) if len(ex.pages) >= 60 else 1
+    return ex.run(jobs=jobs)

@@ -4,6 +4,7 @@
     python tools/pdf_extract.py "~/Downloads/Edexcel IAL Chemistry" -o ~/extracted   every PDF in a folder
     python tools/pdf_extract.py paper.pdf --pages 1-3,7 --dpi 300
     python tools/pdf_extract.py scan.pdf --ocr always
+    python tools/pdf_extract.py big.pdf --jobs 8                 split the pages over 8 processes
 
 For each PDF you get a folder with:
   <name>.md     the whole document as Markdown, page by page (headings, paragraphs, bullet lists,
@@ -67,7 +68,11 @@ def main(argv=None) -> int:
     ap.add_argument("--keep-repeats", action="store_true", help="keep headers/footers repeated on most pages")
     ap.add_argument("--page-images", action="store_true", help="also save a picture of every page")
     ap.add_argument("--no-tables", action="store_true", help="do not look for tables (faster)")
+    ap.add_argument("-j", "--jobs", type=int, default=0,
+                    help="worker processes (default: automatic, one per core for PDFs of 60+ pages)")
     ap.add_argument("-q", "--quiet", action="store_true", help="no progress lines")
+    ap.add_argument("--progress-json", action="store_true",
+                    help="for programs (the Studio): print '@@progress <done> <total>' and '@@result <json>' lines")
     args = ap.parse_args(argv)
 
     pdfs = find_pdfs(args.paths)
@@ -75,17 +80,22 @@ def main(argv=None) -> int:
         print("No PDFs found.", file=sys.stderr)
         return 2
     out = Path(args.out).expanduser()
-    log = (lambda *_: None) if args.quiet else (lambda m: print(m, flush=True))
+    log = (lambda *_: None) if args.quiet or args.progress_json else (lambda m: print(m, flush=True))
+    prog = (lambda d, t: print(f"@@progress {d} {t}", flush=True)) if args.progress_json else None
     failed = 0
     for pdf in pdfs:
         try:
             rep = extract_pdf(pdf, out, dpi=args.dpi, ocr=args.ocr, keep_repeats=args.keep_repeats,
                               page_images=args.page_images, pages=parse_pages(args.pages),
-                              tables=not args.no_tables, log=log)
+                              tables=not args.no_tables, jobs=args.jobs, log=log, progress=prog)
         except Exception as e:  # keep going with the other files
             failed += 1
             print(f"FAILED  {pdf}: {type(e).__name__}: {e}", file=sys.stderr)
             continue
+        if args.progress_json:
+            import dataclasses
+            import json
+            print("@@result " + json.dumps(dataclasses.asdict(rep), ensure_ascii=False), flush=True)
         print(f"OK      {pdf.name}: {rep.summary()}")
         print(f"        -> {rep.markdown}")
         for w in rep.warnings[:5]:

@@ -97,8 +97,8 @@ _Last reviewed: 2026-12-09._
 | | |
 |---|---|
 | Files | `core/pdf_extract.py` (engine: `extract_pdf`, `_Extractor`), `tools/pdf_extract.py` (command line), `tests/test_pdf_extract.py` |
-| Works | Real use 2026-12-09 on 31 PDFs, 1,330 pages: Save My Exams notes (Edexcel IAL Chemistry AS + A2, 824 pages; Edexcel UK AS, 21 files), Cambridge 0610/0620 and Edexcel WCH11 question papers, 9700/9990 tests with handwriting and red-ink marking, a scanned (picture-only) PDF. Every picture link resolves, 98-100 % of each PDF's words are in the Markdown (the rest are removed headers/footers). |
-| Auto | `tests/test_pdf_extract.py`: headings, paragraphs, sub/superscripts on a separate text line, character and drawn bullets, ruled table, boxed text as a quote, vector diagram + label, embedded picture, annotation, header/footer removal, reading order, the command line. |
+| Works | Real use 2026-12-09 on 31 PDFs, 1,330 pages: Save My Exams notes (Edexcel IAL Chemistry AS + A2, 824 pages; Edexcel UK AS, 21 files), Cambridge 0610/0620 and Edexcel WCH11 question papers, 9700/9990 tests with handwriting and red-ink marking, a scanned (picture-only) PDF, and 964 pages of Cambridge 9701 notes whose letters are drawn as shapes (OCR, 8 jobs). Every picture link resolves, 98-100 % of each PDF's words are in the Markdown (the rest are removed headers/footers). |
+| Auto | `tests/test_pdf_extract.py`: headings, paragraphs, sub/superscripts on a separate text line, character and drawn bullets, ruled table, boxed text as a quote, vector diagram + label, embedded picture, annotation, header/footer removal, reading order, the command line, letters drawn as shapes (OCR + real Δ), parallel jobs give identical output. |
 | Not tested | Two-column layouts (only the code path, no real two-column PDF). Rotated pages (`page.rotation` ≠ 0). Right-to-left text. Equations built from drawn fraction bars and brackets come out flattened (e.g. `rate / [D]` as one line). Password-protected PDFs are refused with a message. Not wired into the Studio. |
 | Last change | [2026-12-09 PDF extractor](updates/2026-12-09-pdf-extractor.md) |
 

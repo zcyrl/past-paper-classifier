@@ -6,6 +6,7 @@ extracts it and checks the Markdown. Runs in about a second; needs no downloaded
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -158,6 +159,48 @@ class PdfExtract(unittest.TestCase):
             md = Path(out, "sample notes", "sample notes.md").read_text(encoding="utf-8")
             self.assertIn("Rates of Reaction", md)
             self.assertNotIn("<!-- page 3 -->", md)
+
+
+def build_outlined_pdf(path: Path):
+    """A page whose letters are drawn as shapes (what printing to PDF from an iPhone does), with one symbol,
+    a Δ, kept as real text on top, like those PDFs keep Δ and θ."""
+    src = pymupdf.open()
+    page = src.new_page(width=595, height=842)
+    page.insert_text((60, 120), "Enthalpy Change of Solution", fontsize=22)
+    page.insert_text((60, 170), "The standard enthalpy change of solution is the enthalpy change", fontsize=12)
+    page.insert_text((60, 188), "when one mole of an ionic substance dissolves in water.", fontsize=12)
+    page.insert_text((60, 230), "  H can be exothermic or endothermic.", fontsize=12)
+    svg = page.get_svg_image(text_as_path=True)
+    out = pymupdf.open(stream=pymupdf.open("svg", svg.encode()).convert_to_pdf(), filetype="pdf")
+    out[0].insert_font(fontname="greek", fontbuffer=pymupdf.Font("cjk").buffer)
+    out[0].insert_text((60, 230), "\u0394", fontsize=12, fontname="greek")
+    out.save(str(path))
+
+
+@unittest.skipUnless(shutil.which("tesseract"), "needs Tesseract OCR")
+class OutlinedText(unittest.TestCase):
+    def test_letters_drawn_as_shapes_are_read_with_ocr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / "outlined.pdf"
+            build_outlined_pdf(pdf)
+            rep = extract_pdf(pdf, Path(tmp) / "out", jobs=1)
+            md = Path(rep.markdown).read_text(encoding="utf-8")
+            self.assertEqual(rep.outlined_pages, [1])
+            self.assertEqual(rep.ocr_pages, [1])
+            self.assertIn("Enthalpy Change of Solution", md)
+            self.assertIn("ionic substance dissolves", md)
+            self.assertIn("\u0394H can be exothermic", md.replace("\u0394 H", "\u0394H"))
+            self.assertEqual(rep.figures, 0, md)   # the drawn letters are text, not a diagram
+
+
+class Parallel(unittest.TestCase):
+    def test_jobs_give_the_same_markdown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / "p.pdf"
+            build_pdf(pdf)
+            one = Path(extract_pdf(pdf, Path(tmp) / "a", jobs=1).markdown).read_text(encoding="utf-8")
+            two = Path(extract_pdf(pdf, Path(tmp) / "b", jobs=2).markdown).read_text(encoding="utf-8")
+            self.assertEqual(one, two)
 
 
 if __name__ == "__main__":
