@@ -32,7 +32,7 @@ The full user guide (every step, every paper type, every subject) is in [`docs/U
 | `subjects/<key>/` | One folder per subject: `topics.json` and `sources.json` are in git; `data/` and `output/` are not. |
 | `topics.json`, `sources.json`, `data/` (top level) | Physics 0625. It keeps the original layout. |
 | `syllabuses/` | Official syllabus PDFs, opened from the app. |
-| `tools/` | Command-line helpers you run by hand (Edexcel review, topic-fix import, new-feature worktree). |
+| `tools/` | Command-line helpers you run by hand (PDF extractor, Edexcel review, topic-fix import, new-feature worktree). |
 | `tests/` | Smoke tests: run them before every commit. |
 | `docs/` | Architecture, feature status, update notes, workflow. |
 

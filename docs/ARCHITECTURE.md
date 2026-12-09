@@ -135,6 +135,7 @@ Theme: `.streamlit/config.toml`. Keep it working, but build new features in the 
 | `tools/edexcel_review.py` | Finds Edexcel papers that need a manual check, re-fetches and OCRs them, writes `manual_review/report.md`. |
 | `tools/apply_topic_fixes.py` | Imports a JSON of hand-picked topics into one subject's DB. |
 | `tools/new_feature.sh` | Starts an update: git worktree + branch + update note (see `WORKFLOW.md`). |
+| `tools/pdf_extract.py` | PDF extractor: everything in a PDF (text, tables, pictures, diagrams, OCR for scans) to Markdown + images + JSON. Engine in `core/pdf_extract.py`; stand-alone, not used by the Studio. |
 | `tests/test_smoke.py` | Wiring checks (compile, configs, static files, server routes). |
 
 ## Data (not in git)
