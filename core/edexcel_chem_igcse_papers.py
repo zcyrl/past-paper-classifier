@@ -64,14 +64,14 @@ def ms_name_for_edexcel_chem_igcse(qp_file: str) -> str:
 
 
 def _series_exists(year: int, ses: str) -> bool:
-    """Series 4CH1 has been sat in: June every year from 2019, January 2020-2023, November 2021.
-    Pearson's Issue 3 specification lists November and June, so November stays open from 2024."""
+    """Series 4CH1 has been sat in: June every year from 2019, January 2020-2023, November 2020 onwards
+    (2020, 2021, 2023, 2024, 2025 are on British Student Room; a series with no papers just downloads nothing)."""
     if year < FIRST_YEAR:
         return False
     if ses == "j":
         return 2020 <= year <= 2023
     if ses == "w":
-        return year == 2021 or year >= 2024
+        return year >= 2020
     return True
 
 

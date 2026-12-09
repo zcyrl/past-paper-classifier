@@ -30,8 +30,9 @@ def qr_png(data: str) -> bytes:
 
 
 def online_ms_url(q) -> str | None:
-    """The question's mark scheme on PapaCambridge (or PMT), opened at its page (#page works in most
-    phone and computer PDF viewers; where it doesn't, the mark scheme opens at page 1)."""
+    """The question's mark scheme online, opened at its page: the address it was really downloaded from
+    (see papers.online_url), so the QR code works wherever the paper came from. #page works in most phone and
+    computer PDF viewers; where it doesn't, the mark scheme opens at page 1."""
     from .papers import online_url
     if not q["ms_file"]:
         return None

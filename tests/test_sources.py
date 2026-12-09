@@ -75,5 +75,39 @@ class SeriesPageNames(unittest.TestCase):
                 self.assertTrue(d["templates"], "Physics & Maths Tutor fallback must stay")
 
 
+QR_PROBE = r"""
+import json, os, sys
+sys.path.insert(0, os.getcwd())
+from core import papers as P
+f = "4ch1_1cr_s24_ms.pdf"
+P.DATA.mkdir(parents=True, exist_ok=True)
+saved = {p: (p.read_text() if p.exists() else None) for p in (P.SOURCES_USED, P.SERIES_CACHE)}
+try:
+    for p in saved: p.unlink(missing_ok=True)
+    guess = P.online_url(f)                                   # nothing known: first template (PMT)
+    P.SERIES_CACHE.write_text(json.dumps({"i": {"pages": {"p": {"files": {f: "https://bsr/x.pdf"}}}}}))
+    series = P.online_url(f)                                  # known series-page link wins over the guess
+    P.remember_source(f, "https://real/where.pdf")
+    real = P.online_url(f)                                    # where it was really downloaded from wins
+    print(json.dumps([guess, series, real]))
+finally:
+    for p, txt in saved.items():
+        p.unlink(missing_ok=True)
+        if txt is not None: p.write_text(txt)
+"""
+
+
+class QrLinkSource(unittest.TestCase):
+    def test_online_url_prefers_real_source(self):
+        env = dict(os.environ, CLASSIFIER_SUBJECT="chem_edexcel_igcse")
+        r = subprocess.run([sys.executable, "-c", QR_PROBE], cwd=ROOT, env=env, capture_output=True, text=True,
+                           timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        guess, series, real = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertIn("physicsandmathstutor", guess)
+        self.assertEqual(series, "https://bsr/x.pdf")
+        self.assertEqual(real, "https://real/where.pdf")
+
+
 if __name__ == "__main__":
     unittest.main()

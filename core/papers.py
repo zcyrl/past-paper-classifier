@@ -269,8 +269,47 @@ def load_sources() -> dict:
     return DEFAULT_SOURCES
 
 
+SOURCES_USED = DATA / "download_sources.json"
+
+
+def _read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except Exception:
+        return {}
+
+
+def remember_source(file: str, url: str):
+    """Write down the address a paper was really downloaded from (used by QR codes and 'open online')."""
+    used = _read_json(SOURCES_USED)
+    if used.get(file) != url:
+        used[file] = url
+        try:
+            SOURCES_USED.write_text(json.dumps(used, indent=1, sort_keys=True), encoding="utf-8")
+        except OSError:
+            pass
+
+
+def known_series_url(file: str) -> str | None:
+    """The file's link on a series page (British Student Room), if a download has read that page before."""
+    for entry in _read_json(SERIES_CACHE).values():
+        for page in entry.get("pages", {}).values():
+            if file in page.get("files", {}):
+                return page["files"][file]
+    return None
+
+
 def online_url(file: str) -> str | None:
-    """Web address of a paper on the first download site (PapaCambridge; Physics & Maths Tutor for Edexcel)."""
+    """Web address of a paper, for QR codes and links. In this order:
+    1. where it was really downloaded from (data/download_sources.json),
+    2. its link on a series page (British Student Room) if one is known,
+    3. the first download template (PapaCambridge; Physics & Maths Tutor for Edexcel) as a last guess."""
+    used = _read_json(SOURCES_USED).get(file)
+    if used:
+        return used
+    series = known_series_url(file)
+    if series:
+        return series
     meta = parse_name(file) or {}
     fields = dict(file=file, year=meta.get("year", ""), file_q=quote(file))
     if SUBJECT == "maths":
@@ -552,6 +591,7 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
                         part = target.with_name(target.name + '.part')       # whole file appears at once
                         part.write_bytes(r.content)
                         part.replace(target)
+                        remember_source(f, url)
                         got = host
                         break
                 except Exception as e:                # a site that can't be reached is skipped from now on
