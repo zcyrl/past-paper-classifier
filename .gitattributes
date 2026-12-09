@@ -1,0 +1,9 @@
+# Keep each launcher in the line endings its system needs, whatever computer commits it
+*.bat      text eol=crlf
+*.sh       text eol=lf
+*.command  text eol=lf
+*.py       text eol=lf
+*.json     text eol=lf
+*.txt      text eol=lf
+*.pdf      binary
+*.db       binary

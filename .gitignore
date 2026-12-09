@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# What is NOT in git, and why
+# ---------------------------------------------------------------------------
+# Rebuilt automatically on each computer - never sync these
+.venv/
+__pycache__/
+*.pyc
+data/cache/
+data/clean_v*/
+subjects/*/data/cache/
+subjects/*/data/clean_v*/
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Your working data: downloaded papers, databases, covers, built booklets.
+# Gigabytes, personal, and binary - back these up separately (see docs/ARCHITECTURE.md, "Data").
+data/papers/
+data/papers_original/
+data/thresholds/
+data/covers/
+data/*.db
+data/*.jsonl
+data/build_settings.json
+subjects/*/data/
+subjects/*/output/
+subjects/*/backup_*/
+output/
+
+# Output of tools/edexcel_review.py (page pictures); the report itself is kept
+manual_review/*/
+manual_review/report.json
+
+# Local agent / editor folders
+.claude/
+.agents/
+.vscode/
+.idea/
+
+# Git worktrees created by tools/new_feature.sh live next to the repo, but just in case
+.worktrees/

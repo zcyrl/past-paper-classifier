@@ -1,0 +1,75 @@
+# Look of the legacy Streamlit subject apps (python launch.py <subject> --streamlit).
+# Same identity as the Studio (static/studio/studio.css): exam-paper white, blue-black ink,
+# Atkinson Hyperlegible Next for the UI, Source Serif 4 for the subject name (set in app.py).
+# Fonts are bundled in static/fonts (SIL Open Font License) so the app works offline.
+
+[global]
+disableWidgetStateDuplicationWarning = true   # Build restores your last choices into its widgets
+
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"          # no "Deploy" button
+
+[[theme.fontFaces]]
+family = "Source Serif 4"
+url = "app/static/fonts/SourceSerif4-Variable.ttf"
+weight = "200 900"
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Next"
+url = "app/static/fonts/AtkinsonHyperlegibleNext-Variable.ttf"
+weight = "200 800"
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Mono"
+url = "app/static/fonts/AtkinsonHyperlegibleMono-Variable.ttf"
+weight = "200 800"
+
+[theme]
+font = "Atkinson Hyperlegible Next"
+headingFont = "Atkinson Hyperlegible Next"
+codeFont = "Atkinson Hyperlegible Mono"
+baseFontSize = 15
+headingFontSizes = ["1.75rem", "1.35rem", "1.1rem", "1rem", "0.95rem", "0.9rem"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseRadius = "5px"
+buttonRadius = "5px"
+
+[theme.light]
+primaryColor = "#2347A0"
+backgroundColor = "#F4F5F1"
+secondaryBackgroundColor = "#ECEEEA"
+textColor = "#1A2238"
+linkColor = "#2347A0"
+borderColor = "#D3D9E2"
+codeBackgroundColor = "#ECEEEA"
+codeTextColor = "#1A2238"
+greenColor = "#24704A"
+yellowColor = "#9A6206"
+orangeColor = "#9A6206"
+redColor = "#B42318"
+blueColor = "#2347A0"
+grayColor = "#586179"
+dataframeBorderColor = "#D3D9E2"
+dataframeHeaderBackgroundColor = "#ECEEEA"
+
+[theme.dark]
+primaryColor = "#91A9EE"
+backgroundColor = "#10141E"
+secondaryBackgroundColor = "#1E2534"
+textColor = "#E3E7EF"
+linkColor = "#91A9EE"
+borderColor = "#29324A"
+codeBackgroundColor = "#1E2534"
+codeTextColor = "#E3E7EF"
+greenColor = "#73C597"
+yellowColor = "#E2B455"
+orangeColor = "#E2B455"
+redColor = "#F08778"
+blueColor = "#91A9EE"
+grayColor = "#929CB2"
+dataframeBorderColor = "#29324A"
+dataframeHeaderBackgroundColor = "#1E2534"
+dataframeHeaderTextColor = "#E3E7EF"

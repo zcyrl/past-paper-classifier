@@ -1,0 +1,8 @@
+pymupdf>=1.24
+streamlit>=1.45
+requests>=2.31
+segno>=1.5
+pillow>=10
+# the app's own window on Linux (core/window.py, a PyQt6 app like InkPDF); ready-made packages, nothing is compiled
+PyQt6>=6.6; sys_platform == "linux"
+PyQt6-WebEngine>=6.6; sys_platform == "linux"

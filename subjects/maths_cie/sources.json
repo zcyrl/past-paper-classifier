@@ -1,0 +1,10 @@
+{
+  "templates": [
+    "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/{file}",
+    "https://papers.gceguide.cc/Cambridge%20IGCSE/Mathematics%20(0580)/{year}/{file}",
+    "https://papers.gceguide.com/Cambridge%20IGCSE/Mathematics%20(0580)/{year}/{file}",
+    "https://papers.xtremepape.rs/CAIE/IGCSE/Mathematics%20(0580)/{file}"
+  ],
+  "crawl_index": "https://pastpapers.co/caie/igcse/mathematics-0580",
+  "notes": "Templates are tried in order; {file} = 0580_s19_qp_21.pdf, {year} = 2017. crawl_index is a page whose links lead to the PDFs (crawled once, cached). Edit freely if a site changes its addresses."
+}

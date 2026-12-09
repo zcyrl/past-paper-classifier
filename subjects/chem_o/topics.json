@@ -1,0 +1,965 @@
+{
+  "units": [
+    {
+      "name": "Physical Chemistry",
+      "topics": [
+        {
+          "name": "States of Matter",
+          "keywords": {
+            "states of matter": 5.0,
+            "kinetic particle": 6.0,
+            "kinetic theory": 5.0,
+            "diffus": 4.0,
+            "rate of diffusion": 5.0,
+            "sublim": 3.0,
+            "condens": 2.0,
+            "evaporat": 2.0,
+            "freez": 2.0,
+            "melting": 1.5,
+            "boiling": 1.5,
+            "heating curve": 5.0,
+            "cooling curve": 5.0,
+            "gas pressure": 3.0,
+            "solid, liquid": 3.0,
+            "arrangement of particles": 5.0,
+            "motion of particles": 4.0,
+            "particles": 1.0,
+            "physical change": 4.0,
+            "chemical change": 3.0,
+            "brownian": 5.0
+          }
+        },
+        {
+          "name": "Atomic Structure",
+          "keywords": {
+            "proton": 4.0,
+            "neutron": 4.0,
+            "electron": 1.0,
+            "nucleon number": 5.0,
+            "proton number": 4.0,
+            "isotope": 5.0,
+            "electronic configuration": 4.0,
+            "electron arrangement": 3.0,
+            "electronic structure": 3.0,
+            "shell": 2.0,
+            "atomic number": 3.0,
+            "mass number": 4.0,
+            "sub-atomic": 5.0,
+            "subatomic": 5.0,
+            "nucleus": 2.0,
+            "relative atomic mass": 1.0
+          }
+        },
+        {
+          "name": "Bonding & Structure",
+          "keywords": {
+            "ionic bond": 5.0,
+            "covalent bond": 5.0,
+            "covalent": 2.0,
+            "dot-and-cross": 5.0,
+            "dot and cross": 5.0,
+            "metallic bond": 5.0,
+            "giant": 3.0,
+            "lattice": 3.0,
+            "delocalised": 3.0,
+            "macromolecul": 4.0,
+            "diamond": 4.0,
+            "graphite": 4.0,
+            "silicon dioxide": 3.0,
+            "simple molecular": 4.0,
+            "intermolecular": 4.0,
+            "conduct electricity": 2.0,
+            "lone pair": 3.0,
+            "bonding pair": 4.0,
+            "sea of electrons": 5.0,
+            "oppositely charged": 3.0,
+            "ionic compound": 3.0,
+            "structure and bonding": 5.0
+          }
+        },
+        {
+          "name": "Stoichiometry & the Mole",
+          "keywords": {
+            "mole!": 3.0,
+            "mol!": 2.0,
+            "relative formula mass": 4.0,
+            "relative molecular mass": 3.0,
+            "mr!": 2.0,
+            "avogadro": 5.0,
+            "molar volume": 5.0,
+            "24 dm": 4.0,
+            "mol/dm": 4.0,
+            "concentration": 2.0,
+            "empirical formula": 5.0,
+            "molecular formula": 4.0,
+            "percentage yield": 5.0,
+            "percentage purity": 5.0,
+            "percentage by mass": 4.0,
+            "limiting": 4.0,
+            "excess": 1.0,
+            "calculate the mass": 3.0,
+            "calculate the volume": 2.0,
+            "calculate the number of moles": 4.0,
+            "ionic equation": 2.0,
+            "balanced equation": 1.5,
+            "state symbols": 2.0,
+            "titration": 1.5,
+            "water of crystallisation": 4.0,
+            "mol / dm": 4.0,
+            "which volume of": 3.0,
+            "which mass of": 3.0,
+            "what is the mass": 3.0,
+            "empirical": 4.0,
+            "balance the equation": 4.0,
+            "balanced": 2.0
+          }
+        },
+        {
+          "name": "Electrochemistry",
+          "keywords": {
+            "electrolysis": 6.0,
+            "electrolyte": 4.0,
+            "electrode": 4.0,
+            "cathode": 4.0,
+            "anode": 4.0,
+            "electroplat": 5.0,
+            "fuel cell": 5.0,
+            "half-equation": 2.0,
+            "ionic half": 2.0,
+            "inert": 2.0,
+            "discharged": 4.0,
+            "brine": 3.0,
+            "molten": 1.5,
+            "concentrated aqueous sodium chloride": 2.0,
+            "refining of copper": 4.0,
+            "purification of copper": 4.0,
+            "simple cell": 5.0,
+            "voltmeter": 3.0,
+            "voltage": 3.0
+          }
+        },
+        {
+          "name": "Chemical Energetics",
+          "keywords": {
+            "exothermic": 5.0,
+            "endothermic": 5.0,
+            "enthalpy": 4.0,
+            "energy level diagram": 5.0,
+            "energy profile": 5.0,
+            "reaction pathway": 4.0,
+            "activation energy": 2.0,
+            "bond energ": 5.0,
+            "bond breaking": 4.0,
+            "bond making": 4.0,
+            "kj/mol": 4.0,
+            "energy change": 4.0,
+            "temperature rise": 2.0,
+            "δh": 4.0,
+            "heat energy": 2.0,
+            "overall energy": 3.0
+          }
+        },
+        {
+          "name": "Rate of Reaction",
+          "keywords": {
+            "rate of reaction": 6.0,
+            "rate": 1.5,
+            "collision": 4.0,
+            "successful collisions": 5.0,
+            "catalyst": 2.5,
+            "activation energy": 2.0,
+            "surface area": 3.0,
+            "particle size": 3.0,
+            "powder": 2.0,
+            "gas syringe": 3.0,
+            "volume of gas": 2.0,
+            "time taken": 2.0,
+            "faster": 2.0,
+            "slower": 1.5,
+            "initial rate": 3.0,
+            "enzym": 3.0,
+            "loss in mass": 3.0,
+            "marble chips": 3.0
+          }
+        },
+        {
+          "name": "Reversible Reactions & Equilibrium",
+          "keywords": {
+            "reversible": 5.0,
+            "equilibrium": 5.0,
+            "⇌": 5.0,
+            "position of equilibrium": 6.0,
+            "le chatelier": 6.0,
+            "forward reaction": 4.0,
+            "backward reaction": 4.0,
+            "reverse reaction": 4.0,
+            "dynamic": 3.0,
+            "hydrated": 1.5,
+            "anhydrous": 1.5,
+            "yield": 1.5,
+            "closed system": 4.0
+          }
+        },
+        {
+          "name": "Redox",
+          "keywords": {
+            "oxidation": 3.0,
+            "reduction": 2.5,
+            "redox": 5.0,
+            "oxidising agent": 5.0,
+            "reducing agent": 5.0,
+            "oxidation number": 5.0,
+            "oxidation state": 4.0,
+            "roman numeral": 3.0,
+            "potassium manganate": 4.0,
+            "acidified potassium dichromate": 2.0,
+            "potassium iodide": 3.0,
+            "gain of electrons": 4.0,
+            "loss of electrons": 4.0,
+            "oxidised": 3.0,
+            "reduced": 2.0
+          }
+        },
+        {
+          "name": "Acids, Bases & Salts",
+          "keywords": {
+            "acid": 2.0,
+            "alkali": 2.5,
+            "base": 1.5,
+            "ph!": 3.0,
+            "neutralis": 4.0,
+            "salt": 2.5,
+            "indicator": 2.0,
+            "universal indicator": 3.0,
+            "proton donor": 5.0,
+            "proton acceptor": 5.0,
+            "amphoteric": 4.0,
+            "acidic oxide": 4.0,
+            "basic oxide": 4.0,
+            "neutral oxide": 4.0,
+            "strong acid": 4.0,
+            "weak acid": 4.0,
+            "insoluble salt": 5.0,
+            "soluble salt": 4.0,
+            "crystallis": 2.0,
+            "hydrogen ion": 3.0,
+            "hydroxide ion": 2.0,
+            "preparation of": 2.0,
+            "titration": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inorganic Chemistry",
+      "topics": [
+        {
+          "name": "Periodic Table & Trends",
+          "keywords": {
+            "periodic table": 4.0,
+            "period 3": 4.0,
+            "metallic character": 5.0,
+            "across a period": 5.0,
+            "across the period": 5.0,
+            "down the group": 2.0,
+            "trend": 2.0,
+            "group number": 4.0,
+            "period number": 4.0,
+            "groups and periods": 5.0,
+            "same group": 3.0,
+            "same period": 3.0,
+            "position in the periodic table": 5.0,
+            "mendeleev": 5.0
+          },
+          "aliases": [
+            "The Periodic Table"
+          ]
+        },
+        {
+          "name": "Group I & Transition Elements",
+          "keywords": {
+            "group i!": 4.0,
+            "group 1": 4.0,
+            "alkali metal": 5.0,
+            "lithium": 2.0,
+            "rubidium": 4.0,
+            "caesium": 4.0,
+            "francium": 4.0,
+            "potassium": 1.0,
+            "sodium": 0.5,
+            "reacts with cold water": 3.0,
+            "transition element": 5.0,
+            "transition metal": 5.0,
+            "coloured compounds": 4.0,
+            "coloured ions": 3.0,
+            "variable oxidation": 4.0,
+            "more than one oxidation": 4.0,
+            "high density": 2.0,
+            "chromium": 2.0,
+            "vanadium": 1.0,
+            "nickel": 1.5,
+            "manganese": 1.5,
+            "cobalt": 1.0
+          }
+        },
+        {
+          "name": "Group VII & Noble Gases",
+          "keywords": {
+            "group vii": 5.0,
+            "group 7": 4.0,
+            "halogen": 5.0,
+            "halide": 3.0,
+            "astatine": 5.0,
+            "bromine": 1.5,
+            "chlorine": 1.5,
+            "iodine": 2.0,
+            "fluorine": 2.0,
+            "displacement": 2.0,
+            "noble gas": 5.0,
+            "group viii": 4.0,
+            "group 0": 4.0,
+            "argon": 3.0,
+            "helium": 3.0,
+            "neon": 3.0,
+            "krypton": 3.0,
+            "xenon": 3.0,
+            "monatomic": 4.0,
+            "diatomic": 2.0,
+            "unreactive": 1.5,
+            "inert": 2.0
+          }
+        },
+        {
+          "name": "Metals",
+          "keywords": {
+            "reactivity series": 6.0,
+            "reactivity": 3.0,
+            "alloy": 5.0,
+            "brass": 4.0,
+            "stainless steel": 4.0,
+            "steel": 2.0,
+            "corrosion": 4.0,
+            "rust": 5.0,
+            "galvanis": 5.0,
+            "sacrificial": 5.0,
+            "blast furnace": 6.0,
+            "extraction": 3.0,
+            "extract": 2.0,
+            "ore!": 3.0,
+            "haematite": 5.0,
+            "hematite": 5.0,
+            "bauxite": 5.0,
+            "cryolite": 5.0,
+            "aluminium": 2.0,
+            "iron": 1.5,
+            "zinc": 1.5,
+            "copper": 1.0,
+            "malleable": 4.0,
+            "ductile": 4.0,
+            "slag": 5.0,
+            "limestone": 2.0,
+            "thermal decomposition": 1.5,
+            "metal oxide": 2.0,
+            "lime": 2.0
+          }
+        },
+        {
+          "name": "Ammonia, Sulfuric Acid & Fertilisers",
+          "keywords": {
+            "haber": 6.0,
+            "contact process": 6.0,
+            "ammonia": 2.0,
+            "sulfur trioxide": 3.0,
+            "sulfuric acid": 2.0,
+            "vanadium(v) oxide": 4.0,
+            "vanadium": 2.0,
+            "oleum": 5.0,
+            "fertiliser": 5.0,
+            "npk": 5.0,
+            "ammonium": 2.0,
+            "ammonium nitrate": 3.0,
+            "ammonium sulfate": 3.0,
+            "nitrogen": 1.5,
+            "sulfur dioxide": 1.0,
+            "sulfur": 1.0,
+            "200 atm": 4.0,
+            "iron catalyst": 3.0,
+            "potassium": 0.5,
+            "phosphorus": 1.5
+          }
+        },
+        {
+          "name": "Chemistry of the Environment",
+          "keywords": {
+            "water treatment": 5.0,
+            "chlorination": 4.0,
+            "global warming": 5.0,
+            "climate change": 5.0,
+            "greenhouse": 5.0,
+            "acid rain": 5.0,
+            "pollut": 4.0,
+            "catalytic converter": 5.0,
+            "carbon dioxide": 1.5,
+            "methane": 1.5,
+            "sulfur dioxide": 2.5,
+            "oxides of nitrogen": 4.0,
+            "nitrogen oxide": 3.0,
+            "photosynthesis": 4.0,
+            "flue gas": 5.0,
+            "desulfuris": 5.0,
+            "eutrophication": 5.0,
+            "carbon monoxide": 2.0,
+            "particulate": 4.0,
+            "composition of air": 5.0,
+            "clean air": 4.0,
+            "air!": 1.5,
+            "domestic water": 4.0,
+            "cobalt(ii) chloride": 3.0,
+            "anhydrous copper(ii) sulfate": 3.0,
+            "test for water": 3.0,
+            "drinking water": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organic Chemistry",
+      "topics": [
+        {
+          "name": "Fuels & Crude Oil",
+          "keywords": {
+            "fractional distillation": 4.0,
+            "petroleum": 5.0,
+            "crude oil": 5.0,
+            "fraction": 2.0,
+            "refinery gas": 5.0,
+            "naphtha": 5.0,
+            "bitumen": 5.0,
+            "fuel oil": 4.0,
+            "kerosene": 4.0,
+            "fuel": 3.0,
+            "natural gas": 3.0,
+            "gasoline": 4.0,
+            "diesel": 4.0,
+            "lubricating": 4.0,
+            "fossil fuel": 4.0,
+            "coal": 3.0,
+            "boiling point range": 3.0,
+            "petrol": 4.0,
+            "gas oil": 4.0,
+            "hydrogen as a fuel": 4.0
+          }
+        },
+        {
+          "name": "Alkanes & Alkenes",
+          "keywords": {
+            "alkane": 5.0,
+            "alkene": 5.0,
+            "homologous series": 4.0,
+            "functional group": 2.0,
+            "isomer": 4.0,
+            "structural formula": 2.0,
+            "displayed formula": 2.0,
+            "cracking": 6.0,
+            "hydrocarbon": 3.0,
+            "saturated": 3.0,
+            "unsaturated": 4.0,
+            "bromine water": 4.0,
+            "ethene": 3.0,
+            "ethane": 3.0,
+            "substitution": 4.0,
+            "addition reaction": 4.0,
+            "hydrogenation": 4.0,
+            "combustion": 2.0,
+            "general formula": 3.0,
+            "cnh2n": 4.0
+          },
+          "aliases": [
+            "Fuels, Alkanes & Alkenes"
+          ]
+        },
+        {
+          "name": "Alcohols, Carboxylic Acids & Esters",
+          "keywords": {
+            "alcohol": 5.0,
+            "ethanol": 4.0,
+            "fermentation": 6.0,
+            "yeast": 5.0,
+            "carboxylic acid": 6.0,
+            "ethanoic acid": 5.0,
+            "ester": 5.0,
+            "esterification": 5.0,
+            "propanol": 4.0,
+            "methanol": 3.0,
+            "butanol": 4.0,
+            "hydration of ethene": 4.0,
+            "steam": 1.5,
+            "phosphoric": 3.0,
+            "ethyl ethanoate": 5.0,
+            "ethanoate": 3.0,
+            "propanoic": 4.0,
+            "methanoic": 4.0,
+            "butanoic": 4.0
+          }
+        },
+        {
+          "name": "Polymers",
+          "keywords": {
+            "polymer": 6.0,
+            "monomer": 5.0,
+            "poly(ethene)": 5.0,
+            "polyethene": 5.0,
+            "addition polymer": 6.0,
+            "condensation polymer": 6.0,
+            "nylon": 5.0,
+            "polyester": 5.0,
+            "terylene": 5.0,
+            "protein": 4.0,
+            "amino acid": 4.0,
+            "amide": 4.0,
+            "starch": 3.0,
+            "carbohydrate": 3.0,
+            "hydrolysis": 3.0,
+            "plastic": 4.0,
+            "non-biodegradable": 5.0,
+            "biodegradable": 4.0,
+            "repeat unit": 6.0,
+            "pet!": 4.0,
+            "poly(": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Practical Chemistry",
+      "topics": [
+        {
+          "name": "Separation & Purification",
+          "keywords": {
+            "chromatography": 6.0,
+            "rf value": 6.0,
+            "chromatogram": 6.0,
+            "solvent front": 6.0,
+            "locating agent": 6.0,
+            "filtration": 3.0,
+            "filtrate": 4.0,
+            "residue": 3.0,
+            "crystallisation": 3.0,
+            "distillation": 3.0,
+            "separating funnel": 4.0,
+            "burette": 3.0,
+            "pipette": 3.0,
+            "volumetric": 3.0,
+            "measuring cylinder": 3.0,
+            "purity": 3.0,
+            "pure substance": 4.0,
+            "apparatus": 2.0,
+            "titration": 2.0,
+            "decant": 3.0,
+            "evaporating basin": 3.0,
+            "condenser": 3.0,
+            "fractionating column": 3.0,
+            "simple distillation": 4.0,
+            "melting point": 1.0,
+            "boiling point": 0.5,
+            "stopclock": 2.0,
+            "stop-watch": 2.0,
+            "balance": 1.0,
+            "volumetric pipette": 3.0,
+            "separate": 2.0,
+            "separation": 3.0,
+            "mixture": 1.5
+          },
+          "aliases": [
+            "Experimental Techniques & Chemical Analysis"
+          ]
+        },
+        {
+          "name": "Tests for Ions & Gases",
+          "keywords": {
+            "test for": 3.0,
+            "flame test": 6.0,
+            "aqueous sodium hydroxide": 4.0,
+            "aqueous ammonia": 4.0,
+            "acidified aqueous silver nitrate": 5.0,
+            "silver nitrate": 3.0,
+            "barium nitrate": 4.0,
+            "barium chloride": 4.0,
+            "limewater": 4.0,
+            "damp red litmus": 5.0,
+            "litmus": 3.0,
+            "glowing splint": 5.0,
+            "lighted splint": 5.0,
+            "squeaky pop": 6.0,
+            "cation": 3.0,
+            "anion": 3.0,
+            "white precipitate": 3.0,
+            "green precipitate": 3.0,
+            "red-brown precipitate": 4.0,
+            "gelatinous": 3.0,
+            "excess aqueous": 3.0,
+            "aluminium foil": 4.0,
+            "devarda": 5.0,
+            "bleaches": 3.0,
+            "pops": 3.0,
+            "relights": 4.0,
+            "lilac": 5.0,
+            "brick red": 5.0,
+            "blue-green": 4.0,
+            "yellow flame": 3.0,
+            "identify the ion": 5.0,
+            "test result": 3.0,
+            "effervescence": 1.5,
+            "acidified aqueous potassium manganate": 3.0,
+            "dissolves in excess": 4.0,
+            "insoluble in excess": 4.0
+          }
+        }
+      ]
+    }
+  ],
+  "removed_content": [],
+  "twins": [],
+  "groupings": {
+    "default": "adel",
+    "schemes": [
+      {
+        "key": "adel",
+        "name": "Dr. Mohamed Adel (15 chapters)",
+        "kind": "teacher",
+        "units": [
+          {
+            "name": "",
+            "chapters": [
+              {
+                "name": "Atomic Structure",
+                "topics": [
+                  "Atomic Structure",
+                  "Periodic Table & Trends"
+                ]
+              },
+              {
+                "name": "Bond & Structure",
+                "topics": [
+                  "Bonding & Structure"
+                ]
+              },
+              {
+                "name": "Acid and Base",
+                "topics": [
+                  "Acids, Bases & Salts"
+                ]
+              },
+              {
+                "name": "Redox",
+                "topics": [
+                  "Redox"
+                ]
+              },
+              {
+                "name": "State of Matter",
+                "topics": [
+                  "States of Matter"
+                ]
+              },
+              {
+                "name": "Separation Techniques",
+                "topics": [
+                  "Separation & Purification"
+                ]
+              },
+              {
+                "name": "Electrolysis",
+                "topics": [
+                  "Electrochemistry"
+                ]
+              },
+              {
+                "name": "Moles",
+                "topics": [
+                  "Stoichiometry & the Mole"
+                ]
+              },
+              {
+                "name": "Metals",
+                "topics": [
+                  "Metals",
+                  "Group I & Transition Elements"
+                ]
+              },
+              {
+                "name": "Test for Cations & Anions",
+                "topics": [
+                  "Tests for Ions & Gases"
+                ]
+              },
+              {
+                "name": "Water & Air",
+                "topics": [
+                  "Chemistry of the Environment"
+                ]
+              },
+              {
+                "name": "Fuels & Energetics",
+                "topics": [
+                  "Chemical Energetics",
+                  "Fuels & Crude Oil"
+                ]
+              },
+              {
+                "name": "Rate of Reaction",
+                "topics": [
+                  "Rate of Reaction",
+                  "Reversible Reactions & Equilibrium"
+                ]
+              },
+              {
+                "name": "Non-Metals",
+                "topics": [
+                  "Group VII & Noble Gases",
+                  "Ammonia, Sulfuric Acid & Fertilisers"
+                ]
+              },
+              {
+                "name": "Organic Chemistry",
+                "topics": [
+                  "Alkanes & Alkenes",
+                  "Alcohols, Carboxylic Acids & Esters",
+                  "Polymers"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "syllabus",
+        "name": "Follow the syllabus (0620, 2026–2028)",
+        "kind": "syllabus",
+        "units": [
+          {
+            "name": "",
+            "chapters": [
+              {
+                "name": "1 States of matter",
+                "topics": [
+                  "States of Matter"
+                ]
+              },
+              {
+                "name": "2 Atoms, elements and compounds",
+                "topics": [
+                  "Atomic Structure",
+                  "Bonding & Structure"
+                ]
+              },
+              {
+                "name": "3 Stoichiometry",
+                "topics": [
+                  "Stoichiometry & the Mole"
+                ]
+              },
+              {
+                "name": "4 Electrochemistry",
+                "topics": [
+                  "Electrochemistry"
+                ]
+              },
+              {
+                "name": "5 Chemical energetics",
+                "topics": [
+                  "Chemical Energetics"
+                ]
+              },
+              {
+                "name": "6 Chemical reactions",
+                "topics": [
+                  "Rate of Reaction",
+                  "Reversible Reactions & Equilibrium",
+                  "Ammonia, Sulfuric Acid & Fertilisers",
+                  "Redox"
+                ]
+              },
+              {
+                "name": "7 Acids, bases and salts",
+                "topics": [
+                  "Acids, Bases & Salts"
+                ]
+              },
+              {
+                "name": "8 The Periodic Table",
+                "topics": [
+                  "Periodic Table & Trends",
+                  "Group I & Transition Elements",
+                  "Group VII & Noble Gases"
+                ]
+              },
+              {
+                "name": "9 Metals",
+                "topics": [
+                  "Metals"
+                ]
+              },
+              {
+                "name": "10 Chemistry of the environment",
+                "topics": [
+                  "Chemistry of the Environment"
+                ]
+              },
+              {
+                "name": "11 Organic chemistry",
+                "topics": [
+                  "Fuels & Crude Oil",
+                  "Alkanes & Alkenes",
+                  "Alcohols, Carboxylic Acids & Esters",
+                  "Polymers"
+                ]
+              },
+              {
+                "name": "12 Experimental techniques and chemical analysis",
+                "topics": [
+                  "Separation & Purification",
+                  "Tests for Ions & Gases"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "units4",
+        "name": "4 units, 17 chapters (previous list)",
+        "kind": "units",
+        "units": [
+          {
+            "name": "Physical Chemistry",
+            "chapters": [
+              {
+                "name": "States of Matter",
+                "topics": [
+                  "States of Matter"
+                ]
+              },
+              {
+                "name": "Atomic Structure",
+                "topics": [
+                  "Atomic Structure"
+                ]
+              },
+              {
+                "name": "Bonding & Structure",
+                "topics": [
+                  "Bonding & Structure"
+                ]
+              },
+              {
+                "name": "Stoichiometry & the Mole",
+                "topics": [
+                  "Stoichiometry & the Mole"
+                ]
+              },
+              {
+                "name": "Electrochemistry",
+                "topics": [
+                  "Electrochemistry"
+                ]
+              },
+              {
+                "name": "Chemical Energetics",
+                "topics": [
+                  "Chemical Energetics"
+                ]
+              },
+              {
+                "name": "Rate of Reaction",
+                "topics": [
+                  "Rate of Reaction"
+                ]
+              },
+              {
+                "name": "Reversible Reactions & Equilibrium",
+                "topics": [
+                  "Reversible Reactions & Equilibrium",
+                  "Ammonia, Sulfuric Acid & Fertilisers"
+                ]
+              },
+              {
+                "name": "Redox",
+                "topics": [
+                  "Redox"
+                ]
+              },
+              {
+                "name": "Acids, Bases & Salts",
+                "topics": [
+                  "Acids, Bases & Salts"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Inorganic Chemistry",
+            "chapters": [
+              {
+                "name": "The Periodic Table",
+                "topics": [
+                  "Periodic Table & Trends",
+                  "Group I & Transition Elements",
+                  "Group VII & Noble Gases"
+                ]
+              },
+              {
+                "name": "Metals",
+                "topics": [
+                  "Metals"
+                ]
+              },
+              {
+                "name": "Chemistry of the Environment",
+                "topics": [
+                  "Chemistry of the Environment"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Organic Chemistry",
+            "chapters": [
+              {
+                "name": "Fuels, Alkanes & Alkenes",
+                "topics": [
+                  "Fuels & Crude Oil",
+                  "Alkanes & Alkenes"
+                ]
+              },
+              {
+                "name": "Alcohols, Carboxylic Acids & Esters",
+                "topics": [
+                  "Alcohols, Carboxylic Acids & Esters"
+                ]
+              },
+              {
+                "name": "Polymers",
+                "topics": [
+                  "Polymers"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Practical Chemistry",
+            "chapters": [
+              {
+                "name": "Experimental Techniques & Chemical Analysis",
+                "topics": [
+                  "Separation & Purification",
+                  "Tests for Ions & Gases"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "templates": [
+    "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/{file}",
+    "https://papers.gceguide.cc/A%20Levels/Psychology%20(9990)/{year}/{file}",
+    "https://papers.gceguide.com/A%20Levels/Psychology%20(9990)/{year}/{file}",
+    "https://papers.xtremepape.rs/CAIE/AS%20and%20A%20Level/Psychology%20(9990)/{file}"
+  ],
+  "crawl_index": "https://pastpapers.co/caie/a-level/psychology-9990",
+  "notes": "Templates are tried in order; {file} = 9990_s24_qp_12.pdf, {year} = 2024. crawl_index is a page whose links lead to the PDFs (crawled once, cached). Edit freely if a site changes its addresses."
+}

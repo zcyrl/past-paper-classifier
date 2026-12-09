@@ -1,0 +1,10 @@
+{
+  "templates": [
+    "https://pastpapers.papacambridge.com/directories/CAIE/CAIE-pastpapers/upload/{file}",
+    "https://papers.gceguide.cc/A%20Levels/Biology%20(9700)/{year}/{file}",
+    "https://papers.gceguide.com/A%20Levels/Biology%20(9700)/{year}/{file}",
+    "https://papers.xtremepape.rs/CAIE/AS%20and%20A%20Level/Biology%20(9700)/{file}"
+  ],
+  "crawl_index": "https://pastpapers.co/caie/a-level/biology-9700",
+  "notes": "Templates are tried in order; {file} = 9700_s19_qp_21.pdf, {year} = 2017. crawl_index is a page whose links lead to the PDFs (crawled once, cached). Edit freely if a site changes its addresses."
+}

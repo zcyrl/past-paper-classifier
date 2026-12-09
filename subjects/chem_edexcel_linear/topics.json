@@ -1,0 +1,697 @@
+{
+  "units": [
+    {
+      "name": "Core Inorganic & Physical Chemistry (AS: Topics 1–5, 8, 10)",
+      "categories": [
+        "p1",
+        "p2",
+        "p3",
+        "as1",
+        "as2"
+      ],
+      "topics": [
+        {
+          "name": "Topic 1: Atomic Structure and the Periodic Table",
+          "syllabus_ref": "1",
+          "categories": [
+            "p1",
+            "p3",
+            "as1"
+          ],
+          "keywords": {
+            "proton": 3.0,
+            "neutron": 3.0,
+            "isotope": 5.0,
+            "relative isotopic mass": 6.0,
+            "relative atomic mass": 4.5,
+            "mass spectrometer": 6.0,
+            "mass spectrometry": 6.0,
+            "mass spectrum": 5.0,
+            "isotopic abundance": 6.0,
+            "first ionisation energ": 6.5,
+            "successive ionisation": 6.5,
+            "ionisation energ": 5.0,
+            "electronic configuration": 6.0,
+            "electron configuration": 6.0,
+            "orbital": 5.5,
+            "sub-shell": 5.5,
+            "subshell": 5.5,
+            "quantum shell": 5.5,
+            "spin": 4.0,
+            "shielding": 4.5,
+            "nuclear charge": 4.0,
+            "period 2": 4.5,
+            "period 3": 4.5,
+            "periodicity": 6.0,
+            "atomic radius": 3.5,
+            "s-block": 5.0,
+            "p-block": 5.0,
+            "d-block": 4.5,
+            "1s2": 5.0,
+            "2s2": 4.5,
+            "2p6": 4.5
+          }
+        },
+        {
+          "name": "Topic 2: Bonding and Structure",
+          "syllabus_ref": "2",
+          "categories": [
+            "p1",
+            "p2",
+            "p3",
+            "as1",
+            "as2"
+          ],
+          "keywords": {
+            "ionic bond": 5.0,
+            "ionic lattice": 5.0,
+            "ionic radius": 4.5,
+            "isoelectronic": 6.0,
+            "covalent character": 6.0,
+            "polarising": 5.0,
+            "polarisable": 6.0,
+            "covalent bond": 4.0,
+            "dative": 6.0,
+            "co-ordinate bond": 6.0,
+            "coordinate bond": 6.0,
+            "dot-and-cross": 6.0,
+            "bond angle": 6.0,
+            "shapes of molecules": 6.0,
+            "electron pair repulsion": 6.0,
+            "vsepr": 6.0,
+            "lone pair": 4.5,
+            "trigonal": 5.0,
+            "tetrahedral": 4.5,
+            "pyramidal": 5.0,
+            "octahedral": 4.0,
+            "electronegativity": 5.5,
+            "polar": 3.5,
+            "dipole": 4.5,
+            "intermolecular force": 6.0,
+            "london force": 6.5,
+            "instantaneous dipole": 6.0,
+            "permanent dipole": 5.5,
+            "hydrogen bond": 5.5,
+            "density of ice": 6.0,
+            "metallic bond": 5.5,
+            "delocalised electron": 5.0,
+            "giant covalent": 5.5,
+            "giant ionic": 5.0,
+            "simple molecular": 4.5,
+            "graphite": 5.0,
+            "diamond": 5.0,
+            "graphene": 5.5,
+            "melting temperature": 3.5
+          }
+        },
+        {
+          "name": "Topic 3: Redox I",
+          "syllabus_ref": "3",
+          "categories": [
+            "p1",
+            "p2",
+            "p3",
+            "as1",
+            "as2"
+          ],
+          "keywords": {
+            "oxidation number": 6.0,
+            "oxidation state": 5.5,
+            "redox": 5.0,
+            "disproportionation": 6.0,
+            "oxidising agent": 5.0,
+            "reducing agent": 5.0,
+            "half-equation": 5.0,
+            "ionic half-equation": 5.5,
+            "oxidised": 3.0,
+            "reduced": 2.0
+          }
+        },
+        {
+          "name": "Topic 4: Inorganic Chemistry and the Periodic Table",
+          "syllabus_ref": "4",
+          "categories": [
+            "p1",
+            "p3",
+            "as1"
+          ],
+          "keywords": {
+            "group 1": 6.0,
+            "group 2": 6.0,
+            "group 7": 6.0,
+            "alkali metal": 5.5,
+            "alkaline earth": 5.5,
+            "halogen": 5.5,
+            "halide ion": 6.0,
+            "flame test": 6.0,
+            "nichrome": 6.0,
+            "thermal stability": 6.0,
+            "thermal decomposition": 5.5,
+            "carbonate": 2.5,
+            "nitrate": 2.0,
+            "hydroxide": 2.0,
+            "sulfate": 2.0,
+            "barium": 4.0,
+            "strontium": 5.5,
+            "calcium": 2.5,
+            "magnesium": 2.5,
+            "silver nitrate": 4.5,
+            "aqueous ammonia": 3.5,
+            "concentrated sulfuric acid": 4.5,
+            "bleach": 5.0,
+            "sodium chlorate": 5.5,
+            "ammonium ion": 5.0,
+            "damp red litmus": 5.5,
+            "limewater": 5.0
+          }
+        },
+        {
+          "name": "Topic 5: Formulae, Equations and Amounts of Substance",
+          "syllabus_ref": "5",
+          "categories": [
+            "p1",
+            "p2",
+            "p3",
+            "as1",
+            "as2"
+          ],
+          "keywords": {
+            "avogadro": 6.0,
+            "mole!": 3.0,
+            "mol!": 2.0,
+            "molar mass": 4.5,
+            "molar volume": 5.0,
+            "24 dm3": 4.0,
+            "empirical formula": 6.0,
+            "molecular formula": 4.0,
+            "percentage yield": 5.5,
+            "atom economy": 6.0,
+            "limiting reagent": 5.5,
+            "limiting reactant": 5.5,
+            "stoichiometr": 5.5,
+            "ideal gas": 6.0,
+            "pv = nrt": 6.5,
+            "pv=nrt": 6.5,
+            "concentration": 2.5,
+            "mol dm-3": 3.5,
+            "ppm": 5.0,
+            "parts per million": 5.5,
+            "percentage by mass": 5.0,
+            "water of crystallisation": 6.0,
+            "hydrated": 4.5,
+            "standard solution": 5.5,
+            "volumetric flask": 5.5,
+            "titration": 4.0,
+            "concordant": 5.5,
+            "titre": 4.5,
+            "percentage uncertainty": 5.5,
+            "hardness in water": 5.5
+          }
+        },
+        {
+          "name": "Topic 8: Energetics I",
+          "syllabus_ref": "8",
+          "categories": [
+            "p1",
+            "p3",
+            "as1"
+          ],
+          "keywords": {
+            "enthalpy change": 5.5,
+            "δh": 5.0,
+            "hess": 6.5,
+            "hess's law": 6.5,
+            "enthalpy change of combustion": 6.0,
+            "enthalpy change of formation": 6.0,
+            "enthalpy change of neutralisation": 6.0,
+            "enthalpy change of reaction": 5.5,
+            "mean bond enthalpy": 6.5,
+            "bond enthalpy": 6.0,
+            "calorimet": 6.0,
+            "polystyrene cup": 5.5,
+            "cooling curve": 5.5,
+            "specific heat capacity": 6.0,
+            "4.18": 5.5,
+            "q = mc": 6.0,
+            "exothermic": 4.0,
+            "endothermic": 4.0,
+            "enthalpy level diagram": 6.0,
+            "kj mol-1": 3.5
+          }
+        },
+        {
+          "name": "Topic 10: Equilibrium I",
+          "syllabus_ref": "10",
+          "categories": [
+            "p1",
+            "p3",
+            "as1"
+          ],
+          "keywords": {
+            "dynamic equilibrium": 6.5,
+            "reversible reaction": 5.5,
+            "le chatelier": 6.5,
+            "position of equilibrium": 6.0,
+            "equilibrium yield": 6.0,
+            "compromise": 5.5,
+            "haber": 5.0,
+            "closed system": 5.0,
+            "dinitrogen tetroxide": 5.5,
+            "⇌": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Core Organic & Physical Chemistry (AS: Topics 6, 7, 9)",
+      "categories": [
+        "p2",
+        "p3",
+        "as2"
+      ],
+      "topics": [
+        {
+          "name": "Topic 6: Organic Chemistry I",
+          "syllabus_ref": "6",
+          "categories": [
+            "p2",
+            "p3",
+            "as2"
+          ],
+          "keywords": {
+            "homologous series": 5.0,
+            "functional group": 3.5,
+            "structural isomer": 5.5,
+            "skeletal formula": 5.0,
+            "alkane": 6.0,
+            "alkene": 6.0,
+            "hydrocarbon": 4.5,
+            "crude oil": 5.5,
+            "cracking": 5.5,
+            "reforming": 6.0,
+            "biofuel": 5.5,
+            "free radical substitution": 6.5,
+            "free-radical substitution": 6.5,
+            "homolytic fission": 6.0,
+            "initiation": 5.5,
+            "propagation": 5.5,
+            "termination": 5.5,
+            "c=c": 5.0,
+            "e/z isomer": 6.5,
+            "cahn-ingold-prelog": 6.5,
+            "electrophilic addition": 6.5,
+            "carbocation": 6.0,
+            "markovnikov": 6.5,
+            "bromine water": 5.0,
+            "addition polymer": 6.5,
+            "repeat unit": 6.0,
+            "halogenoalkane": 6.5,
+            "bromoalkane": 6.0,
+            "chloroalkane": 6.0,
+            "iodoalkane": 6.0,
+            "nucleophilic substitution": 6.5,
+            "ethanolic": 5.5,
+            "alcohol": 5.5,
+            "primary alcohol": 6.0,
+            "secondary alcohol": 6.0,
+            "tertiary alcohol": 6.0,
+            "dehydration": 6.0,
+            "fermentation": 5.5,
+            "pcl5": 5.5,
+            "acidified potassium dichromate": 5.5,
+            "reflux": 4.0,
+            "distillation": 3.5
+          }
+        },
+        {
+          "name": "Topic 7: Modern Analytical Techniques I",
+          "syllabus_ref": "7",
+          "categories": [
+            "p2",
+            "p3",
+            "as2"
+          ],
+          "keywords": {
+            "infrared": 6.5,
+            "infra-red": 6.5,
+            "ir spectrum": 6.5,
+            "wavenumber": 6.5,
+            "cm-1": 5.0,
+            "fingerprint region": 6.5,
+            "mass spectrum": 6.0,
+            "mass spectrometry": 5.5,
+            "molecular ion": 6.5,
+            "m/z": 6.0,
+            "fragment": 4.5,
+            "molar mass": 3.5,
+            "high resolution mass": 6.5
+          }
+        },
+        {
+          "name": "Topic 9: Kinetics I",
+          "syllabus_ref": "9",
+          "categories": [
+            "p2",
+            "p3",
+            "as2"
+          ],
+          "keywords": {
+            "maxwell-boltzmann": 6.5,
+            "boltzmann distribution": 6.5,
+            "collision theory": 6.0,
+            "activation energy": 5.5,
+            "rate of reaction": 5.5,
+            "alternative pathway": 5.5,
+            "catalyst": 4.0,
+            "surface area": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Advanced Inorganic & Physical Chemistry (A2: Topics 11–15)",
+      "categories": [
+        "p1",
+        "p3"
+      ],
+      "topics": [
+        {
+          "name": "Topic 11: Equilibrium II",
+          "syllabus_ref": "11",
+          "categories": [
+            "p1",
+            "p3"
+          ],
+          "keywords": {
+            "kc!": 6.5,
+            "kp!": 6.5,
+            "equilibrium constant": 6.5,
+            "homogeneous equilibrium": 6.5,
+            "heterogeneous equilibrium": 6.5,
+            "partial pressure": 6.5,
+            "mole fraction": 6.0,
+            "units of kp": 6.5,
+            "units of kc": 6.5,
+            "equilibrium mixture": 6.0,
+            "mond process": 5.5
+          }
+        },
+        {
+          "name": "Topic 12: Acid-base Equilibria",
+          "syllabus_ref": "12",
+          "categories": [
+            "p1",
+            "p3"
+          ],
+          "keywords": {
+            "brønsted-lowry": 6.5,
+            "bronsted-lowry": 6.5,
+            "conjugate acid": 6.0,
+            "conjugate base": 6.0,
+            "ph!": 4.5,
+            "ka!": 6.5,
+            "pka": 6.5,
+            "kw!": 6.5,
+            "ionic product of water": 6.5,
+            "strong acid": 5.0,
+            "weak acid": 5.5,
+            "benzoic acid": 5.5,
+            "buffer": 6.5,
+            "buffer solution": 6.5,
+            "titration curve": 6.5,
+            "ph curve": 6.5,
+            "equivalence point": 6.0,
+            "half-equivalence": 6.5,
+            "indicator": 4.5
+          }
+        },
+        {
+          "name": "Topic 13: Energetics II",
+          "syllabus_ref": "13",
+          "categories": [
+            "p1",
+            "p3"
+          ],
+          "keywords": {
+            "born-haber": 7.0,
+            "born–haber": 7.0,
+            "lattice energy": 6.5,
+            "theoretical lattice": 6.5,
+            "experimental lattice": 6.5,
+            "electron affinity": 6.0,
+            "enthalpy of atomisation": 5.5,
+            "enthalpy change of hydration": 6.0,
+            "enthalpy change of solution": 6.0,
+            "entropy": 6.5,
+            "δs": 6.5,
+            "gibbs": 7.0,
+            "δg": 6.5,
+            "free energy": 6.5,
+            "thermodynamically feasible": 6.5,
+            "feasible": 5.5,
+            "j mol-1 k-1": 6.0
+          }
+        },
+        {
+          "name": "Topic 14: Redox II",
+          "syllabus_ref": "14",
+          "categories": [
+            "p1",
+            "p3"
+          ],
+          "keywords": {
+            "electrode potential": 6.5,
+            "standard electrode potential": 7.0,
+            "standard hydrogen electrode": 7.0,
+            "electrochemical cell": 6.5,
+            "e°cell": 7.0,
+            "ecell": 6.5,
+            "cell potential": 6.0,
+            "salt bridge": 6.0,
+            "half-cell": 6.0,
+            "half cell": 6.0,
+            "cell diagram": 6.0,
+            "platinum electrode": 5.5,
+            "redox titration": 6.5,
+            "manganate(vii)": 5.5,
+            "iodine-thiosulfate": 6.5,
+            "sodium thiosulfate": 6.0,
+            "dissolved molecular oxygen": 6.0,
+            "winkler": 6.5,
+            "fuel cell": 6.5,
+            "hydrogen-oxygen": 6.0,
+            "methanol fuel cell": 6.5
+          }
+        },
+        {
+          "name": "Topic 15: Transition Metals",
+          "syllabus_ref": "15",
+          "categories": [
+            "p1",
+            "p3"
+          ],
+          "keywords": {
+            "transition metal": 6.5,
+            "transition element": 6.5,
+            "d-orbital": 6.0,
+            "d orbital": 6.0,
+            "d-orbital splitting": 6.5,
+            "complex ion": 6.5,
+            "ligand": 6.5,
+            "ligand exchange": 6.5,
+            "monodentate": 6.5,
+            "bidentate": 6.5,
+            "polydentate": 6.5,
+            "multidentate": 6.5,
+            "edta": 6.5,
+            "chelate": 6.5,
+            "coordination number": 6.0,
+            "co-ordination number": 6.0,
+            "square planar": 6.0,
+            "cisplatin": 6.5,
+            "haemoglobin": 6.0,
+            "deprotonation": 6.0,
+            "amphoteric hydroxide": 6.0,
+            "variable oxidation": 5.5,
+            "vanadium": 5.5,
+            "chromium": 5.5,
+            "dichromate": 4.5,
+            "cobalt": 5.0,
+            "autocatalys": 6.5,
+            "heterogeneous catalyst": 6.0,
+            "homogeneous catalyst": 6.0,
+            "adsorption": 5.5,
+            "poisoning": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Advanced Organic & Physical Chemistry (A2: Topics 16–19)",
+      "categories": [
+        "p2",
+        "p3"
+      ],
+      "topics": [
+        {
+          "name": "Topic 16: Kinetics II",
+          "syllabus_ref": "16",
+          "categories": [
+            "p2",
+            "p3"
+          ],
+          "keywords": {
+            "rate equation": 6.5,
+            "rate constant": 6.5,
+            "order of reaction": 6.5,
+            "overall order": 6.0,
+            "zero order": 6.0,
+            "first order": 6.0,
+            "second order": 6.0,
+            "half-life": 6.0,
+            "constant half-life": 6.5,
+            "initial rate": 5.5,
+            "clock reaction": 6.5,
+            "iodine clock": 6.5,
+            "colorimeter": 5.5,
+            "continuous monitoring": 6.0,
+            "quenching": 6.0,
+            "rate-determining step": 6.5,
+            "rate determining step": 6.5,
+            "sn1": 6.0,
+            "sn2": 6.0,
+            "arrhenius": 6.5,
+            "ln k": 6.5,
+            "1/t": 5.5,
+            "propanone": 4.5
+          }
+        },
+        {
+          "name": "Topic 17: Organic Chemistry II",
+          "syllabus_ref": "17",
+          "categories": [
+            "p2",
+            "p3"
+          ],
+          "keywords": {
+            "chiral": 6.0,
+            "optical isomer": 6.5,
+            "enantiomer": 6.5,
+            "racemic": 6.5,
+            "plane-polarised": 6.5,
+            "polarimeter": 6.5,
+            "aldehyde": 6.0,
+            "ketone": 6.0,
+            "carbonyl": 6.0,
+            "2,4-dnph": 6.5,
+            "2,4-dinitrophenylhydrazine": 6.5,
+            "brady": 6.5,
+            "tollens": 6.5,
+            "fehling": 6.5,
+            "benedict": 5.5,
+            "iodoform": 6.5,
+            "triiodomethane": 6.5,
+            "chi3": 6.0,
+            "lialh4": 6.0,
+            "hcn": 5.5,
+            "hydroxynitrile": 6.0,
+            "nucleophilic addition": 6.5,
+            "carboxylic acid": 5.5,
+            "acyl chloride": 6.5,
+            "ethanoyl chloride": 6.5,
+            "ester": 5.5,
+            "esterification": 6.0,
+            "polyester": 6.5,
+            "condensation polymer": 6.5,
+            "ethanal": 5.0
+          }
+        },
+        {
+          "name": "Topic 18: Organic Chemistry III",
+          "syllabus_ref": "18",
+          "categories": [
+            "p2",
+            "p3"
+          ],
+          "keywords": {
+            "arene": 6.5,
+            "benzene": 6.5,
+            "aromatic": 5.5,
+            "kekul": 6.5,
+            "delocalised": 5.0,
+            "enthalpy of hydrogenation": 6.5,
+            "electrophilic substitution": 6.5,
+            "nitration": 6.0,
+            "nitronium": 6.5,
+            "friedel-crafts": 6.5,
+            "friedel–crafts": 6.5,
+            "halogen carrier": 6.5,
+            "alcl3": 5.0,
+            "febr3": 6.0,
+            "phenol": 6.5,
+            "2,4,6-tribromophenol": 6.5,
+            "phenoxide": 6.0,
+            "amine": 6.0,
+            "phenylamine": 6.5,
+            "basicity": 6.0,
+            "amide": 6.0,
+            "amino acid": 6.5,
+            "zwitterion": 6.5,
+            "isoelectric": 6.5,
+            "peptide": 6.0,
+            "protein": 5.5,
+            "polyamide": 6.5,
+            "nylon": 6.5,
+            "kevlar": 6.5,
+            "grignard": 7.0,
+            "rmgbr": 7.0,
+            "dry ether": 6.5,
+            "synthetic route": 6.0,
+            "recrystallisation": 6.5,
+            "buchner": 6.5,
+            "büchner": 6.5,
+            "steam distillation": 6.5,
+            "methyl benzoate": 6.0
+          }
+        },
+        {
+          "name": "Topic 19: Modern Analytical Techniques II",
+          "syllabus_ref": "19",
+          "categories": [
+            "p2",
+            "p3"
+          ],
+          "keywords": {
+            "nmr": 6.5,
+            "1h nmr": 6.5,
+            "13c nmr": 6.5,
+            "nuclear magnetic resonance": 6.5,
+            "chemical shift": 6.5,
+            "tms": 6.5,
+            "tetramethylsilane": 6.5,
+            "cdcl3": 6.5,
+            "splitting pattern": 6.0,
+            "triplet": 5.0,
+            "quartet": 5.0,
+            "doublet": 5.0,
+            "singlet": 4.5,
+            "multiplet": 4.5,
+            "d2o": 6.0,
+            "chromatography": 6.0,
+            "thin-layer chromatography": 6.5,
+            "tlc": 6.0,
+            "hplc": 6.5,
+            "gas chromatography": 6.5,
+            "gc-ms": 6.5,
+            "retention time": 6.5,
+            "rf value": 6.0,
+            "stationary phase": 6.0,
+            "mobile phase": 6.0
+          }
+        }
+      ]
+    }
+  ],
+  "removed_content": [],
+  "twins": []
+}

@@ -1,0 +1,809 @@
+{
+ "syllabus": "4CH1 Issue 3 (September 2024)",
+ "units": [
+  {
+   "name": "1 Principles of chemistry",
+   "categories": [
+    "p1",
+    "p2"
+   ],
+   "topics": [
+    {
+     "name": "States of matter",
+     "syllabus_ref": "1a",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "states of matter": 5.0,
+      "three states": 5.0,
+      "arrangement of the particles": 5.0,
+      "arrangement of particles": 5.0,
+      "movement of the particles": 5.0,
+      "movement of particles": 5.0,
+      "diffus": 4.5,
+      "dilution of coloured": 5.0,
+      "sublim": 3.0,
+      "condens": 2.5,
+      "evaporat": 2.5,
+      "freez": 2.5,
+      "melting": 1.5,
+      "boiling": 1.5,
+      "interconversion": 5.0,
+      "solvent": 2.5,
+      "solute": 4.0,
+      "saturated solution": 5.0,
+      "solubility curve": 6.0,
+      "solubility": 3.5,
+      "g per 100 g": 6.0,
+      "g/100 g": 6.0,
+      "per 100 g of water": 6.0,
+      "heating curve": 5.0,
+      "cooling curve": 5.0,
+      "particles": 1.0,
+      "potassium manganate(vii) crystal": 4.0,
+      "ammonia and hydrogen chloride": 5.0
+     }
+    },
+    {
+     "name": "Elements, compounds and mixtures",
+     "syllabus_ref": "1b",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "element, compound or mixture": 6.0,
+      "pure substance": 4.5,
+      "mixture": 2.0,
+      "simple distillation": 5.0,
+      "fractional distillation": 2.0,
+      "filtration": 3.5,
+      "filtrate": 3.5,
+      "residue": 2.5,
+      "crystallisation": 3.0,
+      "paper chromatography": 6.0,
+      "chromatography": 5.5,
+      "chromatogram": 6.0,
+      "rf value": 6.0,
+      "rf!": 4.0,
+      "solvent front": 6.0,
+      "baseline": 4.0,
+      "food colouring": 5.0,
+      "inks": 3.0,
+      "melt or boil over a range": 6.0,
+      "fixed melting": 5.0,
+      "separate": 2.0,
+      "separation": 3.0,
+      "condenser": 3.0,
+      "evaporating basin": 3.0,
+      "distillate": 4.0
+     }
+    },
+    {
+     "name": "Atomic structure",
+     "syllabus_ref": "1c",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "proton": 4.0,
+      "neutron": 4.0,
+      "electron": 1.0,
+      "sub-atomic": 5.0,
+      "subatomic": 5.0,
+      "relative mass": 3.0,
+      "relative charge": 4.0,
+      "atomic number": 3.5,
+      "mass number": 4.5,
+      "isotope": 5.0,
+      "isotopic abundance": 6.0,
+      "abundance": 3.0,
+      "relative atomic mass": 2.5,
+      "nucleus": 2.5,
+      "atom and molecule": 5.0
+     }
+    },
+    {
+     "name": "The Periodic Table",
+     "syllabus_ref": "1d",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "periodic table": 4.0,
+      "groups and periods": 5.0,
+      "electronic configuration": 4.0,
+      "electronic configurations": 4.0,
+      "electron arrangement": 3.0,
+      "2.8.": 3.0,
+      "first 20 elements": 5.0,
+      "metal or a non-metal": 5.0,
+      "metals or non-metals": 5.0,
+      "acid-base character": 5.0,
+      "acidic oxide": 3.5,
+      "basic oxide": 3.5,
+      "same group": 3.5,
+      "similar chemical properties": 5.0,
+      "noble gas": 4.5,
+      "group 0": 4.5,
+      "do not readily react": 5.0,
+      "outer shell": 2.5,
+      "position in the periodic table": 5.0
+     }
+    },
+    {
+     "name": "Chemical formulae, equations and calculations",
+     "syllabus_ref": "1e",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "mole!": 3.0,
+      "mol!": 2.0,
+      "moles": 3.0,
+      "amount of substance": 4.0,
+      "relative formula mass": 4.5,
+      "relative molecular mass": 3.5,
+      "mr!": 2.5,
+      "reacting mass": 5.0,
+      "calculate the mass": 3.5,
+      "percentage yield": 5.5,
+      "theoretical yield": 5.0,
+      "empirical formula": 5.5,
+      "molecular formula": 4.5,
+      "water of crystallisation": 5.0,
+      "formula of a metal oxide": 5.0,
+      "molar volume": 5.0,
+      "24 dm": 4.5,
+      "24 000 cm": 4.5,
+      "mol/dm": 4.5,
+      "concentration": 2.5,
+      "balanced equation": 2.0,
+      "word equation": 2.0,
+      "state symbols": 2.5,
+      "calculate the volume": 3.0,
+      "number of moles": 4.0,
+      "rtp": 3.0
+     }
+    },
+    {
+     "name": "Ionic bonding",
+     "syllabus_ref": "1f",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "ionic bond": 5.5,
+      "ionic bonding": 5.5,
+      "ionic compound": 4.0,
+      "ions are formed": 5.0,
+      "electron transfer": 5.0,
+      "dot-and-cross diagram": 3.0,
+      "giant ionic": 4.0,
+      "ionic lattice": 5.0,
+      "oppositely charged ions": 5.0,
+      "electrostatic attraction": 2.0,
+      "high melting point": 1.5,
+      "charge on the ion": 4.0,
+      "formula of the compound": 2.0
+     }
+    },
+    {
+     "name": "Covalent bonding",
+     "syllabus_ref": "1g",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "covalent bond": 5.5,
+      "covalent bonding": 5.5,
+      "shared pair": 5.0,
+      "pair of electrons": 3.0,
+      "dot-and-cross": 3.0,
+      "simple molecular": 5.0,
+      "intermolecular forces": 5.0,
+      "intermolecular": 4.0,
+      "giant covalent": 5.0,
+      "diamond": 4.0,
+      "graphite": 4.0,
+      "fullerene": 5.0,
+      "c60": 5.0,
+      "covalent": 2.0,
+      "low melting": 2.0,
+      "do not conduct electricity": 2.0
+     }
+    },
+    {
+     "name": "Metallic bonding",
+     "syllabus_ref": "1h",
+     "categories": [
+      "p2"
+     ],
+     "keywords": {
+      "metallic bond": 6.0,
+      "metallic bonding": 6.0,
+      "metallic lattice": 6.0,
+      "delocalised electrons": 4.5,
+      "sea of electrons": 5.0,
+      "positive ions": 2.0,
+      "malleab": 4.5,
+      "layers of ions": 4.0,
+      "layers of atoms": 4.0
+     }
+    },
+    {
+     "name": "Electrolysis",
+     "syllabus_ref": "1i",
+     "categories": [
+      "p2"
+     ],
+     "keywords": {
+      "electrolysis": 6.5,
+      "electrolyte": 4.5,
+      "electrode": 4.0,
+      "cathode": 4.5,
+      "anode": 4.5,
+      "anion": 3.0,
+      "cation": 3.0,
+      "inert electrode": 5.0,
+      "molten": 2.0,
+      "lead(ii) bromide": 5.0,
+      "half-equation": 3.0,
+      "ionic half-equation": 4.0,
+      "discharged": 4.5,
+      "copper(ii) sulfate solution": 1.5,
+      "electroplat": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "2 Inorganic chemistry",
+   "categories": [
+    "p1",
+    "p2"
+   ],
+   "topics": [
+    {
+     "name": "Group 1 (alkali metals)",
+     "syllabus_ref": "2a",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "group 1": 5.0,
+      "alkali metal": 6.0,
+      "lithium": 2.0,
+      "sodium": 0.8,
+      "potassium": 1.0,
+      "rubidium": 5.0,
+      "caesium": 5.0,
+      "francium": 5.0,
+      "reacts with water": 3.0,
+      "with water": 1.5,
+      "lilac flame": 1.0,
+      "more reactive down": 4.0,
+      "family of elements": 5.0
+     }
+    },
+    {
+     "name": "Group 7 (halogens)",
+     "syllabus_ref": "2b",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "group 7": 5.0,
+      "halogen": 5.5,
+      "halide": 3.5,
+      "chlorine": 1.5,
+      "bromine": 1.5,
+      "iodine": 2.0,
+      "fluorine": 3.0,
+      "astatine": 6.0,
+      "displacement": 3.0,
+      "displace": 2.5,
+      "less reactive down": 4.0,
+      "colour of bromine": 3.0,
+      "physical state": 2.5,
+      "grey-black": 3.0,
+      "red-brown liquid": 3.0
+     }
+    },
+    {
+     "name": "Gases in the atmosphere",
+     "syllabus_ref": "2c",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "percentage of oxygen in air": 6.0,
+      "percentage by volume of oxygen": 6.0,
+      "oxygen in air": 4.0,
+      "dry air": 5.0,
+      "composition of air": 5.0,
+      "nitrogen": 1.5,
+      "argon": 2.5,
+      "phosphorus": 3.0,
+      "iron wool": 4.0,
+      "greenhouse gas": 5.0,
+      "climate change": 5.0,
+      "global warming": 5.0,
+      "carbon dioxide": 1.5,
+      "thermal decomposition": 3.0,
+      "copper(ii) carbonate": 3.0,
+      "metal carbonate": 2.0,
+      "burns in oxygen": 3.0,
+      "combustion of": 1.5,
+      "sulfur burns": 4.0
+     }
+    },
+    {
+     "name": "Reactivity series",
+     "syllabus_ref": "2d",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "reactivity series": 6.0,
+      "order of reactivity": 5.0,
+      "more reactive": 2.5,
+      "less reactive": 2.0,
+      "displacement reaction": 3.0,
+      "rust": 5.0,
+      "rusting": 5.5,
+      "galvanis": 5.5,
+      "sacrificial": 5.5,
+      "barrier method": 5.0,
+      "oxidising agent": 4.0,
+      "reducing agent": 4.0,
+      "redox": 4.5,
+      "oxidation": 2.5,
+      "reduction": 2.0,
+      "oxidised": 2.5,
+      "reduced": 2.0,
+      "loss of electrons": 3.5,
+      "gain of electrons": 3.5
+     }
+    },
+    {
+     "name": "Extraction and uses of metals",
+     "syllabus_ref": "2e",
+     "categories": [
+      "p2"
+     ],
+     "keywords": {
+      "extraction": 4.5,
+      "extract": 3.0,
+      "ore!": 4.0,
+      "ores": 4.0,
+      "earth's crust": 5.0,
+      "blast furnace": 6.0,
+      "haematite": 5.5,
+      "bauxite": 5.5,
+      "cryolite": 5.5,
+      "aluminium oxide": 3.0,
+      "alloy": 5.5,
+      "steel": 3.0,
+      "stainless steel": 4.5,
+      "mild steel": 4.5,
+      "high-carbon": 4.0,
+      "low-carbon": 4.0,
+      "coke": 4.0,
+      "uncombined": 4.0,
+      "harder than pure metal": 5.0,
+      "uses of aluminium": 5.0
+     }
+    },
+    {
+     "name": "Acids, alkalis and titrations",
+     "syllabus_ref": "2f",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "litmus": 3.0,
+      "phenolphthalein": 5.0,
+      "methyl orange": 5.0,
+      "universal indicator": 4.5,
+      "ph scale": 5.0,
+      "ph!": 3.0,
+      "strongly acidic": 4.0,
+      "weakly acidic": 4.0,
+      "neutral": 1.5,
+      "alkali": 2.5,
+      "neutralis": 3.5,
+      "titration": 5.0,
+      "burette": 4.0,
+      "pipette": 3.5,
+      "end-point": 4.0,
+      "end point": 4.0,
+      "hydrogen ions": 2.5,
+      "hydroxide ions": 2.5,
+      "indicator": 2.5
+     }
+    },
+    {
+     "name": "Acids, bases and salt preparations",
+     "syllabus_ref": "2g",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "salt": 2.5,
+      "soluble salt": 5.0,
+      "insoluble salt": 5.5,
+      "pure, dry sample": 5.5,
+      "pure dry": 4.0,
+      "proton donor": 5.5,
+      "proton acceptor": 5.5,
+      "proton transfer": 5.0,
+      "base": 1.5,
+      "insoluble reactant": 5.0,
+      "excess": 1.5,
+      "filter": 2.0,
+      "crystals": 2.5,
+      "hydrated copper(ii) sulfate crystals": 5.0,
+      "lead(ii) sulfate": 4.5,
+      "precipitat": 2.0,
+      "solubility rules": 5.0,
+      "soluble in water": 2.0,
+      "metal carbonate": 1.5,
+      "metal oxide": 1.5
+     }
+    },
+    {
+     "name": "Chemical tests",
+     "syllabus_ref": "2h",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "test for": 3.5,
+      "flame test": 6.0,
+      "lilac": 4.0,
+      "orange-red": 4.0,
+      "blue-green": 4.0,
+      "yellow flame": 3.5,
+      "sodium hydroxide solution": 3.0,
+      "silver nitrate": 4.0,
+      "barium chloride": 4.5,
+      "limewater": 4.0,
+      "damp red litmus": 5.0,
+      "glowing splint": 5.0,
+      "lighted splint": 5.0,
+      "squeaky pop": 6.0,
+      "relights": 4.5,
+      "white precipitate": 3.0,
+      "cream precipitate": 4.0,
+      "yellow precipitate": 3.0,
+      "green precipitate": 3.5,
+      "brown precipitate": 3.5,
+      "blue precipitate": 3.5,
+      "anhydrous copper(ii) sulfate": 4.0,
+      "bleaches": 3.5,
+      "identify the": 1.5,
+      "cation": 2.0,
+      "anion": 2.0,
+      "test to show": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "3 Physical chemistry",
+   "categories": [
+    "p1",
+    "p2"
+   ],
+   "topics": [
+    {
+     "name": "Energetics",
+     "syllabus_ref": "3a",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "exothermic": 5.0,
+      "endothermic": 5.0,
+      "calorimetr": 5.0,
+      "q = mc": 6.0,
+      "mcδt": 6.0,
+      "mc∆t": 6.0,
+      "heat energy change": 5.0,
+      "temperature change": 3.0,
+      "temperature rise": 3.0,
+      "molar enthalpy": 5.5,
+      "enthalpy change": 4.5,
+      "δh": 4.0,
+      "∆h": 4.0,
+      "kj/mol": 4.0,
+      "energy level diagram": 5.5,
+      "bond energ": 5.5,
+      "bond breaking": 4.5,
+      "bond making": 4.5,
+      "polystyrene cup": 5.0,
+      "4.2 j": 4.0,
+      "specific heat": 4.0
+     }
+    },
+    {
+     "name": "Rates of reaction",
+     "syllabus_ref": "3b",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "rate of reaction": 6.0,
+      "rate": 1.5,
+      "collision": 4.0,
+      "collision theory": 5.5,
+      "frequency of collisions": 5.0,
+      "catalyst": 3.0,
+      "activation energy": 2.5,
+      "surface area": 3.5,
+      "marble chips": 4.0,
+      "gas syringe": 3.5,
+      "volume of gas": 2.5,
+      "loss in mass": 3.5,
+      "hydrogen peroxide": 3.5,
+      "manganese(iv) oxide": 3.5,
+      "reaction profile": 4.5,
+      "alternative pathway": 4.0,
+      "faster": 2.0,
+      "initial rate": 3.5,
+      "concentration of": 1.5
+     }
+    },
+    {
+     "name": "Reversible reactions and equilibria",
+     "syllabus_ref": "3c",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "reversible": 5.5,
+      "⇌": 5.0,
+      "equilibrium": 5.0,
+      "dynamic equilibrium": 6.0,
+      "position of equilibrium": 6.0,
+      "forward reaction": 4.5,
+      "reverse reaction": 4.5,
+      "backward reaction": 4.5,
+      "sealed container": 4.0,
+      "ammonium chloride": 3.0,
+      "dehydration of hydrated copper(ii) sulfate": 5.0,
+      "fewer moles of gas": 5.0,
+      "haber": 4.0,
+      "yield": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "4 Organic chemistry",
+   "categories": [
+    "p1",
+    "p2"
+   ],
+   "topics": [
+    {
+     "name": "Introduction to organic chemistry",
+     "syllabus_ref": "4a",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "homologous series": 5.0,
+      "functional group": 3.5,
+      "isomer": 4.5,
+      "isomerism": 5.0,
+      "structural formula": 2.5,
+      "displayed formula": 2.5,
+      "general formula": 3.0,
+      "iupac": 5.0,
+      "substitution, addition": 5.0,
+      "hydrocarbon": 2.0,
+      "compound of hydrogen and carbon": 5.0
+     }
+    },
+    {
+     "name": "Crude oil",
+     "syllabus_ref": "4b",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "crude oil": 5.5,
+      "fractional distillation": 3.5,
+      "fraction": 2.5,
+      "refinery gas": 5.5,
+      "gasoline": 5.0,
+      "kerosene": 5.0,
+      "diesel": 4.5,
+      "fuel oil": 4.5,
+      "bitumen": 5.5,
+      "viscosity": 4.5,
+      "fuel": 2.5,
+      "incomplete combustion": 5.0,
+      "complete combustion": 3.0,
+      "carbon monoxide": 4.0,
+      "poisonous": 3.0,
+      "oxides of nitrogen": 4.5,
+      "sulfur dioxide": 3.5,
+      "acid rain": 5.0,
+      "car engine": 4.0,
+      "cracking": 5.5,
+      "silica": 3.0,
+      "alumina": 3.0,
+      "supply and demand": 5.0
+     }
+    },
+    {
+     "name": "Alkanes",
+     "syllabus_ref": "4c",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "alkane": 5.5,
+      "alkanes": 5.5,
+      "saturated": 4.0,
+      "methane": 2.0,
+      "ethane": 2.5,
+      "propane": 2.5,
+      "butane": 2.5,
+      "pentane": 3.0,
+      "ultraviolet": 4.5,
+      "uv light": 4.5,
+      "mono-substitution": 5.0,
+      "substitution": 3.0,
+      "halogenoalkane": 3.0,
+      "bromomethane": 4.0,
+      "chloromethane": 4.0,
+      "cnh2n+2": 5.0
+     }
+    },
+    {
+     "name": "Alkenes",
+     "syllabus_ref": "4d",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "alkene": 5.5,
+      "alkenes": 5.5,
+      "unsaturated": 4.5,
+      "c=c": 4.5,
+      "ethene": 2.5,
+      "propene": 3.0,
+      "butene": 3.5,
+      "but-1-ene": 4.0,
+      "but-2-ene": 4.0,
+      "bromine water": 5.0,
+      "dibromo": 5.0,
+      "decolouris": 4.0,
+      "addition reaction": 4.0,
+      "cnh2n": 4.0
+     }
+    },
+    {
+     "name": "Alcohols",
+     "syllabus_ref": "4e",
+     "categories": [
+      "p2"
+     ],
+     "keywords": {
+      "alcohol": 5.0,
+      "ethanol": 4.5,
+      "methanol": 4.0,
+      "propanol": 4.0,
+      "butanol": 4.0,
+      "fermentation": 6.0,
+      "yeast": 5.0,
+      "glucose": 3.0,
+      "phosphoric acid": 4.5,
+      "steam": 2.0,
+      "potassium dichromate": 5.0,
+      "microbial oxidation": 5.5,
+      "–oh": 3.0,
+      "-oh": 3.0,
+      "hydration of ethene": 5.0,
+      "absence of air": 4.0
+     }
+    },
+    {
+     "name": "Carboxylic acids",
+     "syllabus_ref": "4f",
+     "categories": [
+      "p2"
+     ],
+     "keywords": {
+      "carboxylic acid": 6.0,
+      "ethanoic acid": 4.5,
+      "methanoic acid": 4.5,
+      "propanoic acid": 4.5,
+      "butanoic acid": 4.5,
+      "vinegar": 5.0,
+      "–cooh": 4.0,
+      "-cooh": 4.0,
+      "cooh": 3.0
+     }
+    },
+    {
+     "name": "Esters",
+     "syllabus_ref": "4g",
+     "categories": [
+      "p2"
+     ],
+     "keywords": {
+      "ester": 5.5,
+      "esters": 5.5,
+      "ethyl ethanoate": 6.0,
+      "esterification": 5.0,
+      "flavouring": 4.5,
+      "perfume": 4.5,
+      "distinctive smell": 4.5,
+      "volatile": 2.5,
+      "acid catalyst": 2.5,
+      "methyl": 1.0
+     }
+    },
+    {
+     "name": "Synthetic polymers",
+     "syllabus_ref": "4h",
+     "categories": [
+      "p1",
+      "p2"
+     ],
+     "keywords": {
+      "polymer": 5.5,
+      "monomer": 5.0,
+      "addition polymer": 6.0,
+      "repeat unit": 6.0,
+      "poly(ethene)": 5.5,
+      "poly(propene)": 5.5,
+      "poly(chloroethene)": 5.5,
+      "ptfe": 5.0,
+      "tetrafluoroethene": 5.0,
+      "poly(": 4.5,
+      "biodegrad": 4.5,
+      "inert": 2.0,
+      "toxic gases": 3.5,
+      "landfill": 4.0,
+      "condensation polymer": 6.0,
+      "polyester": 5.5,
+      "diol": 5.0,
+      "dicarboxylic acid": 5.5,
+      "ethanediol": 5.0,
+      "ethanedioic acid": 5.0,
+      "biopolyester": 6.0
+     }
+    }
+   ]
+  }
+ ],
+ "removed_content": [],
+ "twins": []
+}

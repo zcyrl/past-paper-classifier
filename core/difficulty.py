@@ -1,0 +1,593 @@
+"""Multi-dimensional, subject- and paper-type-aware question difficulty analyzer.
+
+Combines official Cambridge / Edexcel grade thresholds (core/thresholds.py) with deep structural and
+cognitive analysis of each question:
+  1. Threshold hardness     : low-threshold components -> historically harder papers; high -> easier.
+  2. Mark depth             : total marks, maximum individual sub-part mark (e.g. >=3 / >=4 / >=6 marks),
+                              and share of marks coming from extended sub-parts vs 1-mark recall blanks.
+  3. Cognitive demand       : Cambridge/Edexcel command words (AO3 evaluate/deduce/prove/design/suggest vs
+                              AO2 explain/calculate/determine vs AO1 state/define/name/tick), weighted by
+                              the marks attached to each sub-part.
+  4. Paper-specific signals :
+       - Cambridge MCQs (0625, 0620, 9701, 9700): multi-statement combinations ('1, 2 and 3'), matrix
+         tables, multi-step calculations, negative logic ('NOT' / 'incorrect'), data/graph interpretation.
+       - Structured Theory (P3/P4/P2/AS/A2): prompt length (excluding dotted answer lines), sub-part depth,
+         data/graph/calculation density, chained reasoning ('hence', 'use your answer').
+       - Practical / ATP / PAE (P3/P5/P6): investigation planning/design, experimental error/uncertainty,
+         statistical tests (t-test, chi-squared, SD, error bars), validity/reliability evaluation.
+       - Mathematics (0580, 4MA1): progressive exam paper position (Q1 easiest -> last Q hardest!),
+         unstructured high-mark questions, proof/'show that'/'hence'/'exact'/3D/vectors/calculus signals.
+       - Psychology (9990 P1-P4): 8-12 mark essays ('Evaluate', 'Discuss', 'To what extent'), full study
+         design ('Design a study'), issues/debates/methodological evaluation.
+
+Presets for test generation:
+  - 'any'       : no difficulty bias (standard random/newest pick)
+  - 'easy'      : high-threshold papers, short recall/scaffolded questions (target ~0.18)
+  - 'medium'    : realistic exam-like bell curve (easy warm-ups + core medium + stretch, target ~0.50)
+  - 'hard'      : low-threshold papers, longer questions with >=3/4-mark parts, AO2/AO3 demand (target ~0.82)
+  - 'very_hard' : A* / Grade 9 challenge — lowest-threshold papers + hardest extended questions (target ~0.95)
+"""
+from __future__ import annotations
+
+import math
+import re
+import statistics
+from dataclasses import dataclass, field
+
+from .config import SUBJECT, is_mcq
+from . import thresholds as T
+
+DIFFICULTY_LEVELS = ("any", "easy", "medium", "hard", "very_hard")
+DIFFICULTY_LABELS = {
+    "any": "Any (mixed)",
+    "easy": "Easy",
+    "medium": "Medium (exam-like)",
+    "hard": "Hard",
+    "very_hard": "Very Hard (A* challenge)",
+}
+DIFFICULTY_HELP = {
+    "any": "No difficulty preference — picks purely by unit balance and order.",
+    "easy": "Favours high-threshold papers, shorter questions, 1–2 mark recall parts, and accessible MCQs / early Maths questions.",
+    "medium": "Balanced exam-like spread: accessible warm-ups, core medium questions, and a few harder stretch questions.",
+    "hard": "Prioritises low Cambridge/Edexcel threshold papers, longer questions with 3–4+ mark parts, evaluation/calculation/multi-statement MCQs, and late Maths questions.",
+    "very_hard": "Targets the toughest tier: lowest-threshold papers and highest-demand extended / multi-step / A* discriminator questions.",
+}
+
+# ---------------------------------------------------------------- Mark structure extraction
+_TOTAL_CIE = re.compile(r"\[\s*Total\s*:?\s*(\d{1,3})\s*\]", re.I)
+_TOTAL_EDX = re.compile(r"Total\s+for\s+Question\s+\d+\s*(?:is|=)\s*(\d{1,3})\s*marks?", re.I)
+_PART_CIE = re.compile(r"\[\s*(\d{1,2})\s*(?:marks?)?\s*\]", re.I)
+_PART_EDX = re.compile(r"(?:^|\s)\((\d{1,2})\)\s*(?:$|\n|\r|\.\.\.|Total\b)", re.M)
+_EDX_QWC_STAR = re.compile(r"(?:^|\n)\s*\*\s*(?:\([a-h]\)|\([ivx]{1,4}\)|\d{1,2}\b|[A-Z])", re.M)
+_DOTTED = re.compile(r"\.{3,}|_{3,}|…+")
+_PART_SPLIT = re.compile(r"(?:^|\n)\s*\(([a-h]|[ivx]{1,4})\)")
+
+
+def clean_prompt_text(text: str) -> str:
+    """Strip dotted answer lines and boilerplate so length & word counts measure real content."""
+    t = _DOTTED.sub(" ", text or "")
+    t = re.sub(r"\[\s*Total\s*:?\s*\d{1,3}\s*\]", " ", t, flags=re.I)
+    t = re.sub(r"Total\s+for\s+Question\s+\d+\s*(?:is|=)\s*\d{1,3}\s*marks?", " ", t, flags=re.I)
+    t = re.sub(r"\[Turn\s+over\]|BLANK\s+PAGE|DO\s+NOT\s+WRITE\s+IN\s+THIS\s+AREA", " ", t, flags=re.I)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _is_edexcel_inline_mcq(text: str, total: int, subject: str, category: str) -> bool:
+    """Edexcel IAL Chemistry Units 1, 2, 4, 5 put 1-mark MCQs in Section A (Q1-20) inside hybrid papers."""
+    if subject != "chem_edexcel" or category not in ("u1", "u2", "u4", "u5"):
+        return False
+    return total == 1 and bool(re.search(r"Total\s+for\s+Question\s+\d+\s*=\s*1\s+mark\b", text or "", re.I))
+
+
+def parse_mark_structure(q: dict, default_marks: int = 8) -> dict:
+    """Extract total marks, per-part marks, max single-part mark, and counts of >=3 / >=4 mark parts."""
+    cat = q.get("category")
+    if is_mcq(cat):
+        return {
+            "total": 1, "parts": [1], "max_part": 1,
+            "n_parts": 1, "ge3": 0, "ge4": 0, "heavy_sum": 0, "heavy_ratio": 0.0,
+            "printed": True, "merged_multi_q": False, "qwc_star": False,
+        }
+    text = q.get("text") or ""
+    all_totals = _TOTAL_CIE.findall(text) or _TOTAL_EDX.findall(text)
+    merged_multi_q = len(all_totals) > 1
+    m_tot = _TOTAL_CIE.search(text) or _TOTAL_EDX.search(text)
+    total_printed = int(all_totals[-1]) if merged_multi_q else (int(m_tot.group(1)) if m_tot else None)
+    # If extraction accidentally merged multiple questions, sum all printed totals for honest total mark
+    if merged_multi_q:
+        total_printed = sum(int(x) for x in all_totals)
+
+    if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse"):
+        raw_parts = [int(x) for x in _PART_EDX.findall(text) if 1 <= int(x) <= 20]
+        if not raw_parts:
+            raw_parts = [int(x) for x in _PART_CIE.findall(text) if 1 <= int(x) <= 20]
+    else:
+        raw_parts = [int(x) for x in _PART_CIE.findall(text) if 1 <= int(x) <= 25]
+
+    # Sanity filter: if sum of extracted part marks greatly exceeds printed total, drop stray bracket numbers
+    if total_printed and raw_parts and sum(raw_parts) > total_printed * 1.4:
+        raw_parts = [p for p in raw_parts if p <= total_printed]
+
+    if total_printed is not None:
+        total = total_printed
+        printed = True
+    elif raw_parts and sum(raw_parts) <= 60:
+        total = sum(raw_parts)
+        printed = True
+    else:
+        total = default_marks
+        printed = False
+
+    if not raw_parts:
+        # Single unstructured question (e.g. a 6-mark maths proof, 10-mark psych essay, or 1-mark Edexcel MCQ)
+        if total == 1:
+            raw_parts = [1]
+        else:
+            n_sub = max(1, len(_PART_SPLIT.findall(text)))
+            if n_sub == 1:
+                raw_parts = [total]
+            else:
+                avg = max(1, round(total / n_sub))
+                raw_parts = [avg] * n_sub
+
+    max_part = max(raw_parts) if raw_parts else total
+    ge3 = sum(1 for x in raw_parts if x >= 3)
+    ge4 = sum(1 for x in raw_parts if x >= 4)
+    heavy_sum = sum(x for x in raw_parts if x >= 3)
+    qwc_star = (SUBJECT in ("chem_edexcel", "chem_edexcel_linear")) and bool(_EDX_QWC_STAR.search(text)) and max_part >= 5
+    return {
+        "total": total,
+        "parts": raw_parts,
+        "max_part": max_part,
+        "n_parts": len(raw_parts),
+        "ge3": ge3,
+        "ge4": ge4,
+        "heavy_sum": heavy_sum,
+        "heavy_ratio": round(heavy_sum / max(total, 1), 3),
+        "printed": printed,
+        "merged_multi_q": merged_multi_q,
+        "qwc_star": qwc_star,
+    }
+
+
+# ---------------------------------------------------------------- Cognitive / Command-Word Patterns
+_AO3_PATS = [
+    (re.compile(r"\b(?:evaluate|to\s+what\s+extent|critically|assess|discuss\s+whether|discuss\s+the)\b", re.I), 3.0),
+    (re.compile(r"\b(?:prove\s+that|show\s+that|derive|deduce|justify|account\s+for)\b", re.I), 2.8),
+    (re.compile(r"\b(?:plan\s+an?\s+(?:investigation|experiment)|design\s+a\s+study|design\s+an?\s+experiment)\b", re.I), 3.2),
+    (re.compile(r"\b(?:suggest\s+(?:why|how|an?\s+explanation|reasons?)|predict\s+and\s+explain)\b", re.I), 2.5),
+    (re.compile(r"\b(?:compare\s+and\s+contrast|explain\s+why|explain\s+how|explain\s+in\s+detail|explain\s+fully)\b", re.I), 2.2),
+    (re.compile(r"\b(?:hence|use\s+your\s+answer|using\s+(?:the\s+)?(?:graph|data|table|fig|information)\b.*\bexplain)\b", re.I), 2.0),
+    (re.compile(r"\b(?:source(?:s)?\s+of\s+error|systematic\s+error|percentage\s+uncertainty|limitation|reliability|validity|anomalous|modif(?:y|ication))\b", re.I), 2.2),
+    (re.compile(r"\b(?:in\s+terms\s+of|exact\s+value|give\s+reasons?\s+for\s+each\s+stage|show\s+clear\s+algebraic\s+working)\b", re.I), 2.3),
+]
+
+_AO2_PATS = [
+    (re.compile(r"\b(?:explain|calculate|determine|estimate|sketch|construct|plot|rearrange|differentiate|integrate|factorise|solve)\b", re.I), 1.3),
+    (re.compile(r"\b(?:describe\s+and\s+explain|describe\s+how|describe\s+the\s+effect|suggest|predict|compare|balance\s+the\s+equation)\b", re.I), 1.4),
+    (re.compile(r"\b(?:draw\s+a\s+(?:dot-and-cross|graph|circuit|ray|diagram|born-haber|energy)|write\s+(?:an?\s+)?(?:ionic|half|balanced)\s+equation)\b", re.I), 1.5),
+]
+
+_AO1_PATS = [
+    (re.compile(r"\b(?:state\s+(?:the|one|two|what)|define\b|name\s+(?:the|one|two)|give\s+(?:the\s+name|one\s+example|one\s+use)|identify\s+(?:the|one))\b", re.I), 1.4),
+    (re.compile(r"\b(?:what\s+is\s+meant\s+by|complete\s+the\s+(?:table|sentence|diagram)|tick\s+\(|circle\s+the|label\s+the|write\s+down\s+the)\b", re.I), 1.2),
+]
+
+_PRACTICAL_HARD_PATS = [
+    (re.compile(r"\b(?:plan\s+an?\s+(?:investigation|experiment)|describe\s+an?\s+(?:investigation|experiment)|independent\s+variable|dependent\s+variable|control\s+variable|standardised\s+variable)\b", re.I), 2.6),
+    (re.compile(r"\b(?:percentage\s+(?:error|uncertainty)|uncertainty|error\s+bar|standard\s+deviation|t-test|chi-squared|spearman|pearson|null\s+hypothesis|degrees\s+of\s+freedom)\b", re.I), 2.8),
+    (re.compile(r"\b(?:systematic\s+error|random\s+error|source(?:s)?\s+of\s+error|limitation|reliability|validity|improve\s+the\s+(?:accuracy|reliability)|precaution|anomalous)\b", re.I), 2.2),
+    (re.compile(r"\b(?:gradient|tangent|extrapolat|line\s+of\s+best\s+fit|rate\s+of)\b", re.I), 1.7),
+]
+
+_MATHS_HARD_PATS = [
+    (re.compile(r"\b(?:show\s+that|prove\s+that|prove\s+algebraically|hence\s+(?:solve|find|show))\b", re.I), 2.8),
+    (re.compile(r"\b(?:three\s+dimensions|3d\b|angle\s+between\s+the\s+line\s+and\s+the\s+plane|frustum|compound\s+solid)\b", re.I), 2.5),
+    (re.compile(r"\b(?:differentiate|dy/dx|turning\s+point|stationary\s+point|maximum\s+value|minimum\s+value|kinematics)\b", re.I), 2.4),
+    (re.compile(r"\b(?:collinear|position\s+vector|in\s+terms\s+of\s+[a-z]\s+and\s+[a-z]|conditional\s+probability|without\s+replacement)\b", re.I), 2.5),
+    (re.compile(r"\b(?:upper\s+bound|lower\s+bound|completing\s+the\s+square|exact\s+value|surd|rationalise|inverse\s+function|composite\s+function)\b", re.I), 2.2),
+    (re.compile(r"\b(?:sine\s+rule|cosine\s+rule|alternate\s+segment|arithmetic\s+series|sum\s+of\s+the\s+first|histograms?|frequency\s+density)\b", re.I), 2.0),
+    (re.compile(r"\b(?:give\s+reasons?\s+for\s+each\s+stage|show\s+clear\s+algebraic\s+working|correct\s+to\s+3\s+significant\s+figures)\b", re.I), 1.8),
+]
+
+_PSYCH_HARD_PATS = [
+    (re.compile(r"\b(?:evaluate\s+(?:the\s+study|what\s+psychologists|this)|to\s+what\s+extent|discuss\s+the\s+extent)\b", re.I), 3.0),
+    (re.compile(r"\b(?:design\s+a\s+study|procedure\s+you\s+(?:have\s+)?described|explain\s+the\s+psychological\s+and\s+methodological\s+reasons)\b", re.I), 3.0),
+    (re.compile(r"\b(?:nature[–-]nurture|individual\s+and\s+situational|reductionis|holis|determinis|idiographic|nomothetic|cultural\s+bias|ethnocentrism)\b", re.I), 2.4),
+    (re.compile(r"\b(?:ecological\s+validity|generalisability|demand\s+characteristics|mundane\s+realism|inter-rater|test-retest|confounding|extraneous)\b", re.I), 2.0),
+]
+
+_CHEM_ALEVEL_HARD_PATS = [
+    (re.compile(r"\b(?:born-?haber|lattice\s+(?:energy|enthalpy)|gibbs|Δ\s*G|δg|Δ\s*S|δs|entropy\s+change|feasib(?:le|ility))\b", re.I), 2.5),
+    (re.compile(r"\b(?:nernst|standard\s+electrode\s+potential|e[°o]\s*cell|faraday|96\s*500|back\s+titration|redox\s+titration)\b", re.I), 2.4),
+    (re.compile(r"\b(?:buffer\s+solution|\bpk_?a\b|\bk_?sp\b|solubility\s+product|partition\s+coefficient|\bk_?p\b.*partial\s+pressure|henderson)\b", re.I), 2.4),
+    (re.compile(r"\b(?:rate\s+equation|rate-?determining\s+step|arrhenius|ln\s*k|activation\s+energy.*gradient|order\s+of\s+reaction)\b", re.I), 2.5),
+    (re.compile(r"\b(?:curly\s+arrows?|mechanism|dipoles?\s+and\s+lone\s+pairs?|carbocation|transition\s+state|nucleophilic\s+addition-elimination|electrophilic\s+substitution)\b", re.I), 2.3),
+    (re.compile(r"\b(?:deduce\s+the\s+structure|multi-?step|synthetic\s+route|reagents\s+and\s+conditions|splitting\s+pattern|chemical\s+shift|1\s*h\s+nmr|13\s*c\s+nmr)\b", re.I), 2.6),
+    (re.compile(r"\b(?:percentage\s+uncertainty|cooling\s+curve|extrapolat|concordant|volumetric\s+flask|standard\s+solution|risk\s+assessment|systematic\s+error)\b", re.I), 2.2),
+]
+
+# MCQ complexity signals (crucial because all MCQs are 1 mark!)
+_MCQ_MULTI_STMT = re.compile(
+    r"(?:1\s*,\s*2\s+and\s+3|1\s*,\s*2\s*,\s*3\s+and\s+4|which\s+statements?\s+(?:are|is)\s+correct|"
+    r"which\s+(?:two|three)\s+statements|1\s+and\s+2\s+only|2\s+and\s+3\s+only)", re.I
+)
+_MCQ_MATRIX = re.compile(
+    r"(?:key\s*=|=\s*present|=\s*correct|increases\s+decreases|decreases\s+increases|stays\s+the\s+same|"
+    r"which\s+row\s+(?:correctly|shows|describes|gives))", re.I
+)
+_MCQ_NEGATIVE = re.compile(r"\b(?:not\s+correct|incorrect|not\s+true|except|cannot\s+be|which\s+.*\s+not\b)", re.I)
+_MCQ_CALC = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*(?:mol|dm|cm|mm|μm|µm|nm|kg|g/cm|m/s|km/h|kj|hz|pa|v\b|a\b|ω|ohm|°c|k\b|%)|"
+    r"×\s*10|10\s*[⁻\-]\d|ratio\s+of|calculate|how\s+many\s+(?:moles|isomers|atoms|electrons|molecules)|"
+    r"magnification|actual\s+(?:size|length|diameter)|half-life|concentration|percentage)", re.I
+)
+_MCQ_DATA = re.compile(r"\b(?:graph|fig\.?|table|diagram|curve|chromatogram|spectrum|circuit|micrograph|equation|formula)\b", re.I)
+
+
+def _sat(x: float, half: float) -> float:
+    """Smooth saturating curve x / (x + half) in [0, 1)."""
+    return 0.0 if x <= 0 else x / (x + half)
+
+
+def cognitive_score(text: str, marks_info: dict, subject: str, category: str) -> tuple[float, list[str]]:
+    """Compute cognitive demand in [0, 1] + short explanatory tags."""
+    clean = clean_prompt_text(text)
+    ao3 = sum(w * min(len(rx.findall(clean)), 3) for rx, w in _AO3_PATS)
+    ao2 = sum(w * min(len(rx.findall(clean)), 4) for rx, w in _AO2_PATS)
+    ao1 = sum(w * min(len(rx.findall(clean)), 4) for rx, w in _AO1_PATS)
+
+    extra = 0.0
+    tags = []
+    if category in ("atp", "practical", "prac", "pae", "u3", "u6"):
+        extra = sum(w * min(len(rx.findall(clean)), 3) for rx, w in _PRACTICAL_HARD_PATS)
+        if subject in ("chem_a", "chem_edexcel", "chem_edexcel_linear"):
+            extra += 0.65 * sum(w * min(len(rx.findall(clean)), 2) for rx, w in _CHEM_ALEVEL_HARD_PATS)
+        if extra >= 4.0:
+            tags.append("Planning/evaluation")
+    elif subject in ("chem_a", "chem_edexcel", "chem_edexcel_linear"):
+        extra = sum(w * min(len(rx.findall(clean)), 2) for rx, w in _CHEM_ALEVEL_HARD_PATS)
+        if category == "p3" and subject == "chem_edexcel_linear":
+            extra += 0.55 * sum(w * min(len(rx.findall(clean)), 2) for rx, w in _PRACTICAL_HARD_PATS)
+        if marks_info.get("qwc_star"):
+            extra += 3.5
+            tags.append("6-mark extended (*)")
+        elif extra >= 3.5:
+            tags.append("A-Level synthesis/calc")
+    elif subject in ("maths_cie", "maths"):
+        extra = sum(w * min(len(rx.findall(clean)), 3) for rx, w in _MATHS_HARD_PATS)
+        if extra >= 2.5:
+            tags.append("Proof/higher reasoning")
+    elif subject == "psych_a":
+        extra = sum(w * min(len(rx.findall(clean)), 3) for rx, w in _PSYCH_HARD_PATS)
+        if extra >= 3.0:
+            tags.append("Extended evaluation/design")
+
+    # Mark-coupled AO3 bonus: high-order command words inside >=3/4-mark sub-parts are true hard questions
+    mark_coupled = 0.0
+    if not is_mcq(category) and not _is_edexcel_inline_mcq(text, marks_info["total"], subject, category):
+        pat_chunk = (
+            r"([^\(\)\[\]]{10,240})(?:\[\s*(\d{1,2})\s*\]|\(\s*(\d{1,2})\s*\)(?=\s*(?:\n|\r|\.\.\.|Total\b|$)))"
+            if subject in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse")
+            else r"([^\[\]]{10,220})\[\s*(\d{1,2})\s*\]()"
+        )
+        for m in re.finditer(pat_chunk, text or ""):
+            chunk = m.group(1)
+            mk = int(m.group(2) or m.group(3))
+            if mk >= 3:
+                if any(rx.search(chunk) for rx, _ in _AO3_PATS):
+                    mark_coupled += 1.5 * min(mk, 8) / 4.0
+                elif any(rx.search(chunk) for rx, _ in _AO2_PATS):
+                    mark_coupled += 0.8 * min(mk, 8) / 4.0
+
+    high_sig = ao3 + 0.45 * ao2 + 0.85 * extra + mark_coupled
+    low_sig = ao1
+    if high_sig + low_sig < 0.5:
+        score = 0.45
+    else:
+        ratio = high_sig / (high_sig + 0.85 * low_sig + 1.2)
+        mag = _sat(high_sig, 5.5)
+        score = 0.55 * ratio + 0.45 * mag
+
+    if ao3 >= 2.5 or mark_coupled >= 1.5:
+        tags.append("AO3 Evaluate/Explain")
+    elif ao1 >= 3.0 and ao3 < 1.0:
+        tags.append("AO1 Recall")
+    return round(max(0.0, min(1.0, score)), 4), tags
+
+
+def mcq_complexity(text: str) -> tuple[float, list[str]]:
+    """Specialized complexity score [0, 1] for 1-mark Cambridge MCQs."""
+    clean = clean_prompt_text(text)
+    words = len(clean.split())
+    score = 0.0
+    tags = []
+
+    if _MCQ_MULTI_STMT.search(text or ""):
+        score += 0.34
+        tags.append("Multi-statement MCQ")
+    if _MCQ_MATRIX.search(text or ""):
+        score += 0.22
+        tags.append("Matrix table MCQ")
+    calc_hits = len(_MCQ_CALC.findall(clean))
+    if calc_hits >= 2:
+        score += min(0.30, 0.14 + 0.05 * calc_hits)
+        tags.append("Calculation MCQ")
+    elif calc_hits == 1:
+        score += 0.10
+    if _MCQ_NEGATIVE.search(clean):
+        score += 0.14
+        tags.append("Negative logic")
+    if _MCQ_DATA.search(clean):
+        score += 0.12
+    # Stem length (after stripping options): analytical stems are 45-130 words; recall stems are 12-30 words
+    m_opt = re.search(r"\n\s*A\s*\n", text or "")
+    stem_words = len(clean_prompt_text(text[:m_opt.start()] if m_opt else text).split())
+    score += 0.22 * _sat(max(0, stem_words - 15), 40.0)
+    return round(max(0.0, min(1.0, score)), 4), tags
+
+
+def structured_complexity(text: str, marks_info: dict, subject: str, category: str,
+                          qnum: int, paper_max_q: int) -> tuple[float, list[str]]:
+    """Complexity score [0, 1] for structured / theory / practical / maths / psychology questions."""
+    clean = clean_prompt_text(text)
+    words = len(clean.split())
+    tags = []
+
+    # Length + data density + subpart count
+    len_s = _sat(max(0, words - 25), 140.0)
+    data_hits = len(_MCQ_DATA.findall(clean)) + len(_MCQ_CALC.findall(clean))
+    data_s = _sat(data_hits, 5.0)
+    sub_s = _sat(max(0, marks_info["n_parts"] - 1), 4.0)
+
+    if subject in ("maths_cie", "maths"):
+        # Unstructured high-mark maths questions (e.g. a single 5-6 mark question with no (a)/(b)) are toughest
+        unstruct = 1.0 if (marks_info["n_parts"] <= 1 and marks_info["total"] >= 4) else (
+            0.7 if marks_info["max_part"] >= 4 else 0.3
+        )
+        pos = min(1.0, max(0.0, (qnum - 1) / max(paper_max_q - 1, 1))) if paper_max_q > 1 else 0.5
+        pos_s = pos ** 1.3
+        if pos >= 0.72:
+            tags.append(f"Late paper Q{qnum}")
+        if marks_info["max_part"] >= 4 and marks_info["n_parts"] <= 2:
+            tags.append(f"Unstructured {marks_info['max_part']}-mark")
+        score = 0.45 * pos_s + 0.25 * unstruct + 0.18 * data_s + 0.12 * len_s
+        return round(max(0.0, min(1.0, score)), 4), tags
+
+    if subject == "psych_a":
+        # Long essays / scenario designs
+        essay_s = 1.0 if marks_info["max_part"] >= 10 else (0.75 if marks_info["max_part"] >= 6 else 0.3)
+        score = 0.50 * essay_s + 0.30 * len_s + 0.20 * sub_s
+        return round(max(0.0, min(1.0, score)), 4), tags
+
+    # Sciences (Theory, AS, A2, Practical, ATP, PAE)
+    # Slightly prefer later questions in structured papers too (often synthesis/planning Q5/Q6)
+    pos = min(1.0, max(0.0, (qnum - 1) / max(paper_max_q - 1, 1))) if paper_max_q > 2 else 0.5
+    score = 0.38 * len_s + 0.28 * data_s + 0.20 * sub_s + 0.14 * pos
+    if words >= 160 and marks_info["total"] >= 8:
+        tags.append("Long structured")
+    return round(max(0.0, min(1.0, score)), 4), tags
+
+
+def mark_depth_score(marks_info: dict, subject: str, category: str) -> tuple[float, list[str]]:
+    """Score [0, 1] reflecting total marks AND presence of heavy >=3 / >=4-mark sub-parts."""
+    if is_mcq(category):
+        return 0.5, []
+    tot = marks_info["total"]
+    mp = marks_info["max_part"]
+    ge3 = marks_info["ge3"]
+    ge4 = marks_info["ge4"]
+    hratio = marks_info["heavy_ratio"]
+    tags = []
+
+    if subject in ("maths_cie", "maths"):
+        # Maths questions range ~1..12 marks; >=4 marks is substantial, >=6 is heavy
+        tot_s = _sat(max(0, tot - 1), 4.5)
+        part_s = _sat(max(0, mp - 1), 3.0)
+        score = 0.45 * tot_s + 0.35 * part_s + 0.20 * hratio
+    elif subject == "psych_a":
+        # Psychology ranges 1..12 marks (or up to 16); 6-12 mark essays/designs are hardest
+        tot_s = _sat(max(0, tot - 1), 6.5)
+        part_s = _sat(max(0, mp - 1), 5.0)
+        score = 0.45 * tot_s + 0.40 * part_s + 0.15 * hratio
+    else:
+        # Science theory / AS / A2 / ATP / PAE: questions ~4..20 marks; subparts >=3 and >=4 marks are key!
+        tot_s = _sat(max(0, tot - 3), 8.5)
+        part_s = _sat(max(0, mp - 1), 2.8)
+        heavy_cnt_s = _sat(ge3 + 0.8 * ge4, 2.5)
+        score = 0.32 * tot_s + 0.34 * part_s + 0.20 * heavy_cnt_s + 0.14 * hratio
+
+    if mp >= 4:
+        tags.append(f"{mp}-mark part")
+    elif mp >= 3:
+        tags.append("3-mark part")
+    elif tot <= 4 and not is_mcq(category):
+        tags.append("Short question")
+    return round(max(0.0, min(1.0, score)), 4), tags
+
+
+# ---------------------------------------------------------------- Paper-family weighting
+def _weights_for(subject: str, category: str) -> dict[str, float]:
+    if is_mcq(category):
+        return {"threshold": 0.38, "marks": 0.0, "cognitive": 0.20, "complexity": 0.42}
+    if subject in ("maths_cie", "maths"):
+        return {"threshold": 0.26, "marks": 0.26, "cognitive": 0.20, "complexity": 0.28}
+    if subject == "psych_a":
+        return {"threshold": 0.25, "marks": 0.30, "cognitive": 0.28, "complexity": 0.17}
+    if category in ("atp", "practical", "prac", "pae", "u3", "u6"):
+        return {"threshold": 0.28, "marks": 0.28, "cognitive": 0.28, "complexity": 0.16}
+    # Science structured theory (0625 P3/P4, 0620 P3/P4, 9700 P2/P4, 9701 P2/P4, WCH11/12/14/15)
+    return {"threshold": 0.30, "marks": 0.30, "cognitive": 0.22, "complexity": 0.18}
+
+
+def difficulty_band(score: float) -> str:
+    if score >= 0.78:
+        return "Very Hard"
+    if score >= 0.58:
+        return "Hard"
+    if score >= 0.36:
+        return "Medium"
+    return "Easy"
+
+
+@dataclass
+class DifficultyProfile:
+    score: float                         # 0.0 (easiest) .. 1.0 (hardest)
+    band: str                            # Easy / Medium / Hard / Very Hard
+    threshold_hardness: float | None     # 0..1 from Cambridge/Edexcel GT, None if not loaded
+    threshold_label: str                 # e.g. "A: 32/60 (53%)" or "—"
+    total_marks: int
+    part_marks: list[int] = field(default_factory=list)
+    max_part_mark: int = 1
+    heavy_3plus: int = 0
+    heavy_4plus: int = 0
+    cognitive: float = 0.5
+    complexity: float = 0.5
+    mark_depth: float = 0.5
+    merged_multi_q: bool = False
+    tags: list[str] = field(default_factory=list)
+
+
+def score_pool(pool: list[dict], subject: str | None = None, category: str | None = None,
+               tmap: dict | None = None, use_thresholds: bool = True,
+               threshold_boost: float = 1.0) -> dict[str, DifficultyProfile]:
+    """Analyze and score difficulty for every question in a paper pool.
+
+    Returns {uid: DifficultyProfile}. Performs smooth within-pool calibration alongside absolute metrics
+    so Easy/Medium/Hard/Very Hard cleanly separate questions even within a narrow set of units.
+    """
+    subject = subject or SUBJECT
+    if not pool:
+        return {}
+    cat = category or pool[0].get("category") or ""
+    tmap = tmap if (tmap is not None) else (T.load_hardness_map() if use_thresholds else {})
+
+    # Estimate paper max question number per source paper (critical for Maths progressive position!)
+    max_q_by_file: dict[str, int] = {}
+    for q in pool:
+        f = q.get("file") or ""
+        qn = int(q.get("qnum") or 1)
+        if qn > max_q_by_file.get(f, 0):
+            max_q_by_file[f] = qn
+    global_max_q = max(max_q_by_file.values(), default=10)
+    # Typical full paper question counts as sensible floor when only a few units of a paper are in pool
+    typical_max_q = (
+        40 if is_mcq(cat) else
+        (24 if subject == "chem_edexcel" and cat in ("u1", "u2", "u4", "u5") else
+         (22 if subject in ("maths_cie", "maths") else 10))
+    )
+    ref_max_q = max(global_max_q, typical_max_q)
+
+    # Typical marks fallback for unprinted questions
+    known_m = []
+    for q in pool:
+        mi = parse_mark_structure(q)
+        if mi["printed"]:
+            known_m.append(mi["total"])
+    default_m = int(statistics.median(known_m)) if known_m else (1 if is_mcq(cat) else 8)
+
+    base_w = _weights_for(subject, cat)
+    raw_items = []
+    for q in pool:
+        mi = parse_mark_structure(q, default_marks=default_m)
+        text = q.get("text") or ""
+        cog, ctags = cognitive_score(text, mi, subject, cat)
+        mdep, mtags = mark_depth_score(mi, subject, cat)
+        if is_mcq(cat) or _is_edexcel_inline_mcq(text, mi["total"], subject, cat):
+            comp, xtags = mcq_complexity(text)
+            if not is_mcq(cat):
+                mtags = ["Section A MCQ (1m)"]
+        else:
+            pmax = max(max_q_by_file.get(q.get("file") or "", 0), ref_max_q)
+            comp, xtags = structured_complexity(text, mi, subject, cat, int(q.get("qnum") or 1), pmax)
+
+        th_info = T.lookup_threshold(tmap, q) if use_thresholds else None
+        th_h = th_info["hardness"] if th_info else None
+        th_lab = th_info["short_label"] if th_info else "—"
+
+        tags = []
+        if th_info:
+            if th_h >= 0.72:
+                tags.append(f"Low threshold ({th_lab})")
+            elif th_h <= 0.28:
+                tags.append(f"High threshold ({th_lab})")
+        tags += mtags + ctags + xtags
+        # Keep top 3 unique concise tags
+        uniq_tags = list(dict.fromkeys(tags))[:3]
+
+        # Weighted blend (re-normalizing cleanly if threshold is missing for this paper)
+        w_th = (base_w["threshold"] * max(0.0, min(2.0, threshold_boost))) if th_h is not None else 0.0
+        w_m = base_w["marks"]
+        w_c = base_w["cognitive"]
+        w_x = base_w["complexity"]
+        w_sum = w_th + w_m + w_c + w_x
+        if w_sum <= 0:
+            raw_score = 0.5
+        else:
+            raw_score = (w_th * (th_h or 0.0) + w_m * mdep + w_c * cog + w_x * comp) / w_sum
+
+        raw_items.append((q["uid"], raw_score, th_h, th_lab, mi, cog, comp, mdep, uniq_tags))
+
+    # Smooth calibration: 65% absolute score + 35% within-pool percentile rank
+    # Preserves absolute meaning (a truly easy pool stays moderate) while ensuring crisp discrimination!
+    all_raw = sorted(x[1] for x in raw_items)
+    n = len(all_raw)
+    profiles: dict[str, DifficultyProfile] = {}
+    for uid, rscore, th_h, th_lab, mi, cog, comp, mdep, tags in raw_items:
+        if n > 4:
+            below = sum(1 for v in all_raw if v < rscore)
+            eq = sum(1 for v in all_raw if v == rscore)
+            pct = (below + 0.5 * eq) / n
+            final = max(0.02, min(0.99, 0.65 * rscore + 0.35 * pct))
+        else:
+            final = max(0.02, min(0.99, rscore))
+        final = round(final, 3)
+        profiles[uid] = DifficultyProfile(
+            score=final,
+            band=difficulty_band(final),
+            threshold_hardness=th_h,
+            threshold_label=th_lab,
+            total_marks=mi["total"],
+            part_marks=mi["parts"],
+            max_part_mark=mi["max_part"],
+            heavy_3plus=mi["ge3"],
+            heavy_4plus=mi["ge4"],
+            cognitive=cog,
+            complexity=comp,
+            mark_depth=mdep,
+            merged_multi_q=bool(mi.get("merged_multi_q")),
+            tags=tags,
+        )
+    return profiles
+
+
+def target_fit(score: float, level: str, slot_frac: float = 0.5) -> float:
+    """How well a question's difficulty score (0..1) fits the requested difficulty preset.
+
+    slot_frac in [0, 1] lets 'medium' (exam-like) craft a natural bell-curve spread (some easy warm-ups,
+    mostly medium core, some harder stretch questions) across slots!
+    Returns fit in [0.0, 1.0] (1.0 = ideal match).
+    """
+    if level == "any":
+        return 1.0
+    if level == "easy":
+        # Prefer low difficulty (<= 0.35), strongly penalize hard questions (> 0.65)
+        target = 0.16 + 0.14 * slot_frac
+        dist = abs(score - target)
+        pen = 0.35 if score > 0.65 else 0.0
+        return max(0.01, math.exp(-3.2 * dist) - pen)
+    if level == "medium":
+        # Realistic Cambridge exam distribution: ~25% accessible (0.28), ~50% core (0.50), ~25% stretch (0.72)
+        target = 0.28 + 0.44 * slot_frac
+        dist = abs(score - target)
+        return max(0.05, math.exp(-3.5 * dist))
+    if level == "hard":
+        # Strongly favor 0.72..0.95 (low threshold + >=3/4-mark parts + high cognitive/MCQ complexity)
+        target = 0.78 + 0.16 * slot_frac
+        if score >= target:
+            return 1.0
+        return max(0.01, math.exp(-4.0 * (target - score)))
+    if level == "very_hard":
+        # Strictly harvest the hardest top tier (0.85..1.00)
+        return max(0.005, math.exp(-6.0 * max(0.0, 0.96 - score)))
+    return 1.0

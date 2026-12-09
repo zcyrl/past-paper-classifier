@@ -1,0 +1,1166 @@
+{
+  "syllabus": "9700_biology_2025-2027_syllabus.pdf",
+  "units": [
+    {
+      "name": "Cell structure",
+      "topics": [
+        {
+          "name": "The microscope in cell studies",
+          "syllabus_ref": "1.1",
+          "keywords": {
+            "magnification": 5.0,
+            "resolution": 5.0,
+            "eyepiece graticule": 5.0,
+            "stage micrometer": 5.0,
+            "electron microscope": 5.0,
+            "light microscope": 5.0,
+            "microscopy": 2.5,
+            "microscope": 2.2,
+            "light": 2.0
+          }
+        },
+        {
+          "name": "Cells as the basic units of living organisms",
+          "syllabus_ref": "1.2",
+          "keywords": {
+            "organelle": 5.0,
+            "mitochondri": 5.0,
+            "ribosome": 5.0,
+            "endoplasmic reticulum": 5.0,
+            "golgi": 5.0,
+            "lysosome": 5.0,
+            "centriole": 5.0,
+            "chloroplast": 5.0,
+            "prokaryot": 5.0,
+            "eukaryot": 5.0,
+            "virus": 5.0,
+            "cell wall": 5.0,
+            "microvilli": 5.0,
+            "atp!": 5.0,
+            "circular dna": 3.0,
+            "typical plant": 2.8,
+            "typical bacterium": 2.6,
+            "prokaryotic cell": 2.4,
+            "dna ribosomes": 2.0,
+            "eukaryotic cells": 1.8,
+            "organic molecules": 1.6,
+            "circular": 2.2,
+            "prokaryotic": 1.9,
+            "endoplasmic": 1.6,
+            "reticulum": 1.2
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Biological molecules",
+      "topics": [
+        {
+          "name": "Testing for biological molecules",
+          "syllabus_ref": "2.1",
+          "keywords": {
+            "benedict": 5.0,
+            "biuret": 5.0,
+            "iodine solution": 5.0,
+            "emulsion test": 5.0,
+            "reducing sugar": 5.0,
+            "non-reducing sugar": 5.0,
+            "semi-quantitative": 5.0,
+            "benedict test": 3.0,
+            "sugar": 2.2,
+            "reducing": 1.9
+          }
+        },
+        {
+          "name": "Carbohydrates and lipids",
+          "syllabus_ref": "2.2",
+          "keywords": {
+            "glucose": 5.0,
+            "starch": 5.0,
+            "glycogen": 5.0,
+            "cellulose": 5.0,
+            "glycosidic": 5.0,
+            "triglyceride": 5.0,
+            "phospholipid": 5.0,
+            "ester bond": 5.0,
+            "disaccharide": 5.0,
+            "polysaccharide": 5.0,
+            "amylose": 5.0,
+            "amylopectin": 5.0,
+            "condensation reaction": 5.0,
+            "hydrolysis": 5.0,
+            "non-reducing sugar": 3.0,
+            "glycosidic bond": 2.8,
+            "sugar": 1.8,
+            "polymer": 1.6,
+            "non-polar": 1.4,
+            "sucrose": 1.2
+          }
+        },
+        {
+          "name": "Proteins",
+          "syllabus_ref": "2.3",
+          "keywords": {
+            "amino acid": 5.0,
+            "peptide bond": 5.0,
+            "primary structure": 5.0,
+            "secondary structure": 5.0,
+            "tertiary structure": 5.0,
+            "quaternary structure": 5.0,
+            "haemoglobin": 5.0,
+            "collagen": 5.0,
+            "disulfide": 5.0,
+            "globular": 5.0,
+            "fibrous": 5.0,
+            "hydrogen bond": 5.0,
+            "haem group": 3.0,
+            "collagen molecules": 2.8,
+            "collagen fibres": 2.6,
+            "chains globin": 2.4,
+            "quaternary": 2.4,
+            "haem": 2.2,
+            "globin": 2.0
+          }
+        },
+        {
+          "name": "Water",
+          "syllabus_ref": "2.4",
+          "keywords": {
+            "water molecule": 5.0,
+            "dipole": 5.0,
+            "solvent": 5.0,
+            "specific heat capacity": 5.0,
+            "latent heat of vaporisation": 5.0,
+            "hydrogen bonding": 5.0
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Enzymes",
+      "topics": [
+        {
+          "name": "Mode of action of enzymes",
+          "syllabus_ref": "3.1",
+          "keywords": {
+            "enzyme": 5.0,
+            "active site": 5.0,
+            "enzyme-substrate complex": 5.0,
+            "lock and key": 5.0,
+            "induced fit": 5.0,
+            "activation energy": 5.0,
+            "intracellular": 5.0,
+            "extracellular": 5.0,
+            "catalyse reactions": 3.0,
+            "enzyme-catalysed reactions": 2.8,
+            "hypothesis": 2.4,
+            "catalyse": 2.0,
+            "enzyme-catalysed": 1.9,
+            "substrate": 1.8
+          }
+        },
+        {
+          "name": "Factors that affect enzyme action",
+          "syllabus_ref": "3.2",
+          "keywords": {
+            "inhibitor": 5.0,
+            "competitive inhibition": 5.0,
+            "non-competitive inhibition": 5.0,
+            "michaelis": 5.0,
+            "km!": 5.0,
+            "vmax": 5.0,
+            "immobilised enzyme": 5.0,
+            "rate of reaction": 5.0,
+            "enzyme concentration": 5.0,
+            "substrate concentration": 5.0,
+            "immobilised": 2.2,
+            "substrate": 1.4
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Cell membranes and transport",
+      "topics": [
+        {
+          "name": "Fluid mosaic membranes",
+          "syllabus_ref": "4.1",
+          "keywords": {
+            "fluid mosaic": 5.0,
+            "cholesterol": 5.0,
+            "glycoprotein": 5.0,
+            "glycolipid": 5.0,
+            "channel protein": 5.0,
+            "carrier protein": 5.0,
+            "cell signalling": 5.0,
+            "phospholipid bilayer": 5.0,
+            "cell surface": 3.0,
+            "target cells": 2.8,
+            "surface receptors": 2.6,
+            "surface membranes": 2.4,
+            "cholesterol glycolipids": 2.2,
+            "ligand": 2.5,
+            "mosaic": 1.8,
+            "signalling": 1.6,
+            "receptor": 1.4,
+            "phospholipid": 1.2
+          }
+        },
+        {
+          "name": "Movement into and out of cells",
+          "syllabus_ref": "4.2",
+          "keywords": {
+            "diffusion": 5.0,
+            "facilitated diffusion": 5.0,
+            "osmosis": 5.0,
+            "water potential": 5.0,
+            "active transport": 5.0,
+            "endocytosis": 5.0,
+            "exocytosis": 5.0,
+            "plasmolysis": 5.0,
+            "surface area to volume": 5.0,
+            "potential": 2.5,
+            "agar": 1.6
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "The mitotic cell cycle",
+      "topics": [
+        {
+          "name": "Replication and division of nuclei and cells",
+          "syllabus_ref": "5.1",
+          "keywords": {
+            "cell cycle": 5.0,
+            "interphase": 5.0,
+            "chromatid": 5.0,
+            "centromere": 5.0,
+            "telomere": 5.0,
+            "stem cell": 5.0,
+            "cancer": 5.0,
+            "tumour": 5.0,
+            "mitosis": 5.0,
+            "cell replacement": 3.0,
+            "replacement": 2.5,
+            "repair": 2.0,
+            "replication": 1.9,
+            "division": 1.4,
+            "chromosome": 1.3
+          }
+        },
+        {
+          "name": "Chromosome behaviour in mitosis",
+          "syllabus_ref": "5.2",
+          "keywords": {
+            "prophase": 5.0,
+            "metaphase": 5.0,
+            "anaphase": 5.0,
+            "telophase": 5.0,
+            "cytokinesis": 5.0,
+            "spindle": 5.0,
+            "mitosis": 5.0,
+            "mitotic cell": 3.0,
+            "cell cycle": 2.6,
+            "mitotic": 2.0,
+            "chromosome": 1.9
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Nucleic acids and protein synthesis",
+      "topics": [
+        {
+          "name": "Structure of nucleic acids and replication of DNA",
+          "syllabus_ref": "6.1",
+          "keywords": {
+            "nucleotide": 5.0,
+            "dna replication": 5.0,
+            "semi-conservative": 5.0,
+            "base pair": 5.0,
+            "deoxyribose": 5.0,
+            "double helix": 5.0,
+            "dna polymerase": 5.0,
+            "purine": 5.0,
+            "pyrimidine": 5.0,
+            "structural formulae": 2.8,
+            "strand": 2.5,
+            "base": 2.4,
+            "replication": 2.2,
+            "polymerase": 1.9,
+            "atp!": 4.5,
+            "adenine": 5.0,
+            "thymine": 5.0,
+            "guanine": 5.0,
+            "cytosine": 5.0,
+            "uracil": 5.0,
+            "ribose": 4.5,
+            "phosphodiester": 5.0
+          }
+        },
+        {
+          "name": "Protein synthesis",
+          "syllabus_ref": "6.2",
+          "keywords": {
+            "transcription": 5.0,
+            "translation": 5.0,
+            "mrna": 5.0,
+            "trna": 5.0,
+            "codon": 5.0,
+            "anticodon": 5.0,
+            "rna polymerase": 5.0,
+            "gene mutation": 5.0,
+            "triplet code": 5.0,
+            "polypeptide": 5.0,
+            "dna molecule": 3.0,
+            "protein synthesis": 2.6,
+            "strand": 2.5,
+            "mutation": 2.2,
+            "base": 1.6,
+            "nucleotide": 1.3
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Transport in plants",
+      "topics": [
+        {
+          "name": "Structure of transport tissues",
+          "syllabus_ref": "7.1",
+          "keywords": {
+            "xylem": 5.0,
+            "phloem": 5.0,
+            "sieve tube": 5.0,
+            "companion cell": 5.0,
+            "vascular bundle": 5.0,
+            "transverse section": 5.0,
+            "xylem vessel": 3.0,
+            "vessel elements": 2.8,
+            "tube elements": 2.6,
+            "stems roots": 2.4,
+            "herbaceous dicotyledonous": 2.0,
+            "elements phloem": 1.8,
+            "dicotyledonous plants": 1.6,
+            "herbaceous": 2.0,
+            "dicotyledonous": 1.9,
+            "sieve": 1.6,
+            "companion": 1.4,
+            "vessel": 1.3,
+            "root": 1.2
+          }
+        },
+        {
+          "name": "Transport mechanisms",
+          "syllabus_ref": "7.2",
+          "keywords": {
+            "transpiration": 5.0,
+            "cohesion": 5.0,
+            "adhesion": 5.0,
+            "apoplast": 5.0,
+            "symplast": 5.0,
+            "translocation": 5.5,
+            "mass flow": 5.0,
+            "sucrose loading": 5.0,
+            "xerophyt": 5.5,
+            "stomata": 5.0,
+            "root pressure": 5.0,
+            "sieve tubes": 3.0,
+            "phloem sieve": 2.8,
+            "sieve": 2.2,
+            "phloem": 2.0,
+            "transported": 1.9,
+            "sink": 3.5,
+            "dissolved": 1.6,
+            "assimilate": 1.4,
+            "xylem": 1.3,
+            "source": 2.5,
+            "potometer": 5.5,
+            "water vapour": 4.5,
+            "guard cell": 3.5
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Transport in mammals",
+      "topics": [
+        {
+          "name": "The circulatory system",
+          "syllabus_ref": "8.1",
+          "keywords": {
+            "artery": 5.0,
+            "arteries": 5.0,
+            "vein": 5.0,
+            "capillary": 5.0,
+            "tissue fluid": 5.0,
+            "double circulation": 5.0,
+            "blood vessel": 5.0,
+            "plasma": 5.0,
+            "arteries veins": 2.8,
+            "blood vessels": 2.6,
+            "slides photomicrographs": 2.4,
+            "microscope slides": 2.2,
+            "arterie": 2.5,
+            "pulmonary": 2.2,
+            "capillarie": 2.0,
+            "circulatory": 1.9,
+            "circulation": 1.8,
+            "vessel": 1.4,
+            "endothelium": 5.0,
+            "smooth muscle": 3.5,
+            "elastic fibre": 4.5,
+            "elastic tissue": 4.5,
+            "red blood cell": 4.5,
+            "erythrocyte": 5.0,
+            "arteriole": 5.0,
+            "venule": 5.0,
+            "hydrostatic pressure": 4.5,
+            "oncotic": 5.0
+          }
+        },
+        {
+          "name": "Transport of oxygen and carbon dioxide",
+          "syllabus_ref": "8.2",
+          "keywords": {
+            "haemoglobin": 5.0,
+            "oxygen dissociation curve": 5.0,
+            "bohr shift": 5.0,
+            "carbonic anhydrase": 5.0,
+            "chloride shift": 5.0,
+            "red blood cell": 5.0,
+            "carbaminohaemoglobin": 5.0,
+            "partial pressure": 5.0,
+            "oxygen dissociation": 3.0,
+            "dissociation curve": 2.8,
+            "dissociation": 2.2,
+            "chloride": 1.9,
+            "bohr": 1.8
+          }
+        },
+        {
+          "name": "The heart",
+          "syllabus_ref": "8.3",
+          "keywords": {
+            "cardiac cycle": 5.0,
+            "atrium": 5.0,
+            "ventricle": 5.0,
+            "sinoatrial": 5.0,
+            "atrioventricular": 5.0,
+            "purkyne": 5.0,
+            "bundle of his": 5.0,
+            "systole": 5.0,
+            "diastole": 5.0,
+            "heart valve": 5.0,
+            "node": 2.2,
+            "cardiac": 2.0,
+            "heart": 1.9
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Gas exchange",
+      "topics": [
+        {
+          "name": "The gas exchange system",
+          "syllabus_ref": "9.1",
+          "keywords": {
+            "alveoli": 5.0,
+            "alveolus": 5.0,
+            "trachea": 5.0,
+            "bronchi": 5.0,
+            "bronchiole": 5.0,
+            "cartilage": 5.0,
+            "ciliated": 5.0,
+            "goblet cell": 5.0,
+            "gas exchange": 5.0,
+            "surfactant": 5.0,
+            "squamous epithelium": 2.8,
+            "smooth muscle": 2.6,
+            "goblet cells": 2.4,
+            "trachea bronchi": 2.2,
+            "epithelium goblet": 2.0,
+            "ciliated epithelium": 1.8,
+            "cells squamous": 1.6,
+            "epithelium": 2.5,
+            "squamous": 1.9,
+            "goblet": 1.8,
+            "cilia": 4.5,
+            "mucus": 4.5,
+            "spirometer": 5.0,
+            "tidal volume": 5.0,
+            "vital capacity": 5.0
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Infectious diseases",
+      "topics": [
+        {
+          "name": "Infectious diseases",
+          "syllabus_ref": "10.1",
+          "keywords": {
+            "cholera": 5.0,
+            "malaria": 5.0,
+            "tuberculosis": 5.0,
+            "hiv": 5.0,
+            "aids": 5.0,
+            "measles": 5.5,
+            "pathogen": 5.0,
+            "transmission": 5.0,
+            "vector": 5.0,
+            "plasmodium": 5.5,
+            "cholera malaria": 3.0,
+            "infectious diseases": 2.8,
+            "mycobacterium": 1.8,
+            "infectious": 1.4,
+            "infectious disease": 6.0,
+            "smallpox": 5.0,
+            "vibrio": 5.5,
+            "anopheles": 5.5,
+            "retrovirus": 5.0
+          }
+        },
+        {
+          "name": "Antibiotics",
+          "syllabus_ref": "10.2",
+          "keywords": {
+            "antibiotic": 5.0,
+            "penicillin": 5.0,
+            "antibiotic resistance": 5.0,
+            "mrsa": 5.0,
+            "peptidoglycan": 5.5,
+            "bactericidal": 5.5,
+            "bacteriostatic": 5.5,
+            "beta-lactam": 5.5
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Immunity",
+      "topics": [
+        {
+          "name": "The immune system",
+          "syllabus_ref": "11.1",
+          "keywords": {
+            "phagocyte": 5.0,
+            "neutrophil": 5.0,
+            "macrophage": 5.0,
+            "lymphocyte": 5.0,
+            "b-lymphocyte": 5.0,
+            "t-lymphocyte": 5.5,
+            "antigen": 5.0,
+            "memory cell": 5.5,
+            "plasma cell": 5.5,
+            "clonal selection": 5.5,
+            "autoimmune": 5.0,
+            "myasthenia": 5.0,
+            "immune response": 3.0,
+            "immune": 2.5,
+            "t-helper": 5.5,
+            "t-killer": 5.5,
+            "clonal expansion": 5.5,
+            "phagocytosis": 5.5,
+            "monocyte": 5.0,
+            "phagosome": 5.5
+          }
+        },
+        {
+          "name": "Antibodies and vaccination",
+          "syllabus_ref": "11.2",
+          "keywords": {
+            "antibody": 5.0,
+            "antibodies": 5.0,
+            "vaccination": 5.0,
+            "vaccine": 5.0,
+            "monoclonal": 5.0,
+            "active immunity": 5.5,
+            "passive immunity": 5.5,
+            "variable region": 5.0,
+            "monoclonal antibodies": 3.0,
+            "antibodie": 2.5,
+            "immunity": 2.4,
+            "hybridoma": 5.5,
+            "herd immunity": 5.5,
+            "antigenic variation": 5.5
+          }
+        }
+      ],
+      "categories": [
+        "mcq",
+        "as",
+        "prac",
+        "pae"
+      ]
+    },
+    {
+      "name": "Energy and respiration",
+      "topics": [
+        {
+          "name": "Energy",
+          "syllabus_ref": "12.1",
+          "keywords": {
+            "atp": 5.0,
+            "energy currency": 5.0,
+            "respiratory quotient": 5.0,
+            "rq!": 5.0,
+            "respiratory substrate": 5.0,
+            "respiratory substrates": 3.0,
+            "respiratory": 2.5,
+            "substrate": 2.4,
+            "respiration": 2.2
+          }
+        },
+        {
+          "name": "Respiration",
+          "syllabus_ref": "12.2",
+          "keywords": {
+            "glycolysis": 5.0,
+            "link reaction": 5.0,
+            "krebs cycle": 5.0,
+            "oxidative phosphorylation": 5.0,
+            "electron transport chain": 5.0,
+            "chemiosmosis": 5.0,
+            "anaerobic respiration": 5.0,
+            "lactate": 5.0,
+            "ethanol": 5.0,
+            "nad!": 5.0,
+            "fad!": 5.0,
+            "respirometer": 5.0,
+            "pyruvate": 5.0,
+            "mitochondrial matrix": 3.0,
+            "mitochondrial membrane": 2.2,
+            "inner mitochondrial": 2.0,
+            "ethanol fermentation": 1.8,
+            "energy yield": 1.6,
+            "respiration": 2.5,
+            "mitochondrial": 2.4,
+            "kreb": 1.9,
+            "fermentation": 1.6,
+            "coenzyme": 1.4,
+            "phosphorylation": 1.2
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Photosynthesis",
+      "topics": [
+        {
+          "name": "Photosynthesis as an energy transfer process",
+          "syllabus_ref": "13.1",
+          "keywords": {
+            "light-dependent": 5.0,
+            "light-independent": 5.0,
+            "calvin cycle": 5.0,
+            "photosystem": 5.0,
+            "rubisco": 5.0,
+            "chlorophyll": 5.0,
+            "photolysis": 5.0,
+            "cyclic photophosphorylation": 5.0,
+            "non-cyclic": 5.0,
+            "thylakoid": 5.0,
+            "stroma": 5.0,
+            "chromatography": 5.0,
+            "gp!": 5.0,
+            "rubp": 5.0,
+            "triose phosphate": 5.0,
+            "chloroplast pigments": 3.0,
+            "reduced nadp": 2.8,
+            "light-dependent stage": 2.6,
+            "photosystem psi": 2.2,
+            "non-cyclic photophosphorylation": 2.0,
+            "involved photoactivation": 1.8,
+            "photophosphorylation": 2.4,
+            "pigment": 2.2,
+            "photosynthesis": 1.9,
+            "chloroplast": 1.8,
+            "reduced": 1.6,
+            "nadp": 1.3
+          }
+        },
+        {
+          "name": "Investigation of limiting factors",
+          "syllabus_ref": "13.2",
+          "keywords": {
+            "limiting factor": 5.0,
+            "light intensity": 5.0,
+            "carbon dioxide concentration": 5.0,
+            "rate of photosynthesis": 5.0,
+            "redox indicator": 5.0,
+            "dcpip": 5.0,
+            "intensity carbon": 2.8,
+            "dioxide concentration": 2.6,
+            "out investigations": 2.2,
+            "intensity": 2.5,
+            "photosynthesis": 2.4,
+            "light": 2.2,
+            "limiting": 1.8
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Homeostasis",
+      "topics": [
+        {
+          "name": "Homeostasis in mammals",
+          "syllabus_ref": "14.1",
+          "keywords": {
+            "homeostasis": 5.0,
+            "negative feedback": 5.0,
+            "kidney": 5.0,
+            "nephron": 5.0,
+            "ultrafiltration": 5.0,
+            "selective reabsorption": 5.0,
+            "loop of henle": 5.0,
+            "adh!": 5.0,
+            "glucagon": 5.0,
+            "insulin": 5.0,
+            "blood glucose": 5.0,
+            "collecting duct": 5.0,
+            "osmoregulation": 5.0,
+            "cyclic amp": 5.0,
+            "convoluted tubule": 3.0,
+            "proximal convoluted": 2.8,
+            "bowman capsule": 2.6,
+            "liver cells": 2.2,
+            "enzyme cascade": 2.0,
+            "glucose concentration": 1.8,
+            "tubule": 2.5,
+            "convoluted": 2.4,
+            "capsule": 2.2,
+            "urine": 1.9,
+            "renal": 1.8,
+            "proximal": 1.6,
+            "liver": 1.4,
+            "bowman": 1.3
+          }
+        },
+        {
+          "name": "Homeostasis in plants",
+          "syllabus_ref": "14.2",
+          "keywords": {
+            "stomata": 5.0,
+            "guard cell": 5.0,
+            "abscisic acid": 5.0,
+            "aba!": 5.0,
+            "stomatal aperture": 5.0
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Control and coordination",
+      "topics": [
+        {
+          "name": "Control and coordination in mammals",
+          "syllabus_ref": "15.1",
+          "keywords": {
+            "neurone": 5.0,
+            "action potential": 5.0,
+            "resting potential": 5.0,
+            "synapse": 5.0,
+            "myelin": 5.0,
+            "saltatory": 5.0,
+            "acetylcholine": 5.0,
+            "reflex arc": 5.0,
+            "endocrine": 5.0,
+            "neuromuscular junction": 5.0,
+            "sarcomere": 5.0,
+            "myosin": 5.0,
+            "actin": 5.0,
+            "muscle contraction": 5.0,
+            "menstrual cycle": 5.0,
+            "contraceptive pill": 5.0,
+            "striated muscle": 3.0,
+            "sensory neurones": 2.8,
+            "sensory neurone": 2.6,
+            "refractory period": 2.2,
+            "calcium ions": 1.8,
+            "sensory": 2.4,
+            "impulse": 2.0,
+            "striated": 1.9,
+            "resting": 1.8,
+            "refractory": 1.6,
+            "contraction": 1.2
+          }
+        },
+        {
+          "name": "Control and coordination in plants",
+          "syllabus_ref": "15.2",
+          "keywords": {
+            "venus fly trap": 5.0,
+            "auxin": 5.0,
+            "gibberellin": 5.0,
+            "elongation": 5.0,
+            "plant growth regulator": 5.0
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Inheritance",
+      "topics": [
+        {
+          "name": "Passage of information from parent to offspring",
+          "syllabus_ref": "16.1",
+          "keywords": {
+            "meiosis": 5.0,
+            "haploid": 5.0,
+            "diploid": 5.0,
+            "crossing over": 5.0,
+            "independent assortment": 5.0,
+            "homologous chromosomes": 5.0,
+            "gamete": 5.0,
+            "bivalent": 5.0,
+            "produces genetically": 3.0,
+            "prophase": 2.2,
+            "chromosome": 2.0,
+            "produce": 1.9,
+            "homologous": 1.8,
+            "telophase": 1.6,
+            "random": 1.4,
+            "metaphase": 1.3,
+            "behaviour": 1.2
+          }
+        },
+        {
+          "name": "The roles of genes in determining the phenotype",
+          "syllabus_ref": "16.2",
+          "keywords": {
+            "genotype": 5.0,
+            "phenotype": 5.0,
+            "dominant": 5.0,
+            "recessive": 5.0,
+            "codominant": 5.0,
+            "sex-linked": 5.0,
+            "dihybrid": 5.0,
+            "monohybrid": 5.0,
+            "test cross": 5.0,
+            "chi-squared": 5.0,
+            "epistasis": 5.0,
+            "autosomal linkage": 5.0,
+            "punnett squares": 3.0,
+            "construct genetic": 2.8,
+            "dihybrid crosses": 2.6,
+            "chi-squared test": 2.4,
+            "crosse": 2.4,
+            "allele": 2.2,
+            "test": 2.0,
+            "square": 1.9,
+            "punnett": 1.8,
+            "predict": 1.6,
+            "linkage": 1.4,
+            "construct": 1.3
+          }
+        },
+        {
+          "name": "Gene control",
+          "syllabus_ref": "16.3",
+          "keywords": {
+            "lac operon": 5.0,
+            "transcription factor": 5.0,
+            "repressor": 5.0,
+            "inducible": 5.0,
+            "gibberellin": 5.0,
+            "della protein": 5.0,
+            "transcription": 2.4
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Selection and evolution",
+      "topics": [
+        {
+          "name": "Variation",
+          "syllabus_ref": "17.1",
+          "keywords": {
+            "variation": 5.0,
+            "continuous variation": 5.0,
+            "discontinuous variation": 5.0,
+            "t-test": 5.0,
+            "standard deviation": 5.0,
+            "discontinuous": 2.2,
+            "continuous": 2.0,
+            "environmental": 1.9
+          }
+        },
+        {
+          "name": "Natural and artificial selection",
+          "syllabus_ref": "17.2",
+          "keywords": {
+            "natural selection": 5.0,
+            "selection pressure": 5.0,
+            "stabilising selection": 5.0,
+            "directional selection": 5.0,
+            "disruptive selection": 5.0,
+            "artificial selection": 5.0,
+            "selective breeding": 5.0,
+            "hardy-weinberg": 5.0,
+            "genetic drift": 5.0,
+            "founder effect": 5.0,
+            "weinberg principle": 2.8,
+            "hardy weinberg": 2.4,
+            "selection": 2.5,
+            "natural": 2.4,
+            "population": 2.2,
+            "allele": 2.0,
+            "weinberg": 1.9,
+            "varietie": 1.8,
+            "hardy": 1.6,
+            "frequencie": 1.4,
+            "breeding": 1.3,
+            "selective": 1.2
+          }
+        },
+        {
+          "name": "Evolution",
+          "syllabus_ref": "17.3",
+          "keywords": {
+            "speciation": 5.0,
+            "allopatric": 5.0,
+            "sympatric": 5.0,
+            "molecular comparison": 5.0,
+            "evolution": 5.0,
+            "geographical isolation": 5.0,
+            "reproductive isolation": 5.0,
+            "evolutionary relationships": 3.0,
+            "specie": 2.2,
+            "separation": 2.0,
+            "evolutionary": 1.9
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Classification, biodiversity and conservation",
+      "topics": [
+        {
+          "name": "Classification",
+          "syllabus_ref": "18.1",
+          "keywords": {
+            "taxonomic": 5.0,
+            "domain": 5.0,
+            "kingdom": 5.0,
+            "phylum": 5.0,
+            "genus": 5.0,
+            "species": 5.0,
+            "archaea": 5.0,
+            "eukarya": 5.0,
+            "binomial": 5.0,
+            "species concept": 3.0,
+            "specie": 2.5,
+            "concept": 2.4,
+            "classification": 2.2,
+            "stranded": 2.0,
+            "bacteria": 1.3
+          }
+        },
+        {
+          "name": "Biodiversity",
+          "syllabus_ref": "18.2",
+          "keywords": {
+            "biodiversity": 5.0,
+            "ecosystem": 5.0,
+            "niche": 5.0,
+            "species diversity": 5.0,
+            "simpson": 5.0,
+            "quadrat": 5.0,
+            "transect": 5.0,
+            "mark-release-recapture": 5.0,
+            "spearman": 5.0,
+            "pearson": 5.0,
+            "simpson index": 3.0,
+            "lincoln index": 2.8,
+            "abundance": 2.0,
+            "lincoln": 1.6,
+            "specie": 1.2
+          }
+        },
+        {
+          "name": "Conservation",
+          "syllabus_ref": "18.3",
+          "keywords": {
+            "conservation": 5.0,
+            "endangered": 5.0,
+            "extinction": 5.0,
+            "national park": 5.0,
+            "zoo": 5.0,
+            "seed bank": 5.0,
+            "frozen zoo": 5.0,
+            "invasive species": 5.0,
+            "culling": 5.0,
+            "ivf!": 5.0,
+            "endangered species": 3.0,
+            "specie": 2.2,
+            "park": 1.8
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    },
+    {
+      "name": "Genetic technology",
+      "topics": [
+        {
+          "name": "Principles of genetic technology",
+          "syllabus_ref": "19.1",
+          "keywords": {
+            "recombinant dna": 5.0,
+            "restriction enzyme": 5.0,
+            "plasmid": 5.0,
+            "ligase": 5.0,
+            "pcr!": 5.0,
+            "polymerase chain reaction": 5.0,
+            "gel electrophoresis": 5.0,
+            "microarray": 5.0,
+            "bioinformatics": 5.0,
+            "sticky end": 5.0,
+            "promoter": 5.0,
+            "organism synthesised": 3.0,
+            "donor organism": 2.8,
+            "genetic engineering": 2.6,
+            "gene expression": 2.4,
+            "genome": 2.5,
+            "polymerase": 2.4,
+            "donor": 2.2,
+            "transferred": 2.0,
+            "expression": 1.9,
+            "engineering": 1.8,
+            "synthesised": 1.6,
+            "nucleotide": 1.4,
+            "mrna": 1.3
+          }
+        },
+        {
+          "name": "Genetic technology applied to medicine",
+          "syllabus_ref": "19.2",
+          "keywords": {
+            "gene therapy": 5.0,
+            "genetic screening": 5.0,
+            "insulin production": 5.0,
+            "human genome": 5.0,
+            "genetic testing": 5.0,
+            "therapy": 2.5,
+            "screening": 2.4,
+            "brca": 2.2,
+            "medicine": 2.0
+          }
+        },
+        {
+          "name": "Genetically modified organisms in agriculture",
+          "syllabus_ref": "19.3",
+          "keywords": {
+            "genetically modified": 5.0,
+            "gm crop": 5.0,
+            "herbicide resistance": 5.0,
+            "bt!": 5.0,
+            "golden rice": 5.0,
+            "insect resistance": 5.0,
+            "modified organisms": 3.0,
+            "genetically": 2.4,
+            "modified": 2.0
+          }
+        }
+      ],
+      "categories": [
+        "a2",
+        "pae"
+      ]
+    }
+  ],
+  "removed_content": []
+}

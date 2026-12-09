@@ -1,0 +1,7 @@
+{
+  "templates": [
+    "https://pmt.physicsandmathstutor.com/download/Chemistry/GCSE/Past-Papers/Edexcel-IGCSE/New-Spec-Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}.pdf",
+    "https://pmt.physicsandmathstutor.com/download/Chemistry/GCSE/Past-Papers/Edexcel-IGCSE/New-Spec-Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}%20.pdf"
+  ],
+  "notes": "Templates are tried in order. {paper} = 1 or 2, {KIND} = QP or MS, {month} = January / June / November, {year} = 2024, {r} = %20(R) for R papers (empty otherwise), {file} = the app's name (4ch1_1c_s24_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their cover page."
+}

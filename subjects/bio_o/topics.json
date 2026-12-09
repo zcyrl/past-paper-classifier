@@ -1,0 +1,1774 @@
+{
+  "syllabus": "0610_biology_2026-2028_syllabus.pdf",
+  "units": [
+    {
+      "name": "Characteristics and classification of living organisms",
+      "topics": [
+        {
+          "name": "Characteristics of living organisms",
+          "syllabus_ref": "1.1",
+          "keywords": {
+            "characteristics of living": 6.0,
+            "mrs gren": 6.0,
+            "permanent increase in size": 6.0,
+            "dry mass": 5.0,
+            "sensitivity": 4.0,
+            "change of position or place": 5.5,
+            "waste products of metabolism": 5.0,
+            "excess of requirements": 5.0,
+            "detect and respond": 4.5,
+            "more of the same kind": 5.0,
+            "living organisms": 2.0,
+            "excretion": 1.8,
+            "nutrition": 1.8,
+            "movement": 1.5,
+            "growth": 1.5,
+            "reproduction": 1.2,
+            "respiration": 1.0
+          }
+        },
+        {
+          "name": "Concept and uses of classification systems",
+          "syllabus_ref": "1.2",
+          "keywords": {
+            "binomial": 6.0,
+            "dichotomous key": 6.5,
+            "dichotomous": 6.0,
+            "scientific name": 5.5,
+            "genus": 5.5,
+            "fertile offspring": 6.0,
+            "evolutionary relationship": 6.0,
+            "recent ancestor": 5.5,
+            "common ancestor": 5.5,
+            "sequences of bases": 5.0,
+            "base sequence": 4.5,
+            "closely related": 4.5,
+            "classification": 4.5,
+            "classify": 4.0,
+            "species": 2.2,
+            "key!": 2.5
+          }
+        },
+        {
+          "name": "Features of organisms",
+          "syllabus_ref": "1.3",
+          "keywords": {
+            "five kingdoms": 6.0,
+            "vertebrate": 6.0,
+            "arthropod": 6.0,
+            "myriapod": 6.0,
+            "arachnid": 6.0,
+            "crustacean": 6.0,
+            "insect": 3.5,
+            "mammal": 3.5,
+            "amphibian": 5.5,
+            "reptile": 5.5,
+            "bird": 3.0,
+            "fish!": 2.5,
+            "protoctist": 6.0,
+            "prokaryote": 5.5,
+            "fungus": 4.5,
+            "fungi": 4.0,
+            "monocotyledon": 6.0,
+            "dicotyledon": 5.5,
+            "fern!": 5.5,
+            "spore": 4.0,
+            "protein coat": 5.5,
+            "virus": 4.0,
+            "jointed legs": 5.5,
+            "exoskeleton": 5.5,
+            "feathers": 4.5,
+            "scales": 3.5,
+            "moist skin": 4.5,
+            "parallel veins": 5.0,
+            "branching veins": 5.0,
+            "kingdom": 4.5,
+            "hyphae": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organisation of the organism",
+      "topics": [
+        {
+          "name": "Cell structure",
+          "syllabus_ref": "2.1",
+          "keywords": {
+            "plant cell": 5.0,
+            "animal cell": 5.0,
+            "bacterial cell": 5.0,
+            "cell wall": 4.5,
+            "cell membrane": 3.5,
+            "cytoplasm": 4.5,
+            "vacuole": 5.0,
+            "mitochondri": 4.5,
+            "ribosome": 4.0,
+            "chloroplast": 3.5,
+            "circular dna": 5.0,
+            "specialised cell": 5.5,
+            "ciliated cell": 4.5,
+            "root hair cell": 3.0,
+            "palisade mesophyll cell": 3.5,
+            "organ system": 5.5,
+            "level of organisation": 5.5,
+            "tissue": 2.5,
+            "organ!": 2.0,
+            "nucleus": 2.2,
+            "cell structure": 5.5,
+            "cellulose cell wall": 4.5,
+            "sap vacuole": 5.0
+          }
+        },
+        {
+          "name": "Size of specimens",
+          "syllabus_ref": "2.2",
+          "keywords": {
+            "magnification": 6.5,
+            "image size": 6.0,
+            "actual size": 6.0,
+            "actual length": 6.0,
+            "actual diameter": 6.0,
+            "actual width": 6.0,
+            "micrometre": 6.0,
+            "micrometer": 6.0,
+            "µm": 5.5,
+            "μm": 5.5,
+            "um!": 3.5,
+            "millimetre": 3.5,
+            "photomicrograph": 4.0,
+            "electron micrograph": 4.0,
+            "scale bar": 5.0,
+            "calculate the magnification": 6.5,
+            "calculate the actual": 6.0,
+            "measured length": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movement into and out of cells",
+      "topics": [
+        {
+          "name": "Diffusion",
+          "syllabus_ref": "3.1",
+          "keywords": {
+            "diffusion": 6.0,
+            "diffuse": 4.5,
+            "concentration gradient": 5.5,
+            "down a concentration gradient": 6.0,
+            "higher concentration to a region of": 6.0,
+            "random movement": 5.5,
+            "kinetic energy": 4.0,
+            "net movement of particles": 6.0,
+            "agar jelly": 5.0,
+            "agar block": 5.0,
+            "agar cube": 5.0,
+            "surface area to volume": 4.5,
+            "rate of diffusion": 6.0,
+            "diffusion distance": 5.5
+          }
+        },
+        {
+          "name": "Osmosis",
+          "syllabus_ref": "3.2",
+          "keywords": {
+            "osmosis": 6.5,
+            "water potential": 6.0,
+            "partially permeable": 6.0,
+            "dialysis tubing": 6.0,
+            "visking tubing": 6.0,
+            "turgid": 6.0,
+            "turgor pressure": 6.0,
+            "turgor": 5.5,
+            "plasmolys": 6.0,
+            "flaccid": 6.0,
+            "potato cylinder": 5.5,
+            "potato strip": 5.5,
+            "sucrose solution": 4.0,
+            "dilute solution": 3.5,
+            "concentrated solution": 3.5,
+            "water as a solvent": 5.5,
+            "pressing outwards on the cell wall": 5.5,
+            "change in mass": 3.0,
+            "change in length": 3.0
+          }
+        },
+        {
+          "name": "Active transport",
+          "syllabus_ref": "3.3",
+          "keywords": {
+            "active transport": 6.5,
+            "against a concentration gradient": 6.5,
+            "lower concentration to a region of higher": 6.5,
+            "protein carrier": 6.0,
+            "carrier protein": 6.0,
+            "energy from respiration": 5.0,
+            "mineral ion uptake": 5.0,
+            "ion uptake": 5.0,
+            "uptake of mineral ions": 5.0,
+            "nitrate ions into root": 4.5,
+            "requires energy": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biological molecules",
+      "topics": [
+        {
+          "name": "Biological molecules",
+          "syllabus_ref": "4.1",
+          "keywords": {
+            "biological molecule": 6.0,
+            "benedict": 6.0,
+            "biuret": 6.0,
+            "ethanol emulsion": 6.0,
+            "emulsion test": 6.0,
+            "dcpip": 6.5,
+            "iodine solution": 5.0,
+            "reducing sugar": 6.0,
+            "brick-red": 5.5,
+            "blue-black": 5.0,
+            "lilac": 5.0,
+            "cloudy white": 5.0,
+            "food test": 6.0,
+            "chemical elements": 5.0,
+            "fatty acids and glycerol": 5.0,
+            "double helix": 5.5,
+            "complementary base": 5.0,
+            "base pairing": 5.0,
+            "glycogen": 3.5,
+            "cellulose": 3.0,
+            "starch": 2.2,
+            "amino acid": 2.0,
+            "carbohydrate": 2.5,
+            "vitamin c": 4.5,
+            "dna molecule": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enzymes",
+      "topics": [
+        {
+          "name": "Enzymes",
+          "syllabus_ref": "5.1",
+          "keywords": {
+            "enzyme": 5.5,
+            "biological catalyst": 6.5,
+            "catalyst": 5.5,
+            "active site": 6.5,
+            "substrate": 6.0,
+            "enzyme-substrate complex": 6.5,
+            "complementary shape": 6.0,
+            "denatur": 6.0,
+            "optimum temperature": 6.0,
+            "optimum ph": 6.0,
+            "effective collision": 5.5,
+            "catalase": 6.0,
+            "hydrogen peroxide": 5.5,
+            "specificity": 5.0,
+            "lock and key": 5.5,
+            "rate of reaction": 4.0,
+            "enzyme activity": 6.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plant nutrition",
+      "topics": [
+        {
+          "name": "Photosynthesis",
+          "syllabus_ref": "6.1",
+          "keywords": {
+            "photosynthes": 6.5,
+            "chlorophyll": 6.0,
+            "limiting factor": 6.0,
+            "light intensity": 5.5,
+            "hydrogencarbonate indicator": 6.5,
+            "bicarbonate indicator": 6.0,
+            "destarch": 6.0,
+            "variegated leaf": 6.0,
+            "pondweed": 6.0,
+            "elodea": 6.0,
+            "aquatic plant": 5.5,
+            "magnesium ion": 5.5,
+            "nitrate ion": 4.0,
+            "6co2": 5.5,
+            "c6h12o6": 4.0,
+            "glasshouse": 5.0,
+            "greenhouse": 3.0,
+            "rate of photosynthesis": 6.5,
+            "bubble": 2.5,
+            "soda lime": 5.0,
+            "potassium hydroxide": 4.0
+          }
+        },
+        {
+          "name": "Leaf structure",
+          "syllabus_ref": "6.2",
+          "keywords": {
+            "leaf structure": 6.5,
+            "cross-section of a leaf": 6.5,
+            "section of a leaf": 6.0,
+            "palisade mesophyll": 6.5,
+            "spongy mesophyll": 6.5,
+            "upper epidermis": 6.0,
+            "lower epidermis": 6.0,
+            "waxy cuticle": 6.0,
+            "cuticle": 5.0,
+            "guard cell": 5.5,
+            "stomata": 4.5,
+            "stoma!": 4.5,
+            "air space": 4.5,
+            "vascular bundle": 5.0,
+            "dicotyledonous leaf": 6.0,
+            "mesophyll": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Human nutrition",
+      "topics": [
+        {
+          "name": "Diet",
+          "syllabus_ref": "7.1",
+          "keywords": {
+            "balanced diet": 6.5,
+            "scurvy": 6.5,
+            "rickets": 6.5,
+            "vitamin d": 6.0,
+            "vitamin c": 4.5,
+            "roughage": 6.0,
+            "dietary fibre": 6.0,
+            "fibre": 4.0,
+            "calcium": 4.5,
+            "iron!": 4.0,
+            "dietary source": 5.5,
+            "deficiency disease": 5.5,
+            "diet": 4.5,
+            "constipation": 5.0,
+            "anaemia": 5.0,
+            "energy requirement": 4.5
+          }
+        },
+        {
+          "name": "Digestive system",
+          "syllabus_ref": "7.2",
+          "keywords": {
+            "alimentary canal": 6.5,
+            "digestive system": 6.5,
+            "ingestion": 6.0,
+            "assimilation": 5.5,
+            "egestion": 6.0,
+            "faeces": 5.5,
+            "oesophagus": 5.5,
+            "esophagus": 5.5,
+            "salivary gland": 5.5,
+            "gall bladder": 5.5,
+            "duodenum": 5.0,
+            "ileum": 5.0,
+            "colon": 4.5,
+            "rectum": 5.5,
+            "anus": 5.5,
+            "stomach": 3.5,
+            "pancreas": 3.5,
+            "liver": 2.5,
+            "small intestine": 3.0,
+            "large intestine": 4.5,
+            "peristalsis": 5.0
+          }
+        },
+        {
+          "name": "Physical digestion",
+          "syllabus_ref": "7.3",
+          "keywords": {
+            "physical digestion": 6.5,
+            "mechanical digestion": 6.5,
+            "incisor": 6.5,
+            "canine": 6.5,
+            "premolar": 6.5,
+            "molar": 6.5,
+            "enamel": 6.5,
+            "dentine": 6.5,
+            "pulp cavity": 6.5,
+            "pulp": 5.5,
+            "cement!": 5.0,
+            "gums": 5.5,
+            "tooth": 5.5,
+            "teeth": 5.5,
+            "emulsif": 6.5,
+            "bile!": 4.5,
+            "churning": 5.5,
+            "chewing": 5.5,
+            "fat droplet": 5.5
+          }
+        },
+        {
+          "name": "Chemical digestion",
+          "syllabus_ref": "7.4",
+          "keywords": {
+            "chemical digestion": 6.5,
+            "amylase": 6.0,
+            "maltase": 6.5,
+            "maltose": 6.0,
+            "protease": 6.0,
+            "pepsin": 6.5,
+            "trypsin": 6.5,
+            "lipase": 6.0,
+            "hydrochloric acid": 5.5,
+            "gastric juice": 6.0,
+            "pancreatic juice": 6.0,
+            "neutralises the acidic": 5.5,
+            "bile!": 3.5,
+            "saliva": 5.0,
+            "large insoluble": 5.5,
+            "small soluble": 5.5,
+            "digestion of starch": 6.0,
+            "digestion of protein": 6.0,
+            "digestion of fat": 6.0
+          }
+        },
+        {
+          "name": "Absorption",
+          "syllabus_ref": "7.5",
+          "keywords": {
+            "villus": 6.5,
+            "villi": 6.5,
+            "microvilli": 6.5,
+            "lacteal": 6.5,
+            "absorption of nutrients": 6.0,
+            "absorbed into the blood": 5.5,
+            "intestinal wall": 5.5,
+            "epithelium of the small intestine": 6.0,
+            "hepatic portal vein": 4.0,
+            "small intestine": 3.0,
+            "colon": 3.0,
+            "absorption": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transport in plants",
+      "topics": [
+        {
+          "name": "Xylem and phloem",
+          "syllabus_ref": "8.1",
+          "keywords": {
+            "xylem vessel": 6.5,
+            "xylem": 5.5,
+            "phloem": 5.5,
+            "lignin": 6.5,
+            "lignified": 6.5,
+            "no cross walls": 6.0,
+            "continuous tube": 5.5,
+            "vascular bundle": 5.5,
+            "dicotyledonous stem": 6.0,
+            "dicotyledonous root": 6.0,
+            "cross-section of a stem": 6.0,
+            "cross-section of a root": 6.0,
+            "transport of water and mineral": 5.5,
+            "transport of sucrose": 5.0
+          }
+        },
+        {
+          "name": "Water uptake",
+          "syllabus_ref": "8.2",
+          "keywords": {
+            "water uptake": 6.5,
+            "root hair": 6.0,
+            "root cortex": 6.0,
+            "cortex cell": 5.5,
+            "pathway of water": 6.0,
+            "pathway taken by water": 6.0,
+            "uptake of water": 6.0,
+            "soil water": 5.0,
+            "stained": 4.0,
+            "dye": 4.0,
+            "celery": 5.0
+          }
+        },
+        {
+          "name": "Transpiration",
+          "syllabus_ref": "8.3",
+          "keywords": {
+            "transpiration": 6.5,
+            "transpiration pull": 6.5,
+            "transpiration stream": 6.5,
+            "potometer": 6.5,
+            "water vapour": 5.5,
+            "humidity": 5.5,
+            "wind speed": 5.5,
+            "wilting": 6.0,
+            "wilt!": 5.5,
+            "evaporates from the surfaces of": 6.0,
+            "mesophyll cells into the air spaces": 6.0,
+            "column of water": 6.0,
+            "cohesion": 5.5,
+            "cobalt chloride": 5.5,
+            "rate of transpiration": 6.5
+          }
+        },
+        {
+          "name": "Translocation",
+          "syllabus_ref": "8.4",
+          "keywords": {
+            "translocation": 6.5,
+            "source and a sink": 6.5,
+            "sources to sinks": 6.5,
+            "sources and sinks": 6.5,
+            "sink!": 5.0,
+            "source!": 3.5,
+            "sucrose and amino acids": 6.0,
+            "phloem": 4.0,
+            "ringing experiment": 6.0,
+            "aphid": 6.0,
+            "storage organ": 5.0,
+            "tuber": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transport in animals",
+      "topics": [
+        {
+          "name": "Circulatory systems",
+          "syllabus_ref": "9.1",
+          "keywords": {
+            "circulatory system": 6.5,
+            "single circulation": 6.5,
+            "double circulation": 6.5,
+            "pulmonary circulation": 6.0,
+            "systemic circulation": 6.0,
+            "one-way flow": 5.5,
+            "passes through the heart twice": 6.5,
+            "passes through the heart once": 6.5,
+            "fish!": 3.0,
+            "blood pressure": 3.5
+          }
+        },
+        {
+          "name": "Heart",
+          "syllabus_ref": "9.2",
+          "keywords": {
+            "heart": 5.5,
+            "ventricle": 6.5,
+            "atrium": 6.5,
+            "atria": 6.5,
+            "septum": 6.5,
+            "atrioventricular valve": 6.5,
+            "semilunar valve": 6.5,
+            "bicuspid": 6.0,
+            "tricuspid": 6.0,
+            "coronary artery": 6.5,
+            "coronary arteries": 6.5,
+            "coronary heart disease": 6.5,
+            "chd!": 6.0,
+            "ecg!": 6.0,
+            "electrocardiogram": 6.0,
+            "pulse rate": 5.5,
+            "heart rate": 6.0,
+            "heart beat": 5.5,
+            "heartbeat": 5.5,
+            "muscular wall": 5.5,
+            "oxygenated and deoxygenated": 5.5,
+            "atheroma": 5.5,
+            "blockage of coronary": 6.5
+          }
+        },
+        {
+          "name": "Blood vessels",
+          "syllabus_ref": "9.3",
+          "keywords": {
+            "blood vessel": 6.0,
+            "artery": 5.5,
+            "arteries": 5.5,
+            "vein!": 5.5,
+            "capillar": 5.5,
+            "lumen": 6.0,
+            "vena cava": 6.0,
+            "aorta": 6.0,
+            "pulmonary artery": 6.0,
+            "pulmonary vein": 6.0,
+            "renal artery": 6.0,
+            "renal vein": 6.0,
+            "hepatic artery": 6.0,
+            "hepatic vein": 6.0,
+            "hepatic portal vein": 6.5,
+            "valves in veins": 6.0,
+            "elastic wall": 5.5,
+            "one cell thick": 5.5
+          }
+        },
+        {
+          "name": "Blood",
+          "syllabus_ref": "9.4",
+          "keywords": {
+            "red blood cell": 6.0,
+            "white blood cell": 5.5,
+            "platelet": 6.5,
+            "plasma": 5.5,
+            "haemoglobin": 6.5,
+            "oxyhaemoglobin": 6.5,
+            "biconcave": 6.0,
+            "blood clotting": 6.5,
+            "clotting": 6.0,
+            "fibrinogen": 6.5,
+            "fibrin": 6.5,
+            "mesh": 4.5,
+            "phagocyte": 5.5,
+            "phagocytosis": 5.5,
+            "lymphocyte": 5.0,
+            "components of blood": 6.0,
+            "blood smear": 6.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Diseases and immunity",
+      "topics": [
+        {
+          "name": "Diseases and immunity",
+          "syllabus_ref": "10.1",
+          "keywords": {
+            "pathogen": 6.0,
+            "transmissible disease": 6.5,
+            "active immunity": 6.5,
+            "passive immunity": 6.5,
+            "antigen": 6.5,
+            "antibod": 6.5,
+            "vaccin": 6.5,
+            "memory cell": 6.5,
+            "cholera": 6.5,
+            "chloride ion": 6.0,
+            "diarrhoea": 6.0,
+            "oral rehydration": 6.0,
+            "breast milk": 6.0,
+            "breast-feeding": 6.0,
+            "immune response": 6.0,
+            "immunity": 6.0,
+            "sewage treatment": 5.5,
+            "personal hygiene": 5.5,
+            "clean water supply": 5.5,
+            "direct contact": 5.0,
+            "body defences": 6.0,
+            "mechanical barrier": 5.5,
+            "chemical barrier": 5.5,
+            "toxin": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gas exchange in humans",
+      "topics": [
+        {
+          "name": "Gas exchange in humans",
+          "syllabus_ref": "11.1",
+          "keywords": {
+            "gas exchange": 6.5,
+            "alveol": 6.5,
+            "trachea": 6.0,
+            "bronch": 6.0,
+            "larynx": 6.0,
+            "diaphragm": 6.5,
+            "intercostal": 6.5,
+            "ribcage": 6.0,
+            "ribs": 5.5,
+            "thorax": 6.0,
+            "ventilation": 6.0,
+            "inspired air": 6.5,
+            "expired air": 6.5,
+            "inhaled": 5.5,
+            "exhaled": 5.5,
+            "breathing": 5.5,
+            "limewater": 5.5,
+            "cartilage": 6.0,
+            "goblet cell": 6.5,
+            "ciliated": 5.5,
+            "mucus": 5.5,
+            "lungs": 4.5,
+            "rate and depth of breathing": 6.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Respiration",
+      "topics": [
+        {
+          "name": "Respiration",
+          "syllabus_ref": "12.1",
+          "keywords": {
+            "uses of energy": 6.5,
+            "respiration in yeast": 6.0,
+            "respirometer": 6.5,
+            "germinating seed": 5.5,
+            "soda lime": 5.0,
+            "release energy": 4.5,
+            "muscle contraction": 4.0,
+            "maintenance of a constant body temperature": 4.0,
+            "passage of nerve impulses": 4.0,
+            "respiration": 3.5,
+            "metabolic": 3.0
+          }
+        },
+        {
+          "name": "Aerobic respiration",
+          "syllabus_ref": "12.2",
+          "keywords": {
+            "aerobic respiration": 6.5,
+            "aerobic": 5.5,
+            "c6h12o6 + 6o2": 6.5,
+            "glucose + oxygen": 6.5,
+            "word equation for aerobic": 6.5,
+            "balanced chemical equation for aerobic": 6.5,
+            "using oxygen": 4.5,
+            "mitochondria": 3.0
+          }
+        },
+        {
+          "name": "Anaerobic respiration",
+          "syllabus_ref": "12.3",
+          "keywords": {
+            "anaerobic respiration": 6.5,
+            "anaerobic": 6.0,
+            "lactic acid": 6.5,
+            "oxygen debt": 6.5,
+            "vigorous exercise": 6.0,
+            "2c2h5oh": 6.5,
+            "alcohol + carbon dioxide": 6.5,
+            "ethanol + carbon dioxide": 6.5,
+            "without using oxygen": 6.0,
+            "without oxygen": 5.5,
+            "fermentation": 5.5,
+            "yeast": 4.0,
+            "less energy per glucose": 6.0,
+            "lactic acid in the liver": 6.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Excretion in humans",
+      "topics": [
+        {
+          "name": "Excretion in humans",
+          "syllabus_ref": "13.1",
+          "keywords": {
+            "excretion": 6.0,
+            "excretory": 6.0,
+            "kidney": 6.5,
+            "nephron": 6.5,
+            "glomerulus": 6.5,
+            "bowman": 6.5,
+            "ureter": 6.5,
+            "urethra": 6.0,
+            "bladder": 6.0,
+            "urine": 6.0,
+            "urea": 6.5,
+            "deamination": 6.5,
+            "cortex and medulla": 6.5,
+            "medulla": 5.5,
+            "filtration": 5.0,
+            "reabsorption": 6.0,
+            "excess amino acids": 6.0,
+            "toxicity of urea": 6.0,
+            "renal": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coordination and response",
+      "topics": [
+        {
+          "name": "Coordination and response",
+          "syllabus_ref": "14.1",
+          "keywords": {
+            "nervous system": 6.5,
+            "central nervous system": 6.5,
+            "peripheral nervous system": 6.5,
+            "cns!": 6.0,
+            "pns!": 6.0,
+            "neurone": 6.5,
+            "neuron": 6.0,
+            "sensory neurone": 6.5,
+            "relay neurone": 6.5,
+            "motor neurone": 6.5,
+            "reflex arc": 6.5,
+            "reflex action": 6.5,
+            "effector": 6.0,
+            "synapse": 6.5,
+            "synaptic gap": 6.5,
+            "synaptic cleft": 6.5,
+            "neurotransmitter": 6.5,
+            "vesicle": 5.5,
+            "electrical impulse": 6.0,
+            "nerve impulse": 6.0,
+            "spinal cord": 6.0,
+            "receptor protein": 5.5
+          }
+        },
+        {
+          "name": "Sense organs",
+          "syllabus_ref": "14.2",
+          "keywords": {
+            "sense organ": 6.5,
+            "cornea": 6.5,
+            "iris": 6.5,
+            "pupil": 6.5,
+            "pupil reflex": 6.5,
+            "retina": 6.5,
+            "optic nerve": 6.5,
+            "blind spot": 6.5,
+            "fovea": 6.5,
+            "ciliary muscle": 6.5,
+            "suspensory ligament": 6.5,
+            "accommodation": 6.5,
+            "circular and radial muscle": 6.5,
+            "circular muscle": 6.0,
+            "radial muscle": 6.0,
+            "rods and cones": 6.5,
+            "rod cell": 6.0,
+            "cone cell": 6.0,
+            "lens": 5.5,
+            "refract": 5.5,
+            "dim light": 5.5,
+            "bright light": 5.5,
+            "eye!": 4.5,
+            "colour vision": 6.0,
+            "night vision": 6.0
+          }
+        },
+        {
+          "name": "Hormones",
+          "syllabus_ref": "14.3",
+          "keywords": {
+            "hormone": 6.0,
+            "endocrine": 6.5,
+            "adrenal gland": 6.5,
+            "adrenaline": 6.5,
+            "fight or flight": 6.5,
+            "target organ": 6.0,
+            "nervous and hormonal": 6.5,
+            "hormonal control": 6.5,
+            "speed of action": 5.5,
+            "duration of effect": 5.5,
+            "carried by the blood": 5.0,
+            "secreted by a gland": 5.5,
+            "glucagon": 5.0,
+            "insulin": 4.0
+          }
+        },
+        {
+          "name": "Homeostasis",
+          "syllabus_ref": "14.4",
+          "keywords": {
+            "homeostasis": 6.5,
+            "homeostatic": 6.5,
+            "negative feedback": 6.5,
+            "set point": 6.0,
+            "blood glucose": 6.5,
+            "insulin": 6.0,
+            "glucagon": 6.0,
+            "type 1 diabetes": 6.5,
+            "diabetes": 6.0,
+            "glycogen": 5.0,
+            "vasodilation": 6.5,
+            "vasoconstriction": 6.5,
+            "sweat gland": 6.5,
+            "sweating": 6.0,
+            "shivering": 6.5,
+            "hair erector": 6.5,
+            "body temperature": 6.0,
+            "thermoregulation": 6.5,
+            "skin": 4.0,
+            "arteriole": 5.5,
+            "fatty tissue": 5.0,
+            "hypothalamus": 5.5
+          }
+        },
+        {
+          "name": "Tropic responses",
+          "syllabus_ref": "14.5",
+          "keywords": {
+            "tropism": 6.5,
+            "tropic response": 6.5,
+            "gravitropism": 6.5,
+            "geotropism": 6.5,
+            "phototropism": 6.5,
+            "auxin": 6.5,
+            "shoot tip": 6.0,
+            "coleoptile": 6.5,
+            "cell elongation": 6.5,
+            "unequally distributed": 6.0,
+            "clinostat": 6.5,
+            "unilateral light": 6.0,
+            "grows towards light": 6.0,
+            "response to gravity": 6.0,
+            "radicle": 5.5,
+            "plumule": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drugs",
+      "topics": [
+        {
+          "name": "Drugs",
+          "syllabus_ref": "15.1",
+          "keywords": {
+            "drug": 6.0,
+            "antibiotic": 6.5,
+            "penicillin": 6.0,
+            "mrsa": 6.5,
+            "antibiotic resistance": 6.5,
+            "resistant bacteria": 6.5,
+            "resistant to antibiotics": 6.5,
+            "bacterial infection": 6.0,
+            "do not affect viruses": 6.0,
+            "modifies or affects chemical reactions": 6.0,
+            "medicinal drug": 6.0,
+            "agar plate": 4.5,
+            "zone of inhibition": 6.0,
+            "clear zone": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reproduction",
+      "topics": [
+        {
+          "name": "Asexual reproduction",
+          "syllabus_ref": "16.1",
+          "keywords": {
+            "asexual reproduction": 6.5,
+            "asexual": 6.0,
+            "genetically identical": 6.0,
+            "one parent": 5.5,
+            "clone": 5.5,
+            "runner": 5.0,
+            "binary fission": 6.0,
+            "budding": 5.5,
+            "vegetative propagation": 6.0,
+            "cutting": 4.0,
+            "potato tuber": 5.0
+          }
+        },
+        {
+          "name": "Sexual reproduction",
+          "syllabus_ref": "16.2",
+          "keywords": {
+            "sexual reproduction": 6.0,
+            "fusion of the nuclei": 6.0,
+            "gamete": 5.0,
+            "zygote": 5.5,
+            "haploid": 4.5,
+            "diploid": 4.5,
+            "genetically different": 5.5,
+            "fertilisation": 4.5,
+            "two parents": 5.0
+          }
+        },
+        {
+          "name": "Sexual reproduction in plants",
+          "syllabus_ref": "16.3",
+          "keywords": {
+            "pollination": 6.5,
+            "pollinat": 6.0,
+            "self-pollination": 6.5,
+            "cross-pollination": 6.5,
+            "insect-pollinated": 6.5,
+            "wind-pollinated": 6.5,
+            "pollen grain": 6.5,
+            "pollen tube": 6.5,
+            "pollen": 5.5,
+            "anther": 6.5,
+            "stigma": 6.5,
+            "stamen": 6.5,
+            "filament": 6.0,
+            "carpel": 6.5,
+            "style!": 5.0,
+            "petal": 6.0,
+            "sepal": 6.5,
+            "ovule": 6.5,
+            "nectar": 5.5,
+            "germination": 6.5,
+            "germinat": 6.0,
+            "seed!": 4.5,
+            "flower": 5.0,
+            "fruit": 4.0
+          }
+        },
+        {
+          "name": "Sexual reproduction in humans",
+          "syllabus_ref": "16.4",
+          "keywords": {
+            "male reproductive": 6.5,
+            "female reproductive": 6.5,
+            "testes": 5.5,
+            "testis": 5.5,
+            "scrotum": 6.5,
+            "sperm duct": 6.5,
+            "prostate": 6.5,
+            "penis": 6.0,
+            "oviduct": 6.5,
+            "fallopian": 6.5,
+            "uterus": 6.0,
+            "cervix": 6.5,
+            "vagina": 6.5,
+            "sperm": 5.5,
+            "egg cell": 5.5,
+            "acrosome": 6.5,
+            "jelly coat": 6.5,
+            "flagellum": 5.5,
+            "implant": 6.0,
+            "embryo": 6.0,
+            "fetus": 6.5,
+            "foetus": 6.5,
+            "placenta": 6.5,
+            "umbilical cord": 6.5,
+            "amniotic sac": 6.5,
+            "amniotic fluid": 6.5,
+            "ovary": 4.5
+          }
+        },
+        {
+          "name": "Sex hormones in humans",
+          "syllabus_ref": "16.5",
+          "keywords": {
+            "sex hormone": 6.5,
+            "menstrual cycle": 6.5,
+            "menstruation": 6.5,
+            "ovulation": 6.5,
+            "oestrogen": 6.5,
+            "estrogen": 6.5,
+            "progesterone": 6.5,
+            "testosterone": 6.5,
+            "fsh!": 6.5,
+            "lh!": 6.5,
+            "puberty": 6.5,
+            "secondary sexual": 6.5,
+            "lining of the uterus": 6.0,
+            "corpus luteum": 6.5,
+            "follicle": 6.0,
+            "pituitary": 5.0,
+            "pregnancy": 5.0
+          }
+        },
+        {
+          "name": "Sexually transmitted infections",
+          "syllabus_ref": "16.6",
+          "keywords": {
+            "sexually transmitted": 6.5,
+            "sti!": 6.5,
+            "stis!": 6.5,
+            "hiv!": 6.5,
+            "aids!": 6.5,
+            "human immunodeficiency": 6.5,
+            "sexual contact": 6.0,
+            "unprotected sex": 6.0,
+            "sharing needles": 6.0,
+            "infected blood": 5.5,
+            "condom": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inheritance",
+      "topics": [
+        {
+          "name": "Chromosomes, genes and proteins",
+          "syllabus_ref": "17.1",
+          "keywords": {
+            "chromosome": 6.0,
+            "gene!": 5.0,
+            "allele": 4.5,
+            "protein synthesis": 6.5,
+            "mrna": 6.5,
+            "messenger rna": 6.5,
+            "ribosome": 5.0,
+            "sequence of bases": 6.0,
+            "sequence of amino acids": 6.5,
+            "x and y chromosome": 6.5,
+            "sex chromosome": 5.5,
+            "inheritance of sex": 6.5,
+            "haploid nucleus": 6.0,
+            "diploid nucleus": 6.0,
+            "23 pairs": 6.0,
+            "46 chromosomes": 6.0,
+            "expressed": 4.0,
+            "codes for a protein": 6.5
+          }
+        },
+        {
+          "name": "Mitosis",
+          "syllabus_ref": "17.2",
+          "keywords": {
+            "mitosis": 6.5,
+            "mitotic": 6.5,
+            "stem cell": 6.5,
+            "unspecialised cell": 6.0,
+            "genetically identical cells": 6.0,
+            "exact replication of chromosomes": 6.5,
+            "repair of damaged tissues": 6.0,
+            "replacement of cells": 5.5,
+            "maintaining the chromosome number": 6.0,
+            "nuclear division": 5.0
+          }
+        },
+        {
+          "name": "Meiosis",
+          "syllabus_ref": "17.3",
+          "keywords": {
+            "meiosis": 6.5,
+            "meiotic": 6.5,
+            "reduction division": 6.5,
+            "chromosome number is halved": 6.5,
+            "diploid to haploid": 6.5,
+            "production of gametes": 6.0,
+            "genetically different cells": 5.5
+          }
+        },
+        {
+          "name": "Monohybrid inheritance",
+          "syllabus_ref": "17.4",
+          "keywords": {
+            "monohybrid": 6.5,
+            "genotype": 6.5,
+            "phenotype": 6.0,
+            "homozygous": 6.5,
+            "heterozygous": 6.5,
+            "pure-breeding": 6.5,
+            "dominant": 6.0,
+            "recessive": 6.0,
+            "pedigree": 6.5,
+            "punnett": 6.5,
+            "genetic diagram": 6.5,
+            "test cross": 6.5,
+            "codominan": 6.5,
+            "abo blood group": 6.5,
+            "blood group": 6.0,
+            "sex-linked": 6.5,
+            "sex linkage": 6.5,
+            "colour blindness": 6.5,
+            "color blindness": 6.5,
+            "phenotypic ratio": 6.5,
+            "carrier": 4.5,
+            "offspring": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Variation and selection",
+      "topics": [
+        {
+          "name": "Variation",
+          "syllabus_ref": "18.1",
+          "keywords": {
+            "continuous variation": 6.5,
+            "discontinuous variation": 6.5,
+            "genetic variation": 6.0,
+            "variation": 5.5,
+            "mutation": 6.5,
+            "gene mutation": 6.5,
+            "ionising radiation": 6.5,
+            "mutagen": 6.5,
+            "range of phenotypes": 6.0,
+            "no intermediates": 6.0,
+            "random mating": 6.0,
+            "random fertilisation": 6.0,
+            "new alleles": 6.0,
+            "histogram": 4.5
+          }
+        },
+        {
+          "name": "Adaptive features",
+          "syllabus_ref": "18.2",
+          "keywords": {
+            "adaptive feature": 6.5,
+            "hydrophyte": 6.5,
+            "xerophyte": 6.5,
+            "xerophytic": 6.5,
+            "sunken stomata": 6.5,
+            "rolled leaves": 6.0,
+            "spines": 5.5,
+            "air spaces in leaves": 5.5,
+            "floating leaves": 6.0,
+            "inherited feature": 6.0,
+            "survive and reproduce": 5.5,
+            "desert": 4.5,
+            "cactus": 5.5,
+            "marram grass": 6.0,
+            "water lily": 5.5
+          }
+        },
+        {
+          "name": "Selection",
+          "syllabus_ref": "18.3",
+          "keywords": {
+            "natural selection": 6.5,
+            "artificial selection": 6.5,
+            "selective breeding": 6.5,
+            "struggle for survival": 6.5,
+            "better adapted": 6.0,
+            "pass on their alleles": 6.5,
+            "desirable feature": 6.0,
+            "evolution": 5.5,
+            "evolve": 5.0,
+            "adaptation": 5.0,
+            "antibiotic resistant": 5.0,
+            "domesticated": 5.5,
+            "over many generations": 6.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organisms and their environment",
+      "topics": [
+        {
+          "name": "Energy flow",
+          "syllabus_ref": "19.1",
+          "keywords": {
+            "energy flow": 6.5,
+            "principal source of energy": 6.5,
+            "sun is the principal source": 6.5,
+            "flow of energy": 6.0,
+            "light energy from the sun": 6.0,
+            "chemical energy in organisms": 5.5,
+            "transfer to the environment": 5.0,
+            "biological system": 5.0
+          }
+        },
+        {
+          "name": "Food chains and food webs",
+          "syllabus_ref": "19.2",
+          "keywords": {
+            "food chain": 6.5,
+            "food web": 6.5,
+            "trophic level": 6.5,
+            "pyramid of numbers": 6.5,
+            "pyramid of biomass": 6.5,
+            "pyramid of energy": 6.5,
+            "ecological pyramid": 6.5,
+            "producer": 5.5,
+            "primary consumer": 6.5,
+            "secondary consumer": 6.5,
+            "tertiary consumer": 6.5,
+            "quaternary consumer": 6.5,
+            "herbivore": 6.0,
+            "carnivore": 6.0,
+            "decomposer": 5.5,
+            "biomass": 5.5,
+            "energy loss": 5.5,
+            "energy efficient": 5.5,
+            "overharvesting": 5.0,
+            "foreign species": 5.0
+          }
+        },
+        {
+          "name": "Nutrient cycles",
+          "syllabus_ref": "19.3",
+          "keywords": {
+            "nutrient cycle": 6.5,
+            "carbon cycle": 6.5,
+            "nitrogen cycle": 6.5,
+            "nitrogen fixation": 6.5,
+            "nitrogen-fixing": 6.5,
+            "nitrification": 6.5,
+            "nitrifying": 6.5,
+            "denitrification": 6.5,
+            "denitrifying": 6.5,
+            "ammonium ion": 6.0,
+            "root nodule": 6.5,
+            "legume": 6.0,
+            "lightning": 5.5,
+            "fossil fuel": 5.5,
+            "combustion": 5.5,
+            "decomposition": 5.0
+          }
+        },
+        {
+          "name": "Populations",
+          "syllabus_ref": "19.4",
+          "keywords": {
+            "population": 5.5,
+            "community": 6.0,
+            "ecosystem": 5.5,
+            "sigmoid": 6.5,
+            "lag phase": 6.5,
+            "exponential phase": 6.5,
+            "log phase": 6.5,
+            "stationary phase": 6.5,
+            "death phase": 6.5,
+            "population growth": 6.5,
+            "predation": 6.0,
+            "predator": 5.5,
+            "prey": 5.5,
+            "competition": 4.5,
+            "carrying capacity": 6.0,
+            "population size": 6.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Human influences on ecosystems",
+      "topics": [
+        {
+          "name": "Food supply",
+          "syllabus_ref": "20.1",
+          "keywords": {
+            "food supply": 6.5,
+            "food production": 6.5,
+            "monoculture": 6.5,
+            "intensive livestock": 6.5,
+            "agricultural machinery": 6.5,
+            "chemical fertiliser": 6.0,
+            "fertiliser": 5.0,
+            "insecticide": 6.0,
+            "herbicide": 6.0,
+            "pesticide": 5.5,
+            "weed": 4.5,
+            "crop yield": 6.0,
+            "livestock": 5.5
+          }
+        },
+        {
+          "name": "Habitat destruction",
+          "syllabus_ref": "20.2",
+          "keywords": {
+            "habitat destruction": 6.5,
+            "deforestation": 6.5,
+            "biodiversity": 6.0,
+            "soil erosion": 6.5,
+            "loss of soil": 6.0,
+            "flooding": 5.5,
+            "leaching": 5.5,
+            "felling": 5.5,
+            "clearing forest": 6.0,
+            "rainforest": 5.5,
+            "habitat": 4.5,
+            "extraction of natural resources": 6.0
+          }
+        },
+        {
+          "name": "Pollution",
+          "syllabus_ref": "20.3",
+          "keywords": {
+            "pollution": 6.0,
+            "pollutant": 6.0,
+            "eutrophication": 6.5,
+            "algal bloom": 6.5,
+            "untreated sewage": 6.5,
+            "excess fertiliser": 6.0,
+            "non-biodegradable": 6.5,
+            "plastic": 5.5,
+            "enhanced greenhouse effect": 6.5,
+            "greenhouse effect": 6.5,
+            "greenhouse gas": 6.5,
+            "climate change": 6.0,
+            "global warming": 6.5,
+            "methane": 6.0,
+            "dissolved oxygen": 6.0,
+            "aquatic ecosystem": 5.5
+          }
+        },
+        {
+          "name": "Conservation",
+          "syllabus_ref": "20.4",
+          "keywords": {
+            "conservation": 6.5,
+            "sustainable resource": 6.5,
+            "sustainable": 6.0,
+            "endangered": 6.5,
+            "extinction": 6.0,
+            "extinct": 5.5,
+            "captive breeding": 6.5,
+            "seed bank": 6.5,
+            "fish stock": 6.5,
+            "closed season": 6.5,
+            "mesh size": 6.5,
+            "quota": 6.0,
+            "replanting": 6.0,
+            "protected area": 6.0,
+            "artificial insemination": 6.5,
+            "in vitro fertilisation": 6.5,
+            "ivf!": 6.5,
+            "restocking": 6.0,
+            "culling": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biotechnology and genetic modification",
+      "topics": [
+        {
+          "name": "Biotechnology and genetic modification",
+          "syllabus_ref": "21.1",
+          "keywords": {
+            "rapid reproduction rate": 6.5,
+            "complex molecules": 6.0,
+            "ethical concern": 6.5,
+            "presence of plasmids": 6.5,
+            "why bacteria are useful": 6.5,
+            "bacteria are useful in biotechnology": 6.5,
+            "plasmid": 4.0
+          }
+        },
+        {
+          "name": "Biotechnology",
+          "syllabus_ref": "21.2",
+          "keywords": {
+            "biotechnology": 6.0,
+            "biofuel": 6.5,
+            "bread-making": 6.5,
+            "bread making": 6.5,
+            "dough": 6.0,
+            "pectinase": 6.5,
+            "fruit juice": 6.5,
+            "biological washing powder": 6.5,
+            "washing powder": 6.5,
+            "lactase": 6.5,
+            "lactose-free": 6.5,
+            "lactose": 6.0,
+            "fermenter": 6.5,
+            "penicillium": 6.5,
+            "mycoprotein": 6.5,
+            "fusarium": 6.5,
+            "water jacket": 6.0,
+            "cooling jacket": 6.0,
+            "paddles": 5.5,
+            "stirrer": 5.5,
+            "sterile air": 6.0
+          }
+        },
+        {
+          "name": "Genetic modification",
+          "syllabus_ref": "21.3",
+          "keywords": {
+            "genetic modification": 6.5,
+            "genetically modified": 6.5,
+            "genetic engineering": 6.5,
+            "restriction enzyme": 6.5,
+            "sticky end": 6.5,
+            "dna ligase": 6.5,
+            "ligase": 6.0,
+            "recombinant plasmid": 6.5,
+            "recombinant dna": 6.5,
+            "human insulin": 6.5,
+            "herbicide resistance": 6.5,
+            "insect resistance": 6.5,
+            "golden rice": 6.5,
+            "vitamin a": 5.5,
+            "gm crop": 6.5,
+            "soya": 5.5,
+            "maize": 4.5,
+            "inserting individual genes": 6.5,
+            "plasmid": 5.0
+          }
+        }
+      ]
+    }
+  ],
+  "removed_content": [
+    {
+      "name": "Dental decay and care of teeth",
+      "keywords": {
+        "tooth decay": 5.0,
+        "dental decay": 5.0,
+        "dental caries": 5.0,
+        "dental plaque": 5.0,
+        "fluoride": 5.0,
+        "brushing teeth": 5.0
+      }
+    },
+    {
+      "name": "Kidney dialysis and kidney transplant",
+      "keywords": {
+        "kidney dialysis": 5.0,
+        "dialysis machine": 5.0,
+        "dialysis fluid": 5.0,
+        "renal dialysis": 5.0,
+        "kidney transplant": 5.0,
+        "tissue rejection": 5.0,
+        "immunosuppressant": 5.0
+      }
+    },
+    {
+      "name": "Misused drugs (heroin, alcohol, tobacco smoking, steroids)",
+      "keywords": {
+        "heroin": 5.0,
+        "morphine": 5.0,
+        "depressant": 5.0,
+        "anabolic steroid": 5.0,
+        "cirrhosis": 5.0,
+        "emphysema": 5.0,
+        "chronic obstructive pulmonary": 5.0,
+        "copd!": 5.0,
+        "bronchitis": 5.0,
+        "nicotine": 5.0,
+        "tobacco smoke": 5.0,
+        "cigarette smoke": 5.0
+      }
+    },
+    {
+      "name": "Birth control and contraceptive methods",
+      "keywords": {
+        "birth control": 5.0,
+        "contraceptive": 5.0,
+        "intrauterine device": 5.0,
+        "iud!": 5.0,
+        "ius!": 5.0,
+        "vasectomy": 5.0,
+        "spermicide": 5.0,
+        "rhythm method": 5.0,
+        "female sterilisation": 5.0,
+        "male sterilisation": 5.0,
+        "fertility drug": 5.0
+      }
+    },
+    {
+      "name": "Sickle-cell anaemia",
+      "keywords": {
+        "sickle-cell": 5.0,
+        "sickle cell": 5.0,
+        "hbs!": 5.0,
+        "hba!": 5.0
+      }
+    },
+    {
+      "name": "Acid rain and nuclear fallout",
+      "keywords": {
+        "acid rain": 5.0,
+        "sulfur dioxide": 5.0,
+        "sulphur dioxide": 5.0,
+        "nuclear fallout": 5.0,
+        "radioactive pollution": 5.0
+      }
+    },
+    {
+      "name": "Malnutrition (kwashiorkor, marasmus) and CHD surgery",
+      "keywords": {
+        "kwashiorkor": 5.0,
+        "marasmus": 5.0,
+        "angioplasty": 5.0,
+        "coronary bypass": 5.0,
+        "stent!": 5.0
+      }
+    },
+    {
+      "name": "Antenatal care, labour and birth",
+      "keywords": {
+        "antenatal": 5.0,
+        "afterbirth": 5.0,
+        "oxytocin": 5.0
+      }
+    },
+    {
+      "name": "Synthetic weedkillers (2,4-D)",
+      "keywords": {
+        "2,4-d": 5.0,
+        "synthetic plant hormone": 5.0,
+        "weedkiller": 5.0
+      }
+    }
+  ],
+  "groupings": {
+    "default": "topics",
+    "schemes": [
+      {
+        "key": "syllabus",
+        "name": "Follow the syllabus (0610, 2026–2028)",
+        "kind": "syllabus",
+        "units": [
+          {
+            "name": "",
+            "chapters": [
+              {
+                "name": "1 Characteristics and classification of living organisms",
+                "topics": [
+                  "Characteristics of living organisms",
+                  "Concept and uses of classification systems",
+                  "Features of organisms"
+                ]
+              },
+              {
+                "name": "2 Organisation of the organism",
+                "topics": [
+                  "Cell structure",
+                  "Size of specimens"
+                ]
+              },
+              {
+                "name": "3 Movement into and out of cells",
+                "topics": [
+                  "Diffusion",
+                  "Osmosis",
+                  "Active transport"
+                ]
+              },
+              {
+                "name": "4 Biological molecules",
+                "topics": [
+                  "Biological molecules"
+                ]
+              },
+              {
+                "name": "5 Enzymes",
+                "topics": [
+                  "Enzymes"
+                ]
+              },
+              {
+                "name": "6 Plant nutrition",
+                "topics": [
+                  "Photosynthesis",
+                  "Leaf structure"
+                ]
+              },
+              {
+                "name": "7 Human nutrition",
+                "topics": [
+                  "Diet",
+                  "Digestive system",
+                  "Physical digestion",
+                  "Chemical digestion",
+                  "Absorption"
+                ]
+              },
+              {
+                "name": "8 Transport in plants",
+                "topics": [
+                  "Xylem and phloem",
+                  "Water uptake",
+                  "Transpiration",
+                  "Translocation"
+                ]
+              },
+              {
+                "name": "9 Transport in animals",
+                "topics": [
+                  "Circulatory systems",
+                  "Heart",
+                  "Blood vessels",
+                  "Blood"
+                ]
+              },
+              {
+                "name": "10 Diseases and immunity",
+                "topics": [
+                  "Diseases and immunity"
+                ]
+              },
+              {
+                "name": "11 Gas exchange in humans",
+                "topics": [
+                  "Gas exchange in humans"
+                ]
+              },
+              {
+                "name": "12 Respiration",
+                "topics": [
+                  "Respiration",
+                  "Aerobic respiration",
+                  "Anaerobic respiration"
+                ]
+              },
+              {
+                "name": "13 Excretion in humans",
+                "topics": [
+                  "Excretion in humans"
+                ]
+              },
+              {
+                "name": "14 Coordination and response",
+                "topics": [
+                  "Coordination and response",
+                  "Sense organs",
+                  "Hormones",
+                  "Homeostasis",
+                  "Tropic responses"
+                ]
+              },
+              {
+                "name": "15 Drugs",
+                "topics": [
+                  "Drugs"
+                ]
+              },
+              {
+                "name": "16 Reproduction",
+                "topics": [
+                  "Asexual reproduction",
+                  "Sexual reproduction",
+                  "Sexual reproduction in plants",
+                  "Sexual reproduction in humans",
+                  "Sex hormones in humans",
+                  "Sexually transmitted infections"
+                ]
+              },
+              {
+                "name": "17 Inheritance",
+                "topics": [
+                  "Chromosomes, genes and proteins",
+                  "Mitosis",
+                  "Meiosis",
+                  "Monohybrid inheritance"
+                ]
+              },
+              {
+                "name": "18 Variation and selection",
+                "topics": [
+                  "Variation",
+                  "Adaptive features",
+                  "Selection"
+                ]
+              },
+              {
+                "name": "19 Organisms and their environment",
+                "topics": [
+                  "Energy flow",
+                  "Food chains and food webs",
+                  "Nutrient cycles",
+                  "Populations"
+                ]
+              },
+              {
+                "name": "20 Human influences on ecosystems",
+                "topics": [
+                  "Food supply",
+                  "Habitat destruction",
+                  "Pollution",
+                  "Conservation"
+                ]
+              },
+              {
+                "name": "21 Biotechnology and genetic modification",
+                "topics": [
+                  "Biotechnology and genetic modification",
+                  "Biotechnology",
+                  "Genetic modification"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

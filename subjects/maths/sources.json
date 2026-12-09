@@ -1,0 +1,6 @@
+{
+  "templates": [
+    "https://pmt.physicsandmathstutor.com/download/Maths/GCSE/Past-Papers/Edexcel-IGCSE-A/Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}.pdf"
+  ],
+  "notes": "Templates are tried in order. {paper} = 1H or 2H, {KIND} = QP or MS, {month} = January / June / November, {year} = 2023, {r} = %20(R) for R papers (empty otherwise), {file} = the app's name (4ma1_1h_s23_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their first page."
+}

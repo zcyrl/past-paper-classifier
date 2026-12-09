@@ -1,0 +1,7 @@
+{
+  "templates": [
+    "https://pmt.physicsandmathstutor.com/download/Chemistry/A-level/Past-Papers/Edexcel/{folder}/June%20{year}%20{KIND}%20-%20Paper%20{paper}%20Edexcel%20Chemistry%20{lvl}.pdf",
+    "https://pmt.physicsandmathstutor.com/download/Chemistry/A-level/Past-Papers/Edexcel/{folder}/June%20{year}%20{KIND}%20-%20Paper%20{paper}%20Edexcel%20Chemistry%20{lvl_cap}.pdf"
+  ],
+  "notes": "Templates are tried in order. {folder} = Paper-1/2/3 or AS-Paper-1/2, {KIND} = QP or MS, {paper} = 1/2/3, {lvl} = A-level or AS-level, {year} = 2023, {file} = 9ch0_1_s23_qp.pdf. You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their cover / header pages."
+}

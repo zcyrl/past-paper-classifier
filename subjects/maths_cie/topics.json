@@ -1,0 +1,1085 @@
+{
+  "syllabus": "0580_mathematics_2025-2027_syllabus.pdf",
+  "units": [
+    {
+      "name": "Number",
+      "topics": [
+        {
+          "name": "Types of number",
+          "syllabus_ref": "E1.1",
+          "keywords": {
+            "prime number": 5.0,
+            "prime factor": 5.0,
+            "highest common factor": 5.0,
+            "lowest common multiple": 5.0,
+            "hcf": 5.0,
+            "lcm": 5.0,
+            "irrational": 5.0,
+            "reciprocal": 5.0,
+            "square number": 5.0,
+            "cube number": 5.0,
+            "natural number": 5.0,
+            "integer": 5.0,
+            "common": 2.5,
+            "prime": 2.4,
+            "multiple": 2.2
+          }
+        },
+        {
+          "name": "Sets",
+          "syllabus_ref": "E1.2",
+          "keywords": {
+            "venn diagram": 5.0,
+            "n(a": 5.0,
+            "∪": 5.0,
+            "∩": 5.0,
+            "universal set": 5.0,
+            "complement": 5.0,
+            "element of a set": 5.0,
+            "∈": 5.0,
+            "set": 2.5,
+            "element": 2.4,
+            "subset": 2.2,
+            "venn": 2.0
+          }
+        },
+        {
+          "name": "Powers and roots",
+          "syllabus_ref": "E1.3",
+          "keywords": {
+            "square root": 5.0,
+            "cube root": 5.0,
+            "squares": 5.0,
+            "cubes": 5.0,
+            "corresponding roots": 3.0,
+            "root": 2.5,
+            "cube": 2.4,
+            "power": 2.2,
+            "corresponding": 2.0,
+            "square": 1.9
+          }
+        },
+        {
+          "name": "Fractions, decimals and percentages",
+          "syllabus_ref": "E1.4",
+          "keywords": {
+            "recurring decimal": 5.0,
+            "equivalent fraction": 5.0,
+            "mixed number": 5.0,
+            "improper fraction": 5.0,
+            "fraction": 2.5,
+            "decimal": 2.4,
+            "recurring": 2.2,
+            "percentage": 2.0
+          }
+        },
+        {
+          "name": "Ordering",
+          "syllabus_ref": "E1.5",
+          "keywords": {
+            "in order of size": 5.0,
+            "smallest first": 5.0,
+            "largest first": 5.0,
+            "order these": 5.0
+          }
+        },
+        {
+          "name": "The four operations",
+          "syllabus_ref": "E1.6",
+          "keywords": {
+            "brackets": 5.0,
+            "negative numbers": 5.0,
+            "order of operations": 5.0,
+            "operation": 2.5,
+            "fraction": 2.4
+          }
+        },
+        {
+          "name": "Indices I",
+          "syllabus_ref": "E1.7",
+          "keywords": {
+            "index": 5.0,
+            "indices": 5.0,
+            "positive integer indices": 5.0,
+            "zero index": 5.0,
+            "indice": 2.5
+          }
+        },
+        {
+          "name": "Standard form",
+          "syllabus_ref": "E1.8",
+          "keywords": {
+            "standard form": 5.0,
+            "10^": 5.0,
+            "standard": 2.5
+          }
+        },
+        {
+          "name": "Estimation",
+          "syllabus_ref": "E1.9",
+          "keywords": {
+            "estimate": 5.0,
+            "significant figure": 5.0,
+            "decimal place": 5.0,
+            "rounding": 5.0,
+            "significant": 2.5,
+            "figure": 2.4,
+            "round": 2.2,
+            "degree": 2.0,
+            "accuracy": 1.9,
+            "correct": 1.6
+          }
+        },
+        {
+          "name": "Limits of accuracy",
+          "syllabus_ref": "E1.10",
+          "keywords": {
+            "upper bound": 5.0,
+            "lower bound": 5.0,
+            "limits of accuracy": 5.0,
+            "correct to the nearest": 5.0,
+            "specified accuracy": 2.8,
+            "lower bounds": 2.6,
+            "bound": 2.5,
+            "upper": 2.4,
+            "rounded": 2.2,
+            "lower": 2.0,
+            "accuracy": 1.9,
+            "specified": 1.8,
+            "nearest": 1.6,
+            "measured": 1.4
+          }
+        },
+        {
+          "name": "Ratio and proportion",
+          "syllabus_ref": "E1.11",
+          "keywords": {
+            "ratio": 5.0,
+            "share": 5.0,
+            "divide in the ratio": 5.0,
+            "direct proportion": 5.0,
+            "best value": 5.0,
+            "proportion": 2.4,
+            "simplest": 2.2
+          }
+        },
+        {
+          "name": "Rates",
+          "syllabus_ref": "E1.12",
+          "keywords": {
+            "rate": 5.0,
+            "speed": 5.0,
+            "density": 5.0,
+            "km/h": 5.0,
+            "m/s": 5.0,
+            "litres per": 5.0,
+            "pressure": 5.0,
+            "average speed": 5.0,
+            "average": 2.0,
+            "measure": 1.9
+          }
+        },
+        {
+          "name": "Percentages",
+          "syllabus_ref": "E1.13",
+          "keywords": {
+            "percentage increase": 5.0,
+            "percentage decrease": 5.0,
+            "reverse percentage": 5.0,
+            "original price": 5.0,
+            "percentage profit": 5.0,
+            "simple interest": 5.0,
+            "compound interest": 5.0,
+            "percentage": 2.5,
+            "profit": 2.4,
+            "price": 2.2,
+            "quantity": 2.0
+          }
+        },
+        {
+          "name": "Using a calculator",
+          "syllabus_ref": "E1.14",
+          "keywords": {
+            "calculator": 5.0,
+            "calculator display": 5.0,
+            "enter": 2.2
+          }
+        },
+        {
+          "name": "Time",
+          "syllabus_ref": "E1.15",
+          "keywords": {
+            "timetable": 5.0,
+            "24-hour clock": 5.0,
+            "hours and minutes": 5.0,
+            "arrive": 5.0,
+            "depart": 5.0,
+            "hour clock": 3.0,
+            "clock": 2.5,
+            "hour": 2.4,
+            "year": 2.2,
+            "time": 2.0,
+            "day": 1.9
+          }
+        },
+        {
+          "name": "Money",
+          "syllabus_ref": "E1.16",
+          "keywords": {
+            "exchange rate": 5.0,
+            "currency": 5.0,
+            "dollar": 5.0,
+            "euro": 5.0,
+            "cost": 5.0,
+            "profit": 5.0,
+            "loss": 5.0,
+            "money": 2.5
+          }
+        },
+        {
+          "name": "Exponential growth and decay",
+          "syllabus_ref": "E1.17",
+          "keywords": {
+            "exponential growth": 5.0,
+            "exponential decay": 5.0,
+            "depreciation": 5.0,
+            "population grows": 5.0,
+            "each year by": 5.0,
+            "growth": 2.5,
+            "decay": 2.4,
+            "exponential": 2.2
+          }
+        },
+        {
+          "name": "Surds",
+          "syllabus_ref": "E1.18",
+          "keywords": {
+            "surd": 5.0,
+            "rationalise the denominator": 5.0,
+            "√": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Algebra and graphs",
+      "topics": [
+        {
+          "name": "Introduction to algebra",
+          "syllabus_ref": "E2.1",
+          "keywords": {
+            "substitute": 5.0,
+            "simplify": 5.0,
+            "expression": 5.0,
+            "formula": 5.0,
+            "term": 5.0
+          }
+        },
+        {
+          "name": "Algebraic manipulation",
+          "syllabus_ref": "E2.2",
+          "keywords": {
+            "expand": 5.0,
+            "factorise": 5.0,
+            "factorise completely": 5.0,
+            "difference of two squares": 5.0,
+            "completing the square": 5.0,
+            "complete the square": 5.0,
+            "expression": 2.2,
+            "simplify": 2.0,
+            "product": 1.9,
+            "algebraic": 1.6
+          }
+        },
+        {
+          "name": "Algebraic fractions",
+          "syllabus_ref": "E2.3",
+          "keywords": {
+            "algebraic fraction": 5.0,
+            "simplify fully": 5.0,
+            "algebraic fractions": 3.0,
+            "algebraic": 2.5,
+            "fraction": 2.4
+          }
+        },
+        {
+          "name": "Indices II",
+          "syllabus_ref": "E2.4",
+          "keywords": {
+            "fractional indices": 5.0,
+            "negative indices": 5.0,
+            "index form": 5.0,
+            "indice": 2.5
+          }
+        },
+        {
+          "name": "Equations",
+          "syllabus_ref": "E2.5",
+          "keywords": {
+            "solve the equation": 5.0,
+            "simultaneous equations": 5.0,
+            "quadratic formula": 5.0,
+            "quadratic equation": 5.0,
+            "change the subject": 5.0,
+            "make x the subject": 5.0,
+            "rearrange": 5.0,
+            "solve simultaneous": 3.0,
+            "linear equations": 2.4,
+            "equation": 2.5,
+            "simultaneous": 2.4,
+            "quadratic": 2.2,
+            "expression": 2.0,
+            "power": 1.9,
+            "unknown": 1.8,
+            "square": 1.6
+          }
+        },
+        {
+          "name": "Inequalities",
+          "syllabus_ref": "E2.6",
+          "keywords": {
+            "inequality": 5.0,
+            "inequalities": 5.0,
+            "region": 5.0,
+            "satisfy": 5.0,
+            "unshaded": 5.0,
+            "number line": 5.0,
+            "shade the region": 5.0,
+            "linear programming": 5.0,
+            "strict inequalities": 3.0,
+            "represent strict": 2.8,
+            "represent inclusive": 2.6,
+            "linear inequalities": 2.4,
+            "inclusive inequalities": 2.2,
+            "inequalitie": 2.5,
+            "represent": 2.4,
+            "strict": 2.2,
+            "inclusive": 1.9
+          }
+        },
+        {
+          "name": "Sequences",
+          "syllabus_ref": "E2.7",
+          "keywords": {
+            "sequence": 5.0,
+            "nth term": 5.0,
+            "term-to-term": 5.0,
+            "next term": 5.0,
+            "arithmetic sequence": 5.0,
+            "geometric sequence": 5.0,
+            "quadratic sequence": 5.0,
+            "cubic sequence": 5.0,
+            "pattern": 2.4,
+            "term": 2.2
+          }
+        },
+        {
+          "name": "Proportion",
+          "syllabus_ref": "E2.8",
+          "keywords": {
+            "proportional to": 5.0,
+            "varies as": 5.0,
+            "inversely proportional": 5.0,
+            "directly proportional": 5.0,
+            "varies inversely": 5.0,
+            "proportion": 2.5,
+            "root": 2.4,
+            "cube": 2.2,
+            "square": 2.0
+          }
+        },
+        {
+          "name": "Graphs in practical situations",
+          "syllabus_ref": "E2.9",
+          "keywords": {
+            "travel graph": 5.0,
+            "distance-time graph": 5.0,
+            "speed-time graph": 5.0,
+            "conversion graph": 5.0,
+            "area under": 5.0,
+            "acceleration": 5.0,
+            "deceleration": 5.0,
+            "speed": 2.5,
+            "distance": 2.2
+          }
+        },
+        {
+          "name": "Graphs of functions",
+          "syllabus_ref": "E2.10",
+          "keywords": {
+            "complete the table of values": 5.0,
+            "draw the graph": 5.0,
+            "table of values": 5.0,
+            "tangent to the curve": 5.0,
+            "estimate the gradient": 5.0,
+            "by drawing a suitable straight line": 5.0
+          }
+        },
+        {
+          "name": "Sketching curves",
+          "syllabus_ref": "E2.11",
+          "keywords": {
+            "sketch the graph": 5.0,
+            "sketch": 5.0,
+            "roots": 5.0,
+            "turning point": 5.0,
+            "asymptote": 5.0,
+            "y-intercept": 5.0,
+            "turning points": 3.0,
+            "turning": 2.5,
+            "quadratic": 2.4,
+            "rational": 2.2
+          }
+        },
+        {
+          "name": "Differentiation",
+          "syllabus_ref": "E2.12",
+          "keywords": {
+            "differentiate": 5.0,
+            "derivative": 5.0,
+            "dy/dx": 5.0,
+            "gradient function": 5.0,
+            "stationary point": 5.0,
+            "turning point": 5.0,
+            "maximum point": 5.0,
+            "minimum point": 5.0,
+            "differentiation": 2.5,
+            "gradient": 2.4,
+            "turning": 2.2
+          }
+        },
+        {
+          "name": "Functions",
+          "syllabus_ref": "E2.13",
+          "keywords": {
+            "f(x)": 5.0,
+            "g(x)": 5.0,
+            "fg(x": 5.0,
+            "gf(x": 5.0,
+            "inverse function": 5.0,
+            "f^-1": 5.0,
+            "composite function": 5.0,
+            "f-1(x)": 5.0,
+            "domain": 2.5,
+            "composite": 2.4,
+            "range": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coordinate geometry",
+      "topics": [
+        {
+          "name": "Coordinates",
+          "syllabus_ref": "E3.1",
+          "keywords": {
+            "coordinates": 5.0,
+            "plot the points": 5.0,
+            "coordinate": 2.5
+          }
+        },
+        {
+          "name": "Drawing linear graphs",
+          "syllabus_ref": "E3.2",
+          "keywords": {
+            "linear graph": 5.0,
+            "draw the line": 5.0,
+            "straight line": 5.0
+          }
+        },
+        {
+          "name": "Gradient of linear graphs",
+          "syllabus_ref": "E3.3",
+          "keywords": {
+            "gradient": 5.0,
+            "gradient of the line": 5.0,
+            "straight line": 3.0,
+            "straight": 2.4
+          }
+        },
+        {
+          "name": "Length and midpoint",
+          "syllabus_ref": "E3.4",
+          "keywords": {
+            "midpoint": 5.0,
+            "length of the line": 5.0,
+            "length of ab": 5.0,
+            "line segment": 3.0,
+            "segment": 2.4
+          }
+        },
+        {
+          "name": "Equations of linear graphs",
+          "syllabus_ref": "E3.5",
+          "keywords": {
+            "equation of the line": 5.0,
+            "y = mx + c": 5.0,
+            "y-intercept": 5.0,
+            "equation": 2.4,
+            "gradient": 2.2
+          }
+        },
+        {
+          "name": "Parallel lines",
+          "syllabus_ref": "E3.6",
+          "keywords": {
+            "parallel to the line": 5.0,
+            "parallel lines": 5.0,
+            "line parallel": 3.0,
+            "parallel": 2.5
+          }
+        },
+        {
+          "name": "Perpendicular lines",
+          "syllabus_ref": "E3.7",
+          "keywords": {
+            "perpendicular": 5.0,
+            "perpendicular bisector": 5.0,
+            "perpendicular to the line": 5.0,
+            "line perpendicular": 3.0,
+            "gradient": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Geometry",
+      "topics": [
+        {
+          "name": "Geometrical terms",
+          "syllabus_ref": "E4.1",
+          "keywords": {
+            "acute": 5.0,
+            "obtuse": 5.0,
+            "reflex": 5.0,
+            "polygon": 5.0,
+            "quadrilateral": 5.0,
+            "rhombus": 5.0,
+            "trapezium": 5.0,
+            "parallelogram": 5.0,
+            "kite": 5.0,
+            "congruent": 5.0,
+            "net!": 5.0,
+            "vertices": 5.0,
+            "edges": 5.0,
+            "vocabulary": 2.4,
+            "geometrical": 2.0,
+            "angle": 1.9,
+            "solid": 1.6,
+            "perpendicular": 1.4,
+            "geometry": 1.3,
+            "triangle": 1.2
+          }
+        },
+        {
+          "name": "Geometrical constructions",
+          "syllabus_ref": "E4.2",
+          "keywords": {
+            "construction": 5.0,
+            "compasses": 5.0,
+            "construct": 5.0,
+            "using a straight edge": 5.0,
+            "locus": 5.0,
+            "loci": 5.0,
+            "bisector of angle": 5.0,
+            "equidistant": 5.0,
+            "net": 2.4,
+            "ruler": 2.2,
+            "bisector": 1.9,
+            "angle": 1.8,
+            "triangle": 1.6
+          }
+        },
+        {
+          "name": "Scale drawings",
+          "syllabus_ref": "E4.3",
+          "keywords": {
+            "scale drawing": 5.0,
+            "bearing": 5.0,
+            "bearings": 5.0,
+            "scale 1": 5.0,
+            "map": 5.0,
+            "north": 5.0,
+            "scale drawings": 3.0,
+            "east": 2.2,
+            "drawing": 2.0,
+            "scale": 1.9
+          }
+        },
+        {
+          "name": "Similarity",
+          "syllabus_ref": "E4.4",
+          "keywords": {
+            "similar triangles": 5.0,
+            "similar shapes": 5.0,
+            "scale factor": 5.0,
+            "area factor": 5.0,
+            "volume factor": 5.0,
+            "mathematically similar": 5.0,
+            "similar": 2.5,
+            "volume": 2.4,
+            "similarity": 2.2,
+            "area": 2.0
+          }
+        },
+        {
+          "name": "Symmetry",
+          "syllabus_ref": "E4.5",
+          "keywords": {
+            "line of symmetry": 5.0,
+            "rotational symmetry": 5.0,
+            "order of rotational symmetry": 5.0,
+            "plane of symmetry": 5.0,
+            "symmetry": 2.5,
+            "propertie": 2.4
+          }
+        },
+        {
+          "name": "Angles",
+          "syllabus_ref": "E4.6",
+          "keywords": {
+            "interior angle": 5.0,
+            "exterior angle": 5.0,
+            "alternate angle": 5.0,
+            "corresponding angle": 5.0,
+            "co-interior": 5.0,
+            "angles on a straight line": 5.0,
+            "regular polygon": 5.0,
+            "sum of the interior angles": 5.0,
+            "angle sum": 3.0,
+            "unknown angles": 2.8,
+            "angle": 2.5,
+            "equal": 2.4,
+            "explanation": 2.2,
+            "unknown": 2.0,
+            "propertie": 1.9,
+            "geometrical": 1.8
+          }
+        },
+        {
+          "name": "Circle theorems I",
+          "syllabus_ref": "E4.7",
+          "keywords": {
+            "angle in a semicircle": 5.0,
+            "tangent": 5.0,
+            "cyclic quadrilateral": 5.0,
+            "angle at the centre": 5.0,
+            "angles in the same segment": 5.0,
+            "geometrical properties": 3.0,
+            "angle": 2.5,
+            "segment": 2.4,
+            "propertie": 2.2,
+            "theorem": 2.0,
+            "geometrical": 1.9,
+            "circle": 1.8
+          }
+        },
+        {
+          "name": "Circle theorems II",
+          "syllabus_ref": "E4.8",
+          "keywords": {
+            "alternate segment": 5.0,
+            "chord": 5.0,
+            "equal chords": 5.0,
+            "perpendicular bisector of a chord": 5.0,
+            "tangents from an external point": 5.0,
+            "equal": 2.4,
+            "propertie": 2.2,
+            "centre": 2.0,
+            "circle": 1.9
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mensuration",
+      "topics": [
+        {
+          "name": "Units of measure",
+          "syllabus_ref": "E5.1",
+          "keywords": {
+            "convert": 5.0,
+            "cm²": 5.0,
+            "cm³": 5.0,
+            "mm": 5.0,
+            "km": 5.0,
+            "litre": 5.0,
+            "ml": 5.0,
+            "units": 5.0,
+            "capacity": 2.5,
+            "volume": 2.4
+          }
+        },
+        {
+          "name": "Area and perimeter",
+          "syllabus_ref": "E5.2",
+          "keywords": {
+            "area of the triangle": 5.0,
+            "perimeter": 5.0,
+            "area of the trapezium": 5.0,
+            "parallelogram": 5.0,
+            "area of the shape": 5.0,
+            "triangle": 2.4
+          }
+        },
+        {
+          "name": "Circles, arcs and sectors",
+          "syllabus_ref": "E5.3",
+          "keywords": {
+            "circumference": 5.0,
+            "arc length": 5.0,
+            "sector": 5.0,
+            "area of the circle": 5.0,
+            "radius": 5.0,
+            "diameter": 5.0,
+            "minor arc": 5.0,
+            "major sector": 5.0,
+            "circle": 2.4
+          }
+        },
+        {
+          "name": "Surface area and volume",
+          "syllabus_ref": "E5.4",
+          "keywords": {
+            "volume": 5.0,
+            "surface area": 5.0,
+            "cylinder": 5.0,
+            "cone": 5.0,
+            "sphere": 5.0,
+            "hemisphere": 5.0,
+            "pyramid": 5.0,
+            "prism": 5.0,
+            "cuboid": 5.0,
+            "curved surface area": 5.0,
+            "slant height": 5.0,
+            "curved surface": 3.0,
+            "surface": 2.4,
+            "curved": 1.6
+          }
+        },
+        {
+          "name": "Compound shapes and parts of shapes",
+          "syllabus_ref": "E5.5",
+          "keywords": {
+            "compound shape": 5.0,
+            "frustum": 5.0,
+            "composite solid": 5.0,
+            "shaded area": 5.0,
+            "segment": 5.0,
+            "compound": 2.5,
+            "area": 2.4,
+            "volume": 2.2,
+            "surface": 2.0,
+            "solid": 1.9
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trigonometry",
+      "topics": [
+        {
+          "name": "Pythagoras’ theorem",
+          "syllabus_ref": "E6.1",
+          "keywords": {
+            "pythagoras": 5.0,
+            "hypotenuse": 5.0,
+            "pythagoras theorem": 3.0,
+            "pythagora": 2.5,
+            "theorem": 2.4
+          }
+        },
+        {
+          "name": "Right-angled triangles",
+          "syllabus_ref": "E6.2",
+          "keywords": {
+            "sin!": 5.0,
+            "cos!": 5.0,
+            "tan!": 5.0,
+            "angle of elevation": 5.0,
+            "angle of depression": 5.0,
+            "right-angled triangle": 5.0,
+            "trigonometry": 5.0,
+            "angle": 2.5,
+            "right-angled": 2.4,
+            "degree": 2.2,
+            "distance": 2.0,
+            "decimal": 1.9,
+            "triangle": 1.8
+          }
+        },
+        {
+          "name": "Exact trigonometric values",
+          "syllabus_ref": "E6.3",
+          "keywords": {
+            "exact value": 5.0,
+            "sin 30": 5.0,
+            "cos 60": 5.0,
+            "tan 45": 5.0,
+            "sin 45": 5.0,
+            "exact": 2.5
+          }
+        },
+        {
+          "name": "Trigonometric functions",
+          "syllabus_ref": "E6.4",
+          "keywords": {
+            "y = sin x": 5.0,
+            "y = cos x": 5.0,
+            "y = tan x": 5.0,
+            "0° ≤ x ≤ 360°": 5.0,
+            "solve the equation sin": 5.0,
+            "for 0": 5.0,
+            "sin cos": 3.0,
+            "trigonometric": 2.5
+          }
+        },
+        {
+          "name": "Non-right-angled triangles",
+          "syllabus_ref": "E6.5",
+          "keywords": {
+            "sine rule": 5.0,
+            "cosine rule": 5.0,
+            "area = ½ab sin c": 5.0,
+            "1/2 ab sin": 5.0,
+            "obtuse angle": 5.0,
+            "cosine rules": 3.0,
+            "triangle": 2.5,
+            "sine": 2.4,
+            "cosine": 2.2,
+            "rule": 2.0,
+            "angle": 1.9
+          }
+        },
+        {
+          "name": "Pythagoras’ theorem and trigonometry",
+          "syllabus_ref": "E6.6",
+          "keywords": {
+            "three dimensions": 5.0,
+            "3d": 5.0,
+            "angle between the line and the plane": 5.0,
+            "space diagonal": 5.0,
+            "cuboid": 5.0,
+            "pythagoras theorem": 3.0,
+            "pythagora": 2.5,
+            "trigonometry": 2.4,
+            "theorem": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transformations and vectors",
+      "topics": [
+        {
+          "name": "Transformations",
+          "syllabus_ref": "E7.1",
+          "keywords": {
+            "reflection": 5.0,
+            "rotation": 5.0,
+            "translation": 5.0,
+            "enlargement": 5.0,
+            "centre of enlargement": 5.0,
+            "describe fully the single transformation": 5.0,
+            "mirror line": 5.0,
+            "image of": 5.0,
+            "transformation": 2.5,
+            "centre": 2.4,
+            "scale": 2.2,
+            "straight": 2.0
+          }
+        },
+        {
+          "name": "Vectors in two dimensions",
+          "syllabus_ref": "E7.2",
+          "keywords": {
+            "column vector": 5.0,
+            "vector notation": 5.0,
+            "vector": 2.5
+          }
+        },
+        {
+          "name": "Magnitude of a vector",
+          "syllabus_ref": "E7.3",
+          "keywords": {
+            "magnitude": 5.0,
+            "|a|": 5.0,
+            "length of the vector": 5.0,
+            "vector": 2.4
+          }
+        },
+        {
+          "name": "Vector geometry",
+          "syllabus_ref": "E7.4",
+          "keywords": {
+            "position vector": 5.0,
+            "vector": 5.0,
+            "express in terms of a and b": 5.0,
+            "collinear": 5.0,
+            "o is the origin": 5.0,
+            "oa!": 5.0,
+            "ab =": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Probability",
+      "topics": [
+        {
+          "name": "Introduction to probability",
+          "syllabus_ref": "E8.1",
+          "keywords": {
+            "probability": 5.0,
+            "probability scale": 5.0,
+            "certain": 5.0,
+            "impossible": 5.0,
+            "likely": 5.0,
+            "event": 2.4,
+            "occurring": 2.2
+          }
+        },
+        {
+          "name": "Relative and expected frequencies",
+          "syllabus_ref": "E8.2",
+          "keywords": {
+            "relative frequency": 5.0,
+            "expected frequency": 5.0,
+            "expected number": 5.0,
+            "experimental probability": 5.0,
+            "fair dice": 5.0,
+            "biased": 5.0,
+            "expected frequencies": 3.0,
+            "frequencie": 2.5,
+            "probability": 2.4,
+            "estimate": 2.2
+          }
+        },
+        {
+          "name": "Probability of combined events",
+          "syllabus_ref": "E8.3",
+          "keywords": {
+            "tree diagram": 5.0,
+            "possibility diagram": 5.0,
+            "sample space": 5.0,
+            "both": 5.0,
+            "at least one": 5.0,
+            "without replacement": 5.0,
+            "with replacement": 5.0,
+            "event": 2.5,
+            "branche": 2.4,
+            "tree": 2.2,
+            "venn": 2.0,
+            "probability": 1.9
+          }
+        },
+        {
+          "name": "Conditional probability",
+          "syllabus_ref": "E8.4",
+          "keywords": {
+            "conditional probability": 5.0,
+            "given that": 5.0,
+            "conditional": 2.5,
+            "probability": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "topics": [
+        {
+          "name": "Classifying statistical data",
+          "syllabus_ref": "E9.1",
+          "keywords": {
+            "discrete data": 5.0,
+            "continuous data": 5.0,
+            "categorical": 5.0,
+            "statistical": 2.5
+          }
+        },
+        {
+          "name": "Interpreting statistical data",
+          "syllabus_ref": "E9.2",
+          "keywords": {
+            "frequency table": 5.0,
+            "two-way table": 5.0,
+            "bar chart": 5.0,
+            "pictogram": 5.0,
+            "interpret": 5.0,
+            "statistical": 2.5
+          }
+        },
+        {
+          "name": "Averages and measures of spread",
+          "syllabus_ref": "E9.3",
+          "keywords": {
+            "mean": 5.0,
+            "median": 5.0,
+            "mode": 5.0,
+            "range": 5.0,
+            "quartile": 5.0,
+            "interquartile range": 5.0,
+            "estimate of the mean": 5.0,
+            "mid-interval": 5.0,
+            "grouped": 2.5
+          }
+        },
+        {
+          "name": "Statistical charts and diagrams",
+          "syllabus_ref": "E9.4",
+          "keywords": {
+            "pie chart": 5.0,
+            "stem-and-leaf": 5.0,
+            "frequency polygon": 5.0,
+            "composite bar chart": 5.0,
+            "sector angle": 5.0,
+            "bar charts": 3.0,
+            "chart": 2.5
+          }
+        },
+        {
+          "name": "Scatter diagrams",
+          "syllabus_ref": "E9.5",
+          "keywords": {
+            "scatter diagram": 5.0,
+            "correlation": 5.0,
+            "line of best fit": 5.0,
+            "positive correlation": 5.0,
+            "negative correlation": 5.0,
+            "best fit": 3.0,
+            "scatter": 2.5
+          }
+        },
+        {
+          "name": "Cumulative frequency diagrams",
+          "syllabus_ref": "E9.6",
+          "keywords": {
+            "cumulative frequency": 5.0,
+            "box-and-whisker": 5.0,
+            "percentile": 5.0,
+            "lower quartile": 5.0,
+            "upper quartile": 5.0,
+            "cumulative": 2.5,
+            "frequency": 2.4
+          }
+        },
+        {
+          "name": "Histograms",
+          "syllabus_ref": "E9.7",
+          "keywords": {
+            "histogram": 5.0,
+            "frequency density": 5.0,
+            "class width": 5.0,
+            "unequal intervals": 5.0,
+            "density frequency": 2.8,
+            "density": 2.5,
+            "frequency": 2.4
+          }
+        }
+      ]
+    }
+  ],
+  "removed_content": []
+}

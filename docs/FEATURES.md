@@ -1,0 +1,96 @@
+# Feature status
+
+**Start here when something breaks.** Each feature lists the files it lives in, what is known to work, what is
+covered by automated tests, and what has **not** been tested. Update the matching row in the same commit
+whenever you change a feature (see [`WORKFLOW.md`](WORKFLOW.md)).
+
+Evidence levels used below:
+
+- **Auto**: covered by `tests/test_smoke.py`. Runs in under a second.
+- **Real use**: has produced real output in this folder (papers, booklets or tests on disk). Not re-checked automatically.
+- **Not tested**: nobody has run it on real data yet, or there is no output on disk to prove it.
+
+_Last reviewed: 2026-12-09._
+
+---
+
+## Studio shell and home screen
+| | |
+|---|---|
+| Files | `studio.py`, `static/studio/index.html`, `static/studio/studio.css`, `static/studio/studio.js` (`renderShell`, `renderHub`) |
+| Works | Home screen lists all 11 subjects grouped by board + level, with counts. Rail, light/dark/auto theme. |
+| Auto | Server answers `/`, `/api/hub`, CSS, JS and fonts. JS parses (`node --check`). CSS fonts exist on disk. |
+| Not tested | Inside the PyQt6 window (only checked in Chromium). Windows/macOS rendering. Narrow screens below 820 px. |
+| Last change | [2026-12-09 exam-paper redesign](updates/2026-12-09-exam-paper-redesign.md) |
+
+## Launch, install, desktop window
+| | |
+|---|---|
+| Files | `launch.py`, `core/desktop.py`, `core/window.py`, `Start (…)`, `Install app (…)` |
+| Works | Real use on Linux (Arch): environment in `~/.cache/past-paper-classifier/venv`, window opens. |
+| Auto | Files compile. |
+| Not tested | Windows and macOS installers in this version. `--uninstall`. |
+
+## 1. Get papers (download + prepare)
+| | |
+|---|---|
+| Files | `studio_worker.py` (papers routes), `core/papers.py`, `core/maths_papers.py`, `core/edexcel_chem_*_papers.py`, `core/pipeline.py`, `core/extract.py` |
+| Works | Real use: 0620 (200 papers), 0610 (70), 9700 (130), 9990 (184), 4CH1 (44), YCH11 (101), 9CH0/8CH0 (47). |
+| Auto | Compiles. `sources.json` valid for every subject. |
+| Not tested | **0625, 9701, 0580, 4MA1: no papers in this folder**, so cutting has not been run on them in this version. Download sites can change their links at any time. |
+| Known issues | 14 of 17 flagged Edexcel papers still need a manual fix: see `manual_review/report.md` (missing mark-scheme matches for YCH11, questions with no topic for 9CH0/8CH0). |
+
+## 2. Topics and chapter groupings
+| | |
+|---|---|
+| Files | `subjects/<key>/topics.json`, `core/grouping.py`, `core/classify.py`, `core/subject_algo.py`, `studio.js` (`renderTopics`) |
+| Works | Real use: every subject with papers has topics in booklets. |
+| Auto | Every `topics.json` loads and has units. |
+| Not tested | Merge/rename topics, then re-sort, on a large library. Custom grouping save. |
+| Known issues | Questions still needing a topic: 9990 68, 9CH0 9, 9700 2, 4CH1 2. Shown in red on the home screen. |
+
+## 3. Build booklet
+| | |
+|---|---|
+| Files | `core/booklet.py`, `core/preview.py`, `core/qr.py`, `core/cmyk.py`, `studio_worker.py` (build routes), `studio.js` (`renderBuild`, `renderA4SheetHtml`) |
+| Works | Real use: booklets on disk for 0620, 9700, 9990, YCH11, 9CH0. Live A4 proof on the Build screen. |
+| Auto | Compiles. |
+| Not tested | Building is not automated (needs real papers and takes minutes). QR "link" mode upload. Custom cover with a CMYK PDF source. |
+
+## 4. Review & fix
+| | |
+|---|---|
+| Files | `core/preview.py`, `core/db.py`, `studio_worker.py` (review routes), `studio.js` (`renderReview`) |
+| Works | Real use: booklet preview page by page, "rebuild with new settings" banner. |
+| Auto | None beyond compile. |
+| Not tested | Keyboard triage shortcuts after the redesign. "Re-sort unchecked questions" on every subject. |
+
+## Create a test
+| | |
+|---|---|
+| Files | `core/exam_rules.py`, `core/exam_pdf.py`, `core/difficulty.py`, `core/thresholds.py`, `studio.js` (`renderTest`) |
+| Works | Real use: tests on disk for 9700 (10), 0620 (4), 9990 (2), 0610 (2). |
+| Auto | Compiles. |
+| Not tested | Tests for the Edexcel subjects (none on disk). Grade-threshold download for every series. |
+
+## History & storage
+| | |
+|---|---|
+| Files | `studio_worker.py` (history routes), `studio.js` (`renderHistory`) |
+| Works | Lists booklets and tests, frees cached space. |
+| Not tested | "Delete old booklets" and "clear clean copies" on a synced (cloud) folder. |
+
+## Legacy Streamlit UI
+| | |
+|---|---|
+| Files | `hub.py`, `app.py`, `app_pages/*.py`, `core/ui.py`, `.streamlit/config.toml` |
+| Works | Kept as a fallback (`--streamlit`). Retheme to match the Studio (2026-12-09). |
+| Auto | Compiles. |
+| Not tested | **Not opened after the 2026-12-09 retheme.** Check the fonts load before relying on it. |
+
+## Tools
+| | |
+|---|---|
+| Files | `tools/edexcel_review.py`, `tools/apply_topic_fixes.py`, `tools/new_feature.sh` |
+| Works | `edexcel_review.py --help` runs from its new place in `tools/`. |
+| Not tested | A full `--fix` run since moving to `tools/` (paths were updated to the app folder). |

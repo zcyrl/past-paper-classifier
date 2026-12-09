@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Past Paper Classifier</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/studio/studio.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <!-- Persistent Left Subject & Workflow Rail -->
+    <aside class="rail" aria-label="Subjects and workflow">
+      <div class="rail-top">
+        <button class="brand-btn" onclick="goHub()" title="All subjects">
+          <span class="brand-mark">PC</span>
+          <span class="brand-meta">
+            <span class="brand-title">Past Paper Studio</span>
+            <span class="brand-sub" id="rail-sub-count">7 subjects</span>
+          </span>
+        </button>
+
+        <div class="rail-section">
+          <div class="rail-heading">Active libraries</div>
+          <div id="rail-active-subjects" class="rail-list"></div>
+        </div>
+
+        <div class="rail-section" id="rail-workflow-section" style="display:none">
+          <div class="rail-heading" id="rail-workflow-heading">Workflow</div>
+          <nav id="rail-workflow-nav" class="rail-list"></nav>
+        </div>
+
+        <div class="rail-section" id="rail-other-section">
+          <div class="rail-heading">Syllabus ready</div>
+          <div id="rail-other-subjects" class="rail-list"></div>
+        </div>
+      </div>
+
+      <div class="rail-bottom">
+        <div id="rail-running-jobs" class="rail-jobs"></div>
+        <div class="theme-switcher" role="group" aria-label="Appearance">
+          <button data-theme-btn="light" onclick="setTheme('light')" title="Cambridge Folio (Light)">Folio</button>
+          <button data-theme-btn="dark" onclick="setTheme('dark')" title="Prepress Darkroom (Dark)">Darkroom</button>
+          <button data-theme-btn="system" onclick="setTheme('system')" title="Match system">Auto</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Viewport -->
+    <div class="workspace">
+      <header id="topbar" class="topbar"></header>
+      <div id="job-banner" class="job-banner hidden"></div>
+      <main id="view" class="view"></main>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="/studio/studio.js"></script>
+</body>
+</html>

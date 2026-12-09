@@ -1,0 +1,639 @@
+{
+  "syllabus": "0625_physics_2026-2028_syllabus.pdf",
+  "units": [
+    {
+      "name": "Motion, forces and energy",
+      "topics": [
+        {
+          "name": "Physical quantities and measurement techniques",
+          "syllabus_ref": "1.1",
+          "keywords": {
+            "micrometer": 5.0,
+            "vernier": 5.0,
+            "scalar": 5.0,
+            "vector quantit": 5.0,
+            "resultant of two vectors": 5.0,
+            "measuring cylinder": 5.0,
+            "period of a pendulum": 5.0,
+            "stopwatch": 5.0,
+            "vector": 2.5,
+            "quantitie": 2.4,
+            "quantity": 2.0,
+            "measuring": 1.9
+          }
+        },
+        {
+          "name": "Motion",
+          "syllabus_ref": "1.2",
+          "keywords": {
+            "speed-time graph": 5.0,
+            "distance-time graph": 5.0,
+            "acceleration": 5.0,
+            "deceleration": 5.0,
+            "terminal velocity": 5.0,
+            "free fall": 5.0,
+            "average speed": 5.0,
+            "constant acceleration": 3.0,
+            "constant speed": 2.8,
+            "gradient": 2.5
+          }
+        },
+        {
+          "name": "Mass and weight",
+          "syllabus_ref": "1.3",
+          "keywords": {
+            "weight": 5.0,
+            "gravitational field strength": 5.0,
+            "mass and weight": 5.0,
+            "newton meter": 5.0
+          }
+        },
+        {
+          "name": "Density",
+          "syllabus_ref": "1.4",
+          "keywords": {
+            "density": 5.0,
+            "displacement can": 5.0,
+            "float": 5.0,
+            "floats": 5.0,
+            "g/cm3": 5.0,
+            "kg/m3": 5.0,
+            "shaped solid": 3.0
+          }
+        },
+        {
+          "name": "Forces",
+          "syllabus_ref": "1.5",
+          "keywords": {
+            "hooke": 5.0,
+            "extension": 5.0,
+            "limit of proportionality": 5.0,
+            "spring constant": 5.0,
+            "moment!": 5.0,
+            "pivot": 5.0,
+            "centre of gravity": 5.0,
+            "equilibrium": 5.0,
+            "friction": 5.0,
+            "circular path": 5.0,
+            "centripetal": 5.0,
+            "resultant force": 5.0,
+            "load-extension": 5.0,
+            "straight line": 2.8,
+            "resultant moment": 2.6,
+            "radius constant": 2.4,
+            "object moving": 2.2,
+            "moving through": 2.0,
+            "load extension": 1.8,
+            "friction drag": 1.6,
+            "moment": 2.5,
+            "gravity": 2.4,
+            "radius": 2.0,
+            "perpendicular": 1.3,
+            "load": 1.2
+          }
+        },
+        {
+          "name": "Momentum",
+          "syllabus_ref": "1.6",
+          "keywords": {
+            "momentum": 5.0,
+            "impulse": 5.0,
+            "collision": 5.0,
+            "collide": 5.0,
+            "recoil": 5.0,
+            "conservation of momentum": 5.0
+          }
+        },
+        {
+          "name": "Energy, work and power",
+          "syllabus_ref": "1.7",
+          "keywords": {
+            "kinetic energy": 5.0,
+            "gravitational potential energy": 5.0,
+            "work done": 5.0,
+            "efficiency": 5.0,
+            "power station": 5.0,
+            "renewable": 5.0,
+            "non-renewable": 5.0,
+            "solar cell": 5.0,
+            "wind turbine": 5.0,
+            "hydroelectric": 5.0,
+            "geothermal": 5.0,
+            "tidal": 5.0,
+            "fossil fuel": 5.0,
+            "energy stored": 3.0,
+            "useful energy": 2.8,
+            "gravitational potential": 2.6,
+            "energy transferred": 2.4,
+            "energy resources": 2.2,
+            "efficiency useful": 2.0,
+            "chemical energy": 1.8,
+            "nuclear fusion": 1.6,
+            "transferred": 1.9,
+            "resource": 1.8,
+            "mechanical": 1.6,
+            "chemical": 1.4
+          }
+        },
+        {
+          "name": "Pressure",
+          "syllabus_ref": "1.8",
+          "keywords": {
+            "pressure": 5.0,
+            "manometer": 5.0,
+            "barometer": 5.0,
+            "liquid pressure": 5.0,
+            "depth": 5.0,
+            "pascal": 5.0,
+            "pa!": 5.0,
+            "pressure beneath": 3.0,
+            "beneath": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thermal physics",
+      "topics": [
+        {
+          "name": "Kinetic particle model of matter",
+          "syllabus_ref": "2.1",
+          "keywords": {
+            "brownian": 5.0,
+            "kinetic particle": 5.0,
+            "molecules move": 5.0,
+            "gas pressure": 5.0,
+            "absolute zero": 5.0,
+            "kelvin": 5.0,
+            "boyle": 5.0,
+            "evaporation": 5.0,
+            "random motion": 5.0,
+            "particles collide": 5.0,
+            "particle model": 3.0,
+            "microscopic particles": 2.8,
+            "solids liquids": 2.6,
+            "fixed mass": 2.2,
+            "constant temperature": 2.0,
+            "microscopic": 2.5,
+            "molecule": 2.4,
+            "collision": 2.2,
+            "suspension": 2.0,
+            "absolute": 1.8,
+            "atom": 1.2
+          }
+        },
+        {
+          "name": "Thermal properties and temperature",
+          "syllabus_ref": "2.2",
+          "keywords": {
+            "thermal expansion": 5.0,
+            "specific heat capacity": 5.0,
+            "latent heat": 5.0,
+            "melting point": 5.0,
+            "boiling point": 5.0,
+            "thermometer": 5.0,
+            "heating curve": 5.0,
+            "cooling curve": 5.0,
+            "j/(kg": 5.0,
+            "specific heat": 2.8,
+            "heat capacity": 2.6,
+            "solids liquids": 2.4,
+            "evaporation": 2.5,
+            "expansion": 2.4,
+            "boiling": 2.2,
+            "melting": 2.0,
+            "capacity": 1.9,
+            "specific": 1.8,
+            "heat": 1.6,
+            "rise": 1.4,
+            "cooling": 1.3
+          }
+        },
+        {
+          "name": "Transfer of thermal energy",
+          "syllabus_ref": "2.3",
+          "keywords": {
+            "conduction": 5.0,
+            "convection": 5.0,
+            "radiation": 5.0,
+            "infrared": 5.0,
+            "insulat": 5.0,
+            "vacuum flask": 5.0,
+            "good emitter": 5.0,
+            "absorber": 5.0,
+            "convection current": 5.0,
+            "thermal conductor": 5.0,
+            "thermal energy": 3.0,
+            "infrared radiation": 2.8,
+            "energy transfer": 2.6,
+            "thermal conductors": 2.4,
+            "thermal radiation": 2.2,
+            "thermal insulators": 2.0,
+            "thermal conduction": 1.8,
+            "receives energy": 1.6,
+            "insulator": 1.8,
+            "emission": 1.6,
+            "distinguish": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Waves",
+      "topics": [
+        {
+          "name": "General properties of waves",
+          "syllabus_ref": "3.1",
+          "keywords": {
+            "wavefront": 5.0,
+            "transverse": 5.0,
+            "longitudinal": 5.0,
+            "amplitude": 5.0,
+            "wavelength": 5.0,
+            "frequency": 5.0,
+            "ripple tank": 5.0,
+            "diffraction": 5.0,
+            "wave speed": 5.0,
+            "water waves": 3.0,
+            "surface refraction": 2.8,
+            "refraction due": 2.6,
+            "plane surface": 2.4,
+            "general properties": 2.2,
+            "diffraction through": 2.0,
+            "diffraction due": 1.8,
+            "vibration": 2.4,
+            "seismic": 2.0,
+            "propagation": 1.9,
+            "modelled": 1.8,
+            "refraction": 1.4
+          }
+        },
+        {
+          "name": "Light",
+          "syllabus_ref": "3.2",
+          "keywords": {
+            "refraction": 5.0,
+            "refractive index": 5.0,
+            "critical angle": 5.0,
+            "total internal reflection": 5.0,
+            "lens": 5.0,
+            "focal length": 5.0,
+            "converging": 5.0,
+            "diverging": 5.0,
+            "real image": 5.0,
+            "virtual image": 5.0,
+            "plane mirror": 5.0,
+            "dispersion": 5.0,
+            "prism": 5.0,
+            "optical fibre": 5.0,
+            "angle of incidence": 5.0,
+            "normal angle": 2.8,
+            "internal reflection": 2.6,
+            "diverging lenses": 2.4,
+            "converging lens": 2.2,
+            "image": 2.5,
+            "virtual": 2.4,
+            "mirror": 1.9,
+            "lense": 1.8,
+            "incidence": 1.4
+          }
+        },
+        {
+          "name": "Electromagnetic spectrum",
+          "syllabus_ref": "3.3",
+          "keywords": {
+            "electromagnetic spectrum": 5.0,
+            "microwave": 5.0,
+            "ultraviolet": 5.0,
+            "x-ray": 5.0,
+            "gamma ray": 5.0,
+            "radio wave": 5.0,
+            "visible light": 5.0,
+            "3.0 × 10": 5.0,
+            "analogue": 5.0,
+            "digital signal": 5.0,
+            "radio waves": 2.8,
+            "satellite television": 2.6,
+            "satellite phones": 2.4,
+            "phones cell": 2.2,
+            "mobile phones": 2.0,
+            "fibres visible": 1.8,
+            "cell phones": 1.6,
+            "phone": 2.5,
+            "satellite": 2.4,
+            "television": 2.2,
+            "radio": 2.0,
+            "signal": 1.8,
+            "communication": 1.6,
+            "transmission": 1.3
+          }
+        },
+        {
+          "name": "Sound",
+          "syllabus_ref": "3.4",
+          "keywords": {
+            "sound": 5.0,
+            "echo": 5.0,
+            "ultrasound": 5.0,
+            "pitch": 5.0,
+            "loudness": 5.0,
+            "compression": 5.0,
+            "rarefaction": 5.0,
+            "audible": 5.0,
+            "oscilloscope trace": 5.0,
+            "20 hz": 5.0,
+            "sound waves": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Electricity and magnetism",
+      "topics": [
+        {
+          "name": "Simple phenomena of magnetism",
+          "syllabus_ref": "4.1",
+          "keywords": {
+            "magnet": 5.0,
+            "magnetic field": 5.0,
+            "field lines": 5.0,
+            "induced magnetism": 5.0,
+            "permanent magnet": 5.0,
+            "soft iron": 5.0,
+            "north pole": 5.0,
+            "south pole": 5.0,
+            "plotting compass": 5.0,
+            "pole pole": 2.6,
+            "permanent magnets": 2.4,
+            "pole": 2.5,
+            "permanent": 2.2,
+            "iron": 2.0,
+            "compass": 1.9,
+            "magnetism": 1.8
+          }
+        },
+        {
+          "name": "Electrical quantities",
+          "syllabus_ref": "4.2",
+          "keywords": {
+            "charge": 5.0,
+            "electrostatic": 5.0,
+            "electric field": 5.0,
+            "current": 5.0,
+            "e.m.f": 5.0,
+            "potential difference": 5.0,
+            "resistance": 5.0,
+            "ohm": 5.0,
+            "resistivity": 5.0,
+            "ammeter": 5.0,
+            "voltmeter": 5.0,
+            "electrical energy": 5.0,
+            "kwh": 5.0,
+            "kilowatt-hour": 5.0,
+            "negative charges": 3.0,
+            "positive charges": 2.8,
+            "electric current": 2.6,
+            "free electrons": 1.8,
+            "electrostatic charges": 1.6,
+            "volt": 2.4,
+            "repel": 2.2,
+            "proportional": 2.0,
+            "electromotive": 1.8,
+            "cross-sectional": 1.6,
+            "conducting": 1.4,
+            "quantitie": 1.2
+          }
+        },
+        {
+          "name": "Electric circuits",
+          "syllabus_ref": "4.3",
+          "keywords": {
+            "series": 5.0,
+            "parallel": 5.0,
+            "circuit": 5.0,
+            "potential divider": 5.0,
+            "thermistor": 5.0,
+            "light-dependent resistor": 5.0,
+            "ldr!": 5.0,
+            "diode": 5.0,
+            "combined resistance": 5.0,
+            "variable resistor": 5.0,
+            "series circuit": 3.0,
+            "parallel resistances": 2.6,
+            "parallel circuits": 2.4,
+            "parallel circuit": 2.2,
+            "electric circuits": 2.0,
+            "circuit components": 1.8,
+            "serie": 2.5,
+            "resistor": 2.4,
+            "component": 2.2,
+            "junction": 2.0,
+            "divider": 1.9,
+            "lamp": 1.8
+          }
+        },
+        {
+          "name": "Electrical safety",
+          "syllabus_ref": "4.4",
+          "keywords": {
+            "fuse": 5.0,
+            "earth wire": 5.0,
+            "circuit breaker": 5.0,
+            "double insulat": 5.0,
+            "live wire": 5.0,
+            "neutral wire": 5.0,
+            "damaged insulation": 5.0,
+            "overheating cables": 5.0,
+            "trip": 2.4,
+            "switch": 2.2,
+            "live": 2.0,
+            "appliance": 1.8
+          }
+        },
+        {
+          "name": "Electromagnetic effects",
+          "syllabus_ref": "4.5",
+          "keywords": {
+            "electromagnetic induction": 5.0,
+            "induced e.m.f": 5.0,
+            "generator": 5.0,
+            "dynamo": 5.0,
+            "motor": 5.0,
+            "transformer": 5.0,
+            "turns ratio": 5.0,
+            "solenoid": 5.0,
+            "relay": 5.0,
+            "slip ring": 5.0,
+            "split-ring": 5.0,
+            "commutator": 5.0,
+            "fleming": 5.0,
+            "left-hand rule": 5.0,
+            "right-hand rule": 5.0,
+            "magnetic effect of a current": 5.0,
+            "electromagnet": 5.0,
+            "magnetic field": 3.0,
+            "straight wires": 2.8,
+            "current-carrying conductor": 2.4,
+            "around straight": 2.2,
+            "field around": 2.0,
+            "coil": 2.2,
+            "current-carrying": 2.0,
+            "voltage": 1.9,
+            "induced": 1.4,
+            "rotating": 1.3,
+            "induction": 1.2,
+            "primary coil": 5.0,
+            "secondary coil": 5.0,
+            "step-up": 5.0,
+            "step-down": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nuclear physics",
+      "topics": [
+        {
+          "name": "The nuclear model of the atom",
+          "syllabus_ref": "5.1",
+          "keywords": {
+            "nucleus": 5.0,
+            "nucleon": 5.0,
+            "proton number": 5.0,
+            "nucleon number": 5.0,
+            "isotope": 5.0,
+            "alpha-particle scattering": 5.0,
+            "nuclide": 5.0,
+            "fission": 5.0,
+            "fusion": 5.0,
+            "neutron": 5.0,
+            "positively charged": 3.0,
+            "nuclear model": 2.8,
+            "atom": 2.4,
+            "proton": 2.2,
+            "positively": 2.0,
+            "ion": 1.4
+          }
+        },
+        {
+          "name": "Radioactivity",
+          "syllabus_ref": "5.2",
+          "keywords": {
+            "radioactive": 5.0,
+            "half-life": 5.0,
+            "alpha": 5.0,
+            "beta": 5.0,
+            "gamma": 5.0,
+            "background radiation": 5.0,
+            "ionising": 5.0,
+            "decay": 5.0,
+            "geiger": 5.0,
+            "count rate": 5.0,
+            "radiation detector": 5.0,
+            "safety precautions": 2.8,
+            "radioactive decay": 2.6,
+            "particles particles": 2.4,
+            "ionising nuclear": 2.2,
+            "decay curves": 2.0,
+            "gamma rays": 1.6,
+            "nucleus": 2.4,
+            "emission": 2.2,
+            "radioactivity": 1.9,
+            "count": 1.4,
+            "isotope": 1.3,
+            "background": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Space physics",
+      "topics": [
+        {
+          "name": "The Earth and the Solar System",
+          "syllabus_ref": "6.1",
+          "keywords": {
+            "orbit": 5.0,
+            "planet": 5.0,
+            "solar system": 5.0,
+            "moon": 5.0,
+            "axis": 5.0,
+            "seasons": 5.0,
+            "asteroid": 5.0,
+            "comet": 5.0,
+            "orbital speed": 5.0,
+            "gravitational attraction": 5.0,
+            "sun!": 5.0,
+            "periodic nature": 3.0,
+            "minor planets": 2.8,
+            "elliptical orbit": 2.6,
+            "solar": 2.4,
+            "orbital": 2.2,
+            "periodic": 2.0,
+            "elliptical": 1.8
+          }
+        },
+        {
+          "name": "Stars and the Universe",
+          "syllabus_ref": "6.2",
+          "keywords": {
+            "star": 5.0,
+            "galaxy": 5.0,
+            "milky way": 5.0,
+            "light-year": 5.0,
+            "red-shift": 5.0,
+            "redshift": 5.0,
+            "big bang": 5.0,
+            "hubble": 5.0,
+            "red giant": 5.0,
+            "white dwarf": 5.0,
+            "supernova": 5.0,
+            "nebula": 5.0,
+            "protostar": 5.0,
+            "cosmic microwave background": 5.0,
+            "stars expand": 3.0,
+            "nuclear reactions": 2.8,
+            "moving away": 2.6,
+            "many billions": 2.4,
+            "light emitted": 2.2,
+            "distant galaxies": 2.0,
+            "gravitational attraction": 1.8,
+            "universe": 2.4,
+            "hydrogen": 2.2,
+            "galaxie": 1.9,
+            "milky": 1.8
+          }
+        }
+      ],
+      "years": [
+        2023,
+        2030
+      ]
+    }
+  ],
+  "removed_content": [
+    {
+      "name": "Logic gates and digital electronics",
+      "keywords": {
+        "logic gate": 5,
+        "truth table": 5,
+        "nand": 5,
+        "nor gate": 5,
+        "and gate": 5,
+        "or gate": 5,
+        "not gate": 5,
+        "transistor": 5
+      }
+    },
+    {
+      "name": "Cathode-ray oscilloscope and thermionic emission",
+      "keywords": {
+        "thermionic": 5,
+        "cathode-ray": 5,
+        "cathode ray": 5,
+        "deflection tube": 5,
+        "electron gun": 5
+      }
+    }
+  ]
+}

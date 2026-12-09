@@ -1,0 +1,222 @@
+PAST PAPER CLASSIFIER   (Eng. Omar Adel)
+Cambridge IGCSE Physics 0625 · Chemistry 0620 · Mathematics 0580  |  Cambridge AS & A Level Biology 9700 · Chemistry 9701 · Psychology 9990
+Edexcel International GCSE Mathematics A 4MA1 (the Edexcel equivalent of 0580) · Chemistry 4CH1 (equivalent of 0620)
+================================================================
+
+INSTALL AS AN APP   (recommended: its own window and icon, no terminal, no typing localhost)
+  Run the "Install app" file of your system ONCE:
+  Linux   : sh "Install app (Linux).sh"       -> "Past Paper Classifier" in the app menu + an icon on the desktop
+  Windows : double-click "Install app (Windows).bat"   -> Start menu entry + desktop icon (right-click > Pin to taskbar)
+  Mac     : double-click "Install app (Mac).command"   -> Past Paper Classifier.app in your Applications folder
+  It prepares everything once (a few minutes the first time), then the icon opens the classifier as a normal
+  desktop app: its own PyQt6 window (like InkPDF), own icon in the dock / taskbar, downloads ask where to save,
+  outside links open in your browser, closing the window stops every subject. Also from a terminal:
+  past-paper-classifier   (Linux). Right-click the icon > "Open in the browser instead" for the old tab.
+  If the window can't open, it falls back to Chrome / Chromium / Brave / Edge in app mode.
+  Run the install file again if you move this folder. Remove the icons:  python3 launch.py --uninstall
+  If something goes wrong with the icon, the details are in app.log (Linux ~/.cache/past-paper-classifier,
+  Windows %LOCALAPPDATA%\PastPaperClassifier, Mac ~/Library/Caches/PastPaperClassifier).
+
+START WITHOUT INSTALLING   (one "Start" file per system - all of them run the same launch.py)
+  Windows : double-click  "Start (Windows).bat"   (needs Python 3.10+ from python.org,
+            tick "Add python.exe to PATH" when installing)
+  Mac     : double-click  "Start (Mac).command"
+  Linux   : run  ./"Start (Linux).sh"   Arch:  sudo pacman -S python  (and  sudo pacman -S uv  if setup ever fails -
+            the launcher then fetches a Python version every package supports).
+  The SUBJECT MENU opens in your browser (http://localhost:8500): one card per subject with its code, board,
+  level, papers, questions and syllabus. Click a card to open that subject. "All subjects" at the top of a
+  subject's sidebar brings you back. First start installs everything (~1 minute).
+  Closing the launcher window stops the menu and every subject it opened (on Windows too, even with the X).
+  Or from a terminal on any system:  python launch.py                      (subject menu)
+                                     python launch.py physics | chem_o | chem_edexcel_igcse | bio_a | chem_a | psych_a | maths_cie | maths
+                                     python launch.py --app                (subject menu in its own window)
+
+ONE APP, THREE SYSTEMS (sync the folder however you like: OneDrive, Dropbox, git, USB stick)
+  - All code and setup live in app.py, hub.py, core/ and launch.py. The Start and Install files only call
+    launch.py (the app window and icons: core/desktop.py, icon in static/icon/), so any
+    change you make is the same on Windows, Mac and Linux. The list of subjects (codes, ports, syllabus files)
+    is in core/subjects.py. Ports: menu 8500, physics 8501, 4MA1 8502, 0620 8503, 9701 8504, 9700 8505, 0580 8506,
+    9990 8507, 4CH1 8511.
+  - The Python environment is kept OUTSIDE this folder, one per computer (Windows %LOCALAPPDATA%,
+    Mac ~/Library/Caches, Linux ~/.cache), so a synced folder never carries a broken environment.
+    Add a package to requirements.txt and every computer installs it on its next start.
+    An old ".venv" folder from earlier versions can be deleted.
+  - Your database, papers, topics and booklets sync with the folder. Papers processed on one computer
+    open on the others (saved file paths are looked up in the local folder).
+  - Don't run the same subject on two computers at the same moment while a cloud folder is syncing:
+    the database file can only have one writer.
+  - Using git: .gitattributes keeps .bat files in Windows line endings and .sh/.command in Unix ones;
+    .gitignore skips the per-computer caches.
+  - Look: static/studio/studio.css (the Studio) and .streamlit/config.toml (legacy pages): exam-paper white,
+    blue-black ink, light + dark. Fonts: Atkinson Hyperlegible Next + Source Serif 4 in static/fonts (open licence).
+
+EVERY PAPER IN THE SYLLABUS   (each is its own paper type: download, process, review, build its own booklet)
+  0625 / 0620 : P1 MCQ Core, P2 MCQ Extended, P3 Theory Core, P4 Theory Extended, P5 Practical test,
+                P6 Alternative to practical   (2010-2015 numbering: P1 MCQ, P2 Core, P3 Extended, P5, P6)
+  9700 / 9701 : P1 MCQ, P2 AS structured, P3 Advanced practical skills, P4 A Level structured,
+                P5 Planning, analysis and evaluation
+  9990        : P1 Approaches, issues & debates (AS), P2 Research methods (AS),
+                P3 Specialist options: approaches, issues & debates (A Level),
+                P4 Specialist options: application & research methods (A Level)
+  0580        : P1 Core non-calculator, P2 Extended non-calculator, P3 Core calculator, P4 Extended calculator
+  4MA1        : 1H, 2H (Higher) and 1F, 2F (Foundation), with the R papers
+  4CH1        : Paper 1C (core content, also Double Award 4SD0/1C) and Paper 2C (all content incl. the
+                Chemistry-only 'C' statements), with the R papers. January 2020-2023, June 2019+, November 2021+.
+                Topics with only 'C' statements (metallic bonding, electrolysis, extraction of metals, alcohols,
+                carboxylic acids, esters) take Paper 2C questions only. No per-paper grade boundaries exist,
+                so test difficulty uses marks and command words. Some 2019-2022 PMT files have scanned pages:
+                those questions are cut out but need their topic picked by hand in Review.
+  Step 1 pre-selects the usual papers; tick the others to add them. "Your past papers" on step 1 lists every
+  paper in the folder and saves any question paper or mark scheme as a full PDF.
+
+PAPACAMBRIDGE
+  Cambridge papers (0625, 0620, 9700, 9701, 0580) download from PapaCambridge first, then the other sites in
+  sources.json. "Past papers on PapaCambridge" (subject header) and the link on each menu card open the
+  subject's PapaCambridge page. Edexcel 4MA1: PapaCambridge's Edexcel site (papafy) only shows papers inside
+  its web page, so 4MA1 still downloads from Physics & Maths Tutor; its card links to papafy for browsing.
+  Edexcel 4CH1 also downloads from Physics & Maths Tutor (its "New-Spec" Paper 1 / Paper 2 folders).
+
+SYLLABUSES   (folder  syllabuses/ , downloaded from the official sites, November 2026)
+  0625 Physics 2026-2028 · 0620 Chemistry 2026-2028 · 9700 Biology 2025-2027 · 9701 Chemistry 2025-2027 ·
+  0580 Mathematics 2025-2027 (each with its one-page update notice) · Edexcel 4MA1 specification
+  (Issue 2, updated 2025 - Pearson keeps one 4MA1 specification and updates it in issues) ·
+  Edexcel 4CH1 specification (Issue 3, September 2024).
+  Open one from the page icon on a subject card or "Syllabus" in a subject's sidebar.
+
+TOPICS FROM THE SYLLABUS + TICK BOXES
+  Physics 0625, Biology 9700, Mathematics 0580 and Maths 4MA1 have topic lists built from their syllabus
+  (units and numbered topics, e.g. "E2.12 Differentiation"), each with keywords for the classifier. The two
+  chemistry lists are your own hand-tuned ones and were kept as they were.
+  Step 2 Topics starts with a card per unit: untick a unit or a topic to leave it out of your booklets.
+  Its questions are still sorted into it (so they never land in the wrong chapter) - they just aren't printed.
+
+THE 4 STEPS (tabs along the top)
+  1 Get papers   Tick papers, years and sessions -> "Download and prepare". It downloads QP + MS for every
+                 variant, then prepares them: cuts out every question, matches its mark scheme, sorts it
+                 into a topic and finds repeated questions. Papers you drop into the papers folder yourself
+                 show up as "not ready yet" with a "Prepare them" button. Papers with warnings are listed
+                 at the bottom (check those on Review).
+  2 Topics       Untick units/topics you don't want printed. Your topic list = booklet order: rename, merge,
+                 reorder, edit keywords (saving sorts the questions again).
+  3 Build        Pick the paper type, years, topics, look (title, watermark, cover: none / plain / your own
+                 picture) and QR codes (default: each question's mark scheme on PapaCambridge, nothing to set
+                 up) -> question PDF + matching mark-scheme PDF. Every booklet starts with a contents page
+                 (unit, topic, number of questions, page) and every page is numbered. Each question shows
+                 its year / session / paper / variant / question number on top.
+  4 Review       "Booklet preview" shows the real booklet page by page (jump to a topic). Next to each page:
+                 change a question's topic, tick Checked, or leave it out, then "Rebuild with my fixes".
+                 If you change settings on Build, Review says so and offers "Rebuild with the new settings".
+                 "Check questions one by one" is the detailed list / grid with filters; checked questions
+                 teach the classifier -> "Re-sort unchecked questions".
+
+  History        Every booklet you built, newest first: date, paper type, years, questions, QR, size.
+                 Open it in Review, download it again, or delete it. "Storage" shows how much space the
+                 papers, cleaned copies, booklets and question library use, and frees space safely.
+  Create a test  Make an exam-style test from your library (see CREATE A TEST below).
+
+  Build also offers "Download them and build" when papers of the chosen type/years are missing:
+  it downloads, prepares and builds in one go.
+
+CREATE A TEST   (tab "Create a test", every subject)
+  1 Units    tick the units the test covers (optional: only some of their topics).
+  2 Papers   pick the paper(s) the test is modelled on: Paper 1 / 2 / 3 / 4 / 5 / 6 (0580: 1-4, 4MA1: 1F 2F 1H 2H).
+             Under the papers you see which of your units each paper examines.
+  The choice is checked against the syllabus at once, and every problem is explained:
+    - a unit on a paper that never examines it, e.g. an AS unit with Paper 4 or an A Level unit with Paper 2 / 3
+      (9701, 9700). With Papers 2 + 4 together, AS units go on Paper 2 and A Level units on Paper 4.
+    - Core and Extended papers together (Paper 1/3 with Paper 2/4), or Foundation with Higher (4MA1)
+    - Paper 5 (practical test) together with Paper 6 (its alternative)
+    - Extended-only topics on a Core paper (0580: e.g. E2.12 Differentiation, E9.7 Histograms) and Higher-only
+      topics on a Foundation paper (4MA1: 2.5, 3.2, 3.4, 5.1) - left out, or an error if nothing else is left
+    - years before a paper existed (0625 / 0620 Paper 1 Core MCQ: from 2016); units with their own years
+      (Space physics: 2023 papers on)
+    - no questions of that paper on those units in your library, too few marks, or a length no question fits
+  3 Length   marks (multiple choice: number of questions) per paper, and the time allowed.
+  4 Options  title, name, watermark, random or newest questions, mix the units like a real paper, avoid questions
+             already used in your earlier tests, print the past paper on each question (off for real tests).
+  5 Preview  the questions it picked, with marks per unit. "Shuffle" picks another set.
+  -> Test PDF (front page with name / class / date, time, total marks and instructions; each paper as a section;
+     marks on every question; an A B C D answer sheet after multiple choice) + mark scheme PDF (a summary table:
+     question, unit, topic, past paper, marks; then the answers with the same numbers).
+  Saved in output/tests/ (subjects/<subject>/output/tests/), listed under "Your tests" on the same tab.
+  Marks are read from the paper ([Total: 12], the [n] part marks, or "Total for Question 3 is 5 marks").
+
+YOUR WORK IS SAVED IN
+  data/classifier.db   <- all your topic fixes (back this file up)
+  topics.json          <- your topic list + keywords
+  output/              <- generated booklets
+
+Re-processing never overwrites topics you fixed by hand.
+If a download site changes its links, edit them in step 1 > "Download sources".
+
+
+EDEXCEL MATHS 4MA1  (1H / 2H booklets)
+================================================================
+START     Subject menu -> "Mathematics A 4MA1" card. Several subjects can be open at the same time.
+FILES     Everything for maths lives in  subjects/maths/  (its own papers, database, topics, output),
+          so it never mixes with physics.
+PAPERS    Step 1 downloads 1H + 2H (and the R versions) 2019-2025 from Physics & Maths Tutor.
+          You can also drop PDFs into  subjects/maths/data/papers  with ANY name: each one is
+          recognised from its first page and renamed (e.g. 4ma1_1h_s23_qp.pdf).
+TOPICS    The topic list now follows the 4MA1 specification (6 sections, 39 topics) and builds normal topic booklets.
+          If you have your own 1H / 2H topics.json, put it back in subjects/maths/ and the 1H / 2H booklets below
+          return automatically.
+BOOKLETS  (with a 1H / 2H topics file) Unit "1H (Pure 1)" = your 1H booklet, unit "2H" = your 2H booklet.
+          Questions from BOTH old papers go into both booklets by chapter.
+          Chapters that exist in both booklets (Algebra, Areas & Volumes, Numbers) follow the paper:
+          a 1H-paper question goes to the 1H booklet, a 2H-paper question to the 2H booklet
+          ("twins" in subjects/maths/topics.json).
+QR CODES  Use a separate GitHub repository for maths (e.g. ms_4ma1) so physics links never change.
+
+
+CAMBRIDGE CHEMISTRY  —  IGCSE 0620  and  AS & A Level 9701
+================================================================
+START     Subject menu -> "Chemistry 0620" or "Chemistry 9701" card.
+          (Each subject runs on its own port, so several subjects can be open together.)
+FILES     0620 lives in  subjects/chem_o/ , A Level in  subjects/chem_a/  (own papers, database, topics, output).
+PAPERS    Keep the Cambridge names:  0620_s19_qp_42.pdf   9701_m22_ms_42.pdf
+          IGCSE 0620   : same six papers as Physics 0625 (see EVERY PAPER IN THE SYLLABUS above).
+          A Level 9701 : Paper 1 = MCQ (AS), Paper 2 = AS theory, Paper 3 = practical, Paper 4 = A Level theory,
+                         Paper 5 = planning (Feb/March variant 2, May/June + Oct/Nov variants 1-3; practical up to 5).
+TOPICS    0620: 17 chapters in 4 units.  A Level: 22 AS chapters (for Papers 1 and 2) and 15 A Level chapters
+          (for Paper 4). A Paper 4 question can only be put in an A Level chapter and a Paper 1/2 question only in
+          an AS chapter ("categories" on each unit in topics.json). On Build and Review pick the paper type first.
+SKIPPED   The Periodic Table page, the "Important values, constants and standards" page and lined "Additional page"s
+          are never cut into a question.
+REMOVED   A Level starts with two "removed content" groups for old papers (Group 14 / Group IV, and the old
+          "Applications of chemistry" DNA / protein structure material). Edit them in step 2 (Topics > Removed content).
+QR CODES  Use separate GitHub repositories (e.g. ms_0620 and ms_9701) so the physics / maths links never change.
+
+
+CAMBRIDGE AS & A LEVEL BIOLOGY 9700
+================================================================
+START     Subject menu -> "Biology 9700" card.          FILES  subjects/bio_a/
+PAPERS    Same layout as 9701: Paper 1 = MCQ (AS), Paper 2 = AS theory, Paper 3 = practical, Paper 4 = A Level
+          theory, Paper 5 = planning (Feb/March variant 2, May/June + Oct/Nov variants 1-3; practical up to 5).
+TOPICS    19 syllabus topics (44 sub-topics): 1-11 AS (Papers 1 and 2), 12-19 A Level (Paper 4).
+
+
+CAMBRIDGE AS & A LEVEL PSYCHOLOGY 9990
+================================================================
+START     Subject menu -> "Psychology 9990" card.       FILES  subjects/psych_a/
+PAPERS    Paper 1 = Approaches, issues & debates (AS), Paper 2 = Research methods (AS),
+          Paper 3 = Specialist options: approaches, issues & debates (A Level),
+          Paper 4 = Specialist options: application & research methods (A Level).
+          First examined in 2018 (Feb/March variant 2, May/June + Oct/Nov variants 1-3).
+TOPICS    10 syllabus units (48 topics): 4 AS core-study approaches (12 core studies, Paper 1),
+          2 AS research methodology units (16 topics, Paper 2), and 4 A Level specialist options
+          (Clinical, Consumer, Health, Organisational — 5 topics each, Papers 3 and 4).
+          Untick the two A Level specialist options you don't teach on step 2 (Topics > In booklets).
+REMOVED   Starts with the 5 replaced pre-2024 AS core studies (Canli, Schachter & Singer, Laney,
+          Pepperberg, Yamamoto) and natural experiments, so 2018-2023 papers only keep current content.
+
+
+CAMBRIDGE IGCSE MATHEMATICS 0580
+================================================================
+START     Subject menu -> "Mathematics 0580" card.      FILES  subjects/maths_cie/
+PAPERS    All four: Paper 1 and 3 (Core), Paper 2 and 4 (Extended), all variants. Names like  0580_w24_qp_22.pdf .
+          The "List of formulas" page is never cut into a question.
+TOPICS    9 syllabus topics, 72 Extended sub-topics (E1.1 Types of number ... E9.7 Histograms). Merge any you
+          always teach together on step 2 ("Merge topics"), or untick the ones you don't want printed.
+CHECK     Question cutting for 0580 and 9700 papers uses the same Cambridge rules as 0625 / 9701 but has not
+          been tried on real 0580 / 9700 papers yet - look at "Papers with warnings" on step 1 the first time.
