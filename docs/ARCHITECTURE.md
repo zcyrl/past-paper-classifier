@@ -66,10 +66,12 @@ Screen → function map: Home `renderHub` · Get papers `renderPapers` · Topics
 Build `renderBuild` (+ `renderA4SheetHtml` live proof) · Review `renderReview` · Create a test `renderTest` ·
 History `renderHistory`.
 
-**Design rules** (keep new screens consistent): exam-paper white `--bg`, blue-black ink `--ink`, blue `--accent`
-for actions. Examiner red `--margin` only marks *where you are* or *what needs attention*. Counts go in
-`[brackets]`, like marks. Fonts: Atkinson Hyperlegible Next (UI), Source Serif 4 (titles), Atkinson Hyperlegible
-Mono (codes). Never hard-code colours in JS. Use `var(--…)`.
+**Design rules** (keep new screens consistent): the Paper Sync theme, the same as the Past Paper Tracker
+(`~/Projects/Past paper Tracker/src/index.css`). Warm cream `--bg`, mocha ink `--ink`, mocha-brown `--accent`.
+Selected things get a soft `--accent-soft` fill. Cards have 14px corners, buttons 8px. Body text and headings are
+serif (Anthropic Serif → Source Serif 4); buttons, labels and numbers are sans (Anthropic Sans → Atkinson
+Hyperlegible Next). The Anthropic `.ttf` files are kept out of git (licence): copy them into `static/fonts/` on
+each computer, or the open fonts take over. Never hard-code colours in JS. Use `var(--…)`.
 
 ## 5. Engine: getting papers
 

@@ -26,7 +26,7 @@ The full user guide (every step, every paper type, every subject) is in [`docs/U
 | `studio.py` | The Studio server on port 8500. Serves the UI and starts one worker per subject. |
 | `studio_worker.py` | Per-subject API worker: papers, topics, build, review, tests, history. |
 | `static/studio/` | The Studio UI: `index.html`, `studio.css` (the look), `studio.js` (every screen). |
-| `static/fonts/`, `static/icon/` | Bundled open-licence fonts and the app icon. |
+| `static/fonts/`, `static/icon/` | Fonts and the app icon. Open-licence fonts are in git. Anthropic Serif/Sans (the Paper Sync look) are copied in by hand on each computer. |
 | `core/` | The engine: cutting questions, sorting them into topics, building PDFs. No UI code. |
 | `app.py`, `app_pages/`, `hub.py` | Legacy Streamlit UI (`python launch.py --streamlit`), kept as a fallback. |
 | `subjects/<key>/` | One folder per subject: `topics.json` and `sources.json` are in git; `data/` and `output/` are not. |

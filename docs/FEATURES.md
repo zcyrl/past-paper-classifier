@@ -19,9 +19,9 @@ _Last reviewed: 2026-12-09._
 |---|---|
 | Files | `studio.py`, `static/studio/index.html`, `static/studio/studio.css`, `static/studio/studio.js` (`renderShell`, `renderHub`) |
 | Works | Home screen lists all 11 subjects grouped by board + level, with counts. Rail, light/dark/auto theme. |
-| Auto | Server answers `/`, `/api/hub`, CSS, JS and fonts. JS parses (`node --check`). CSS fonts exist on disk. |
+| Auto | Server answers `/`, `/api/hub`, CSS, JS and fonts. JS parses (`node --check`). Open fonts exist on disk and stay in the font stacks. |
 | Not tested | Inside the PyQt6 window (only checked in Chromium). Windows/macOS rendering. Narrow screens below 820 px. |
-| Last change | [2026-12-09 exam-paper redesign](updates/2026-12-09-exam-paper-redesign.md) |
+| Last change | [2026-12-09 Paper Sync theme](updates/2026-12-09-papersync-theme.md) (replaced the [exam-paper redesign](updates/2026-12-09-exam-paper-redesign.md)) |
 
 ## Launch, install, desktop window
 | | |
@@ -84,7 +84,7 @@ _Last reviewed: 2026-12-09._
 | | |
 |---|---|
 | Files | `hub.py`, `app.py`, `app_pages/*.py`, `core/ui.py`, `.streamlit/config.toml` |
-| Works | Kept as a fallback (`--streamlit`). Retheme to match the Studio (2026-12-09). |
+| Works | Kept as a fallback (`--streamlit`). Uses the Paper Sync theme, like the Studio (2026-12-09). |
 | Auto | Compiles. |
 | Not tested | **Not opened after the 2026-12-09 retheme.** Check the fonts load before relying on it. |
 

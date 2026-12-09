@@ -62,13 +62,13 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
 _dark = (getattr(st.context, "theme", None) and st.context.theme.type) == "dark"
 # a solid top bar, so the page never shows through it when you scroll (some browsers make pages see-through)
 st.html(f"""<style>
-header[data-testid="stHeader"]{{background:{'#10141E' if _dark else '#F4F5F1'} !important;
-  border-bottom:1px solid {'#29324A' if _dark else '#D3D9E2'};backdrop-filter:none !important}}
+header[data-testid="stHeader"]{{background:{'#1a1614' if _dark else '#f5efe6'} !important;
+  border-bottom:1px solid {'#423932' if _dark else '#e4d9c9'};backdrop-filter:none !important}}
 </style>""")
 st.html("""<style>
 .back{color:inherit;opacity:.72;text-decoration:none;font-size:.9rem}
 .back:hover{opacity:1;text-decoration:underline}
-h1.subject{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.75rem;line-height:1.1;
+h1.subject{font-family:'Anthropic Serif','Source Serif 4',Georgia,serif;font-weight:600;font-size:1.75rem;line-height:1.1;
   margin:0;padding:0;letter-spacing:-.01em}
 </style>""")
 running_banner()                       # e.g. 'Downloading papers 40%' while you are on another step

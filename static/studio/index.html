@@ -13,7 +13,17 @@
     <aside class="rail" aria-label="Subjects and workflow">
       <div class="rail-top">
         <button class="brand-btn" onclick="goHub()" title="All subjects">
-          <span class="brand-mark" aria-hidden="true">[&#8202;]</span>
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none">
+            <defs><linearGradient id="pc-bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+            <linearGradient id="pc-fold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>
+            <rect width="120" height="120" rx="28" fill="url(#pc-bg)"/>
+            <rect x="2" y="2" width="116" height="116" rx="26" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+            <rect x="25" y="21" width="56" height="74" rx="8" fill="#fff" fill-opacity=".35" transform="rotate(-7 53 58)"/>
+            <path d="M33 25H65L87 47V91A8 8 0 0 1 79 99H41A8 8 0 0 1 33 91Z" fill="#fff"/>
+            <path d="M65 25V43A4 4 0 0 0 69 47H87Z" fill="url(#pc-fold)"/>
+            <g stroke="#ea580c" stroke-width="4.2" stroke-linecap="round"><path d="M44 60H58"/><path d="M44 71H76"/><path d="M44 82H70"/></g>
+            <circle cx="72" cy="60" r="3" fill="#ea580c"/>
+          </svg></span>
           <span class="brand-meta">
             <span class="brand-title">Past Paper Studio</span>
             <span class="brand-sub" id="rail-sub-count">7 subjects</span>

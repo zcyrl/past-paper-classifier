@@ -1,6 +1,6 @@
 /* ==========================================================================
    Past Paper Classifier Studio — Client Application
-   exam-paper light theme + ink dark theme
+   Paper Sync theme (warm cream light + espresso dark)
    ========================================================================== */
 
 const S = {
@@ -568,7 +568,7 @@ function updateInlineJobPanels() {
 
 // ------------------------------------------------------------------ VIEW 0: SUBJECT HUB
 function renderHub() {
-  // Home screen: subjects laid out like a question paper, grouped by board and level.
+  // Home screen: one rounded panel per board + level, a row per subject (Paper Sync style).
   const subjects = (S.hub && S.hub.subjects) || [];
   const t = (S.hub && S.hub.totals) || { questions: 0, papers: 0, active: 0 };
   const groupOf = (s) => `${s.board} ${/IGCSE|International GCSE/.test(s.level) ? "IGCSE" : "AS & A Level"}`;
@@ -610,7 +610,7 @@ function renderHub() {
           ${s.unclassified > 0 ? `<button class="btn btn-sm" onclick="goSubject('${s.key}','review',{tab:'questions',topic:'Unclassified'})">Sort ${s.unclassified}</button>` : ""}
           <button class="btn btn-sm ${has ? "btn-primary" : ""}" onclick="goSubject('${s.key}','${openPage}')">${has ? "Build booklet" : "Get papers"}</button>
         </div>
-        <div class="q-marks" title="Questions in the library">[${s.questions.toLocaleString()}]<small>questions</small></div>
+        <div class="q-marks" title="Questions in the library">${s.questions.toLocaleString()}<small>questions</small></div>
       </div>`;
   };
 
@@ -625,8 +625,10 @@ function renderHub() {
       </div>
       <section class="paper">
         ${groups.map((g) => `
-          <div class="paper-group-head"><h2>${esc(g.name)}<span>${g.items.length} ${g.items.length === 1 ? "subject" : "subjects"}</span></h2></div>
-          ${g.items.map(row).join("")}`).join("")}
+          <div class="stack-sm">
+            <div class="paper-group-head"><h2>${esc(g.name)}<span>${g.items.length} ${g.items.length === 1 ? "subject" : "subjects"}</span></h2></div>
+            <div class="paper-group">${g.items.map(row).join("")}</div>
+          </div>`).join("")}
       </section>
     </div>`;
 }
@@ -1316,7 +1318,7 @@ function renderA4SheetHtml() {
   const s = S.build.settings;
   const ck = S.build.check || {};
   const ov = S.overview;
-  const accent = "#2347A0";
+  const accent = "#8a6242";
   const wmOp = Math.max(0, Math.min(0.35, Number(s.op || 0))).toFixed(2);
   const pg = S.build.previewPage;
   const chapters = (ck.chapters || []).slice(0, 6);

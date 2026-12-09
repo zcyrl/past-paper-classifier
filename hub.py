@@ -270,14 +270,18 @@ def card(key: str) -> str:
 
 
 CSS = """
+@font-face{font-family:'Anthropic Serif';src:local('Anthropic Serif'),url('/fonts/AnthropicSerif-Regular.ttf');font-weight:400}
+@font-face{font-family:'Anthropic Serif';src:url('/fonts/AnthropicSerif-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Anthropic Sans';src:local('Anthropic Sans'),url('/fonts/AnthropicSans-Regular.ttf');font-weight:400}
+@font-face{font-family:'Anthropic Sans';src:url('/fonts/AnthropicSans-SemiBold.ttf');font-weight:600}
 @font-face{font-family:'Source Serif 4';src:url('/fonts/SourceSerif4-Variable.ttf');font-weight:200 900}
 @font-face{font-family:'Atkinson Hyperlegible Next';src:url('/fonts/AtkinsonHyperlegibleNext-Variable.ttf');font-weight:200 800}
-:root{--bg:#F4F5F1;--surface:#FFFFFF;--surface2:#ECEEEA;--border:#D3D9E2;--text:#1A2238;--muted:#586179;
-  --accent:#2347A0;--accent-h:#1A3780;--soft:#E6ECF8;--ok:#24704A;--okbg:rgba(36,112,74,.12);
-  --serif:'Source Serif 4',Georgia,serif;--ui:'Atkinson Hyperlegible Next','Segoe UI',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#10141E;--surface:#161C29;--surface2:#1E2534;--border:#29324A;
-  --text:#E3E7EF;--muted:#929CB2;--accent:#91A9EE;--accent-h:#B2C3F4;--soft:#222B3C;--ok:#73C597;
-  --okbg:rgba(115,197,151,.14)}}
+:root{--bg:#f5efe6;--surface:#fdfaf5;--surface2:#f1e9dc;--border:#e4d9c9;--text:#2c2119;--muted:#6e5b4e;
+  --accent:#8a6242;--accent-h:#714e39;--soft:#efe3d3;--ok:#628a55;--okbg:rgba(98,138,85,.12);
+  --serif:'Anthropic Serif','Source Serif 4',Georgia,serif;--ui:'Anthropic Sans','Atkinson Hyperlegible Next','Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1614;--surface:#241f1b;--surface2:#2f2823;--border:#423932;
+  --text:#f2ece4;--muted:#a69789;--accent:#d49d70;--accent-h:#e3ab7e;--soft:#382d24;--ok:#78a86a;
+  --okbg:rgba(120,168,106,.14)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--serif);-webkit-font-smoothing:antialiased}
 main{max-width:1080px;margin:0 auto;padding:40px 24px 56px}

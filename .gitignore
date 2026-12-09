@@ -39,3 +39,7 @@ manual_review/report.json
 
 # Git worktrees created by tools/new_feature.sh live next to the repo, but just in case
 .worktrees/
+
+# Anthropic Serif / Sans: the Paper Sync look uses them, but their licence does not allow sharing.
+# Copy them into static/fonts/ by hand on each computer; without them the open fonts take over.
+static/fonts/Anthropic*.ttf

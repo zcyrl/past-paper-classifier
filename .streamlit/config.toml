@@ -1,7 +1,6 @@
 # Look of the legacy Streamlit subject apps (python launch.py <subject> --streamlit).
-# Same identity as the Studio (static/studio/studio.css): exam-paper white, blue-black ink,
-# Atkinson Hyperlegible Next for the UI, Source Serif 4 for the subject name (set in app.py).
-# Fonts are bundled in static/fonts (SIL Open Font License) so the app works offline.
+# Same Paper Sync theme as the Studio (static/studio/studio.css): warm cream, mocha accent.
+# Fonts: Anthropic Serif/Sans when present in static/fonts (not in git), else the bundled open fonts.
 
 [global]
 disableWidgetStateDuplicationWarning = true   # Build restores your last choices into its widgets
@@ -11,6 +10,26 @@ enableStaticServing = true
 
 [client]
 toolbarMode = "minimal"          # no "Deploy" button
+
+[[theme.fontFaces]]
+family = "Anthropic Serif"
+url = "app/static/fonts/AnthropicSerif-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Anthropic Serif"
+url = "app/static/fonts/AnthropicSerif-SemiBold.ttf"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Anthropic Sans"
+url = "app/static/fonts/AnthropicSans-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Anthropic Sans"
+url = "app/static/fonts/AnthropicSans-SemiBold.ttf"
+weight = 600
 
 [[theme.fontFaces]]
 family = "Source Serif 4"
@@ -28,48 +47,48 @@ url = "app/static/fonts/AtkinsonHyperlegibleMono-Variable.ttf"
 weight = "200 800"
 
 [theme]
-font = "Atkinson Hyperlegible Next"
-headingFont = "Atkinson Hyperlegible Next"
-codeFont = "Atkinson Hyperlegible Mono"
+font = "'Anthropic Sans', 'Atkinson Hyperlegible Next', sans-serif"
+headingFont = "'Anthropic Serif', 'Source Serif 4', serif"
+codeFont = "'Atkinson Hyperlegible Mono', monospace"
 baseFontSize = 15
 headingFontSizes = ["1.75rem", "1.35rem", "1.1rem", "1rem", "0.95rem", "0.9rem"]
 headingFontWeights = [600, 600, 600, 600, 600, 600]
-baseRadius = "5px"
-buttonRadius = "5px"
+baseRadius = "10px"
+buttonRadius = "8px"
 
 [theme.light]
-primaryColor = "#2347A0"
-backgroundColor = "#F4F5F1"
-secondaryBackgroundColor = "#ECEEEA"
-textColor = "#1A2238"
-linkColor = "#2347A0"
-borderColor = "#D3D9E2"
-codeBackgroundColor = "#ECEEEA"
-codeTextColor = "#1A2238"
-greenColor = "#24704A"
-yellowColor = "#9A6206"
-orangeColor = "#9A6206"
-redColor = "#B42318"
-blueColor = "#2347A0"
-grayColor = "#586179"
-dataframeBorderColor = "#D3D9E2"
-dataframeHeaderBackgroundColor = "#ECEEEA"
+primaryColor = "#8a6242"
+backgroundColor = "#f5efe6"
+secondaryBackgroundColor = "#f1e9dc"
+textColor = "#2c2119"
+linkColor = "#8a6242"
+borderColor = "#e4d9c9"
+codeBackgroundColor = "#f1e9dc"
+codeTextColor = "#2c2119"
+greenColor = "#628a55"
+yellowColor = "#c08a2c"
+orangeColor = "#c08a2c"
+redColor = "#b05743"
+blueColor = "#8a6242"
+grayColor = "#6e5b4e"
+dataframeBorderColor = "#e4d9c9"
+dataframeHeaderBackgroundColor = "#f1e9dc"
 
 [theme.dark]
-primaryColor = "#91A9EE"
-backgroundColor = "#10141E"
-secondaryBackgroundColor = "#1E2534"
-textColor = "#E3E7EF"
-linkColor = "#91A9EE"
-borderColor = "#29324A"
-codeBackgroundColor = "#1E2534"
-codeTextColor = "#E3E7EF"
-greenColor = "#73C597"
-yellowColor = "#E2B455"
-orangeColor = "#E2B455"
-redColor = "#F08778"
-blueColor = "#91A9EE"
-grayColor = "#929CB2"
-dataframeBorderColor = "#29324A"
-dataframeHeaderBackgroundColor = "#1E2534"
-dataframeHeaderTextColor = "#E3E7EF"
+primaryColor = "#d49d70"
+backgroundColor = "#1a1614"
+secondaryBackgroundColor = "#241f1b"
+textColor = "#f2ece4"
+linkColor = "#d49d70"
+borderColor = "#423932"
+codeBackgroundColor = "#241f1b"
+codeTextColor = "#f2ece4"
+greenColor = "#78a86a"
+yellowColor = "#dca33c"
+orangeColor = "#dca33c"
+redColor = "#cf6d57"
+blueColor = "#d49d70"
+grayColor = "#a69789"
+dataframeBorderColor = "#423932"
+dataframeHeaderBackgroundColor = "#241f1b"
+dataframeHeaderTextColor = "#f2ece4"

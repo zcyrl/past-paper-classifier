@@ -60,9 +60,12 @@ class StudioStatic(unittest.TestCase):
             self.assertTrue((studio / name).is_file(), name)
         css = (studio / "studio.css").read_text(encoding="utf-8")
         for font in re.findall(r"url\(\"/fonts/([^\"]+)\"\)", css):
+            if font.startswith("Anthropic"):      # optional, not in git (licence); open fallbacks below
+                continue
             with self.subTest(font=font):
                 self.assertTrue((ROOT / "static" / "fonts" / font).is_file())
-        self.assertNotIn("Anthropic", css, "proprietary fonts must not be referenced")
+        for fallback in ("Source Serif 4", "Atkinson Hyperlegible Next"):
+            self.assertIn(fallback, css, "the open-licence fallback fonts must stay in the font stacks")
 
     def test_js_syntax(self):
         try:
