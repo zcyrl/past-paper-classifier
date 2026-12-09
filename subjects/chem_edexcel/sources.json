@@ -1,7 +1,10 @@
 {
+  "series_pages": {
+    "index": "https://britishstudentroom.com/past-papers/edexcel-ial/chemistry/"
+  },
   "templates": [
     "https://pmt.physicsandmathstutor.com/download/Chemistry/A-level/Past-Papers/Edexcel-IAL/2018-spec/Unit-{unit}/{KIND}/{month}%20{year}%20(IAL)%20{KIND}.pdf",
     "https://pmt.physicsandmathstutor.com/download/Chemistry/A-level/Past-Papers/Edexcel-IAL/2018-spec/Unit-{unit}/{KIND}/{month}%20{year}%20(IAL)%20{KIND}%20.pdf"
   ],
-  "notes": "Templates are tried in order. {unit} = 1..6 (WCH11–WCH16), {KIND} = QP or MS, {month} = January / June / October, {year} = 2023, {file} = the app's name (wch11_s23_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their cover / header pages."
+  "notes": "series_pages is read first: British Student Room keeps Pearson's original PDFs, including R papers, January / October-November sessions and the newest series. Only the series you download are read, and the links are cached in data/series_links.json. The templates (Physics & Maths Tutor) are the fallback, tried in order. Templates are tried in order. {unit} = 1..6 (WCH11\u2013WCH16), {KIND} = QP or MS, {month} = January / June / October, {year} = 2023, {file} = the app's name (wch11_s23_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their cover / header pages."
 }

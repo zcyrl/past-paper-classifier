@@ -1,7 +1,10 @@
 {
+  "series_pages": {
+    "index": "https://britishstudentroom.com/past-papers/edexcel-igcse/chemistry/"
+  },
   "templates": [
     "https://pmt.physicsandmathstutor.com/download/Chemistry/GCSE/Past-Papers/Edexcel-IGCSE/New-Spec-Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}.pdf",
     "https://pmt.physicsandmathstutor.com/download/Chemistry/GCSE/Past-Papers/Edexcel-IGCSE/New-Spec-Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}%20.pdf"
   ],
-  "notes": "Templates are tried in order. {paper} = 1 or 2, {KIND} = QP or MS, {month} = January / June / November, {year} = 2024, {r} = %20(R) for R papers (empty otherwise), {file} = the app's name (4ch1_1c_s24_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their cover page."
+  "notes": "series_pages is read first: British Student Room keeps Pearson's original PDFs, including R papers, January / October-November sessions and the newest series. Only the series you download are read, and the links are cached in data/series_links.json. The templates (Physics & Maths Tutor) are the fallback, tried in order. Templates are tried in order. {paper} = 1 or 2, {KIND} = QP or MS, {month} = January / June / November, {year} = 2024, {r} = %20(R) for R papers (empty otherwise), {file} = the app's name (4ch1_1c_s24_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their cover page."
 }

@@ -20,6 +20,7 @@ FIRST_YEAR = 2019
 
 _PMT = "https://pmt.physicsandmathstutor.com/download/Chemistry/GCSE/Past-Papers/Edexcel-IGCSE/New-Spec-Paper-{paper}/{KIND}/"
 EDEXCEL_CHEM_IGCSE_SOURCES = {
+    "series_pages": {"index": "https://britishstudentroom.com/past-papers/edexcel-igcse/chemistry/"},   # British Student Room, read first
     "templates": [
         _PMT + "{month}%20{year}{r}%20{KIND}.pdf",
         # some 2019-2022 files on PMT have a space before .pdf ("June 2019 QP .pdf")

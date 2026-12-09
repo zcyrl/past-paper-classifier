@@ -18,6 +18,7 @@ SES_WORD = {"j": "Jan", "s": "Jun", "w": "Nov"}
 SES_MONTH = {"j": "January", "s": "June", "w": "November"}
 
 MATHS_SOURCES = {
+    "series_pages": {"index": "https://britishstudentroom.com/past-papers/edexcel-igcse/mathematics-a/"},   # British Student Room, read first
     "templates": [
         "https://pmt.physicsandmathstutor.com/download/Maths/GCSE/Past-Papers/Edexcel-IGCSE-A/"
         "Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}.pdf",

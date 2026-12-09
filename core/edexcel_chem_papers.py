@@ -25,6 +25,7 @@ UNIT_CAT = {i: f"u{i}" for i in range(1, 7)}
 CAT_UNIT = {f"u{i}": i for i in range(1, 7)}
 
 EDEXCEL_CHEM_SOURCES = {
+    "series_pages": {"index": "https://britishstudentroom.com/past-papers/edexcel-ial/chemistry/"},   # British Student Room, read first
     "templates": [
         "https://pmt.physicsandmathstutor.com/download/Chemistry/A-level/Past-Papers/Edexcel-IAL/"
         "2018-spec/Unit-{unit}/{KIND}/{month}%20{year}%20(IAL)%20{KIND}.pdf",

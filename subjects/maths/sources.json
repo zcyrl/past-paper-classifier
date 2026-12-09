@@ -1,6 +1,9 @@
 {
+  "series_pages": {
+    "index": "https://britishstudentroom.com/past-papers/edexcel-igcse/mathematics-a/"
+  },
   "templates": [
     "https://pmt.physicsandmathstutor.com/download/Maths/GCSE/Past-Papers/Edexcel-IGCSE-A/Paper-{paper}/{KIND}/{month}%20{year}{r}%20{KIND}.pdf"
   ],
-  "notes": "Templates are tried in order. {paper} = 1H or 2H, {KIND} = QP or MS, {month} = January / June / November, {year} = 2023, {r} = %20(R) for R papers (empty otherwise), {file} = the app's name (4ma1_1h_s23_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their first page."
+  "notes": "series_pages is read first: British Student Room keeps Pearson's original PDFs, including R papers, January / October-November sessions and the newest series. Only the series you download are read, and the links are cached in data/series_links.json. The templates (Physics & Maths Tutor) are the fallback, tried in order. Templates are tried in order. {paper} = 1H or 2H, {KIND} = QP or MS, {month} = January / June / November, {year} = 2023, {r} = %20(R) for R papers (empty otherwise), {file} = the app's name (4ma1_1h_s23_qp.pdf). You can also drop PDFs downloaded by hand into the papers folder - any name works, they are recognised from their first page."
 }

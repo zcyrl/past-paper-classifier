@@ -344,6 +344,151 @@ def crawl_links(index_url: str, log=print, max_pages: int = 150) -> dict:
     return links
 
 
+# ------------------------------------------------------------------ series pages (British Student Room)
+# Edexcel papers there keep Pearson's own file names, which carry the exam date and so cannot be guessed
+# by a URL template:  .../4ch1-1cr-que-20240518.pdf  .../wch11-01-rms-20240307.pdf  .../9ch0-01-que-....pdf
+# sources.json -> "series_pages": {"index": "<subject page>"} lists one page per exam series
+# (jan-2024 / may-june-2024 / oct-nov-2024). Only the series a download needs are read, once, and the
+# file -> link map is cached in data/series_links.json (recent series are re-read after 3 days).
+SERIES_CACHE = DATA / "series_links.json"
+SERIES_SLUG = {"jan": "j", "may-june": "s", "oct-nov": "w"}
+SERIES_HREF_RE = re.compile(r'href="([^"]*/(jan|may-june|oct-nov)-(\d{4})/[^"]*)"', re.I)
+PEARSON_PDF_RE = re.compile(r'href="([^"]+/([0-9a-z]{4,5})-([0-9a-z]{1,3})-(que|rms)-\d{8}\.pdf)"', re.I)
+
+
+def pearson_to_canonical(spec: str, paper: str, kind: str, ses: str, year: int) -> str | None:
+    """Pearson's name parts -> the app's file name, or None if this subject doesn't use that paper.
+    4ch1-1cr-que -> 4ch1_1cr_s24_qp.pdf   4ma1-2h-rms -> 4ma1_2h_s24_ms.pdf
+    wch11-01-que -> wch11_s24_qp.pdf      9ch0-01-que -> 9ch0_1_s24_qp.pdf"""
+    spec, paper = spec.lower(), paper.lower()
+    k = "qp" if kind.lower() == "que" else "ms"
+    tail = f"{ses}{int(year) % 100:02d}_{k}.pdf"
+    if spec.startswith("wch"):
+        name = f"{spec}_{tail}"
+    elif spec in ("9ch0", "8ch0"):
+        if not paper.isdigit():
+            return None
+        name = f"{spec}_{int(paper)}_{tail}"
+    else:
+        name = f"{spec}_{paper}_{tail}"
+    return name if parse_name(name) else None
+
+
+PLAIN_PDF_RE = re.compile(r'href="(https?://papers\.[^"]+\.pdf)"', re.I)
+SUBJECT_SPEC = {"chem_edexcel_igcse": "4ch1", "maths": "4ma1", "chem_edexcel": "wch", "chem_edexcel_linear": "9ch0"}
+_SKIP_WORDS = re.compile(r"examiner|report|pef|modified|sample|specimen|sams?\b|spec[- ]?a|grade|boundar", re.I)
+_KIND_QP = re.compile(r"(?:^|[^a-z])(?:qp|que|question[ _-]?paper)(?:[^a-z]|$)", re.I)
+_KIND_MS = re.compile(r"(?:^|[^a-z])(?:ms|rms|mark[ _-]?scheme)(?:[^a-z]|$)", re.I)
+_PAPER = re.compile(r"(?:^|[^a-z])(?:paper|p)[ _-]?(\d)[ _-]?([chf])?[ _-]?(r)?(?=[^a-z]|$)", re.I)
+_UNIT = re.compile(r"(?:^|[^a-z])u(?:nit)?[ _-]?(\d)(a)?(?=[^a-z0-9]|$)", re.I)
+
+
+def plain_to_canonical(url: str, ses: str, year: int) -> str | None:
+    """Newer BSR uploads use descriptive names instead of Pearson's. Any of these work:
+    Chemistry_June 2026_P1R QP.pdf · Chemistry_Paper_2_MS.pdf · Questionpaper-Paper1CR-June2023.pdf ->  4ch1_...
+    Mathematics A_June 2026_Paper 1F R QP.pdf · Mathematics_A_Paper_1H_QP.pdf                       ->  4ma1_...
+    Chemistry_U1_QP.pdf                                                                              ->  wch11_...
+    The "A" unit papers (Chemistry_U1A_QP.pdf, the other time-zone version) are skipped."""
+    from urllib.parse import unquote
+    fname = unquote(url.rsplit("/", 1)[-1])[:-4]
+    spec = SUBJECT_SPEC.get(SUBJECT)
+    if not spec or _SKIP_WORDS.search(fname):
+        return None
+    if _KIND_MS.search(fname):
+        k = "rms"
+    elif _KIND_QP.search(fname):
+        k = "que"
+    else:
+        return None
+    if spec == "wch":
+        m = _UNIT.search(fname)
+        if not m or m.group(2):
+            return None
+        return pearson_to_canonical(f"wch1{m.group(1)}", "01", k, ses, year)
+    m = _PAPER.search(fname)
+    if not m:
+        return None
+    n, letter, r = m.group(1), (m.group(2) or "").lower(), bool(m.group(3))
+    if spec == "4ch1":
+        return pearson_to_canonical("4ch1", f"{n}c{'r' if r else ''}", k, ses, year)
+    if spec == "4ma1" and letter in ("h", "f"):
+        return pearson_to_canonical("4ma1", f"{n}{letter}{'r' if r else ''}", k, ses, year)
+    if spec == "9ch0" and not re.search(r"(?:^|[^a-z])as(?:[^a-z]|$)", fname, re.I):
+        return pearson_to_canonical("9ch0", n, k, ses, year)
+    return None
+
+
+def series_links(cfg: dict, wanted: set, log=print) -> dict:
+    """file name -> download link for the wanted (session, year) series, read from the series pages."""
+    index = cfg.get("index")
+    if not index:
+        return {}
+    try:
+        cache = json.loads(SERIES_CACHE.read_text(encoding="utf-8")) if SERIES_CACHE.exists() else {}
+    except Exception:
+        cache = {}
+    entry = cache.setdefault(index, {"index_read": 0, "series": {}, "pages": {}})
+    now = time.time()
+    s = _session()
+    if now - entry.get("index_read", 0) > 86400 or not entry.get("series"):
+        try:
+            r = None
+            for attempt in range(2):                  # the site is sometimes slow to answer
+                try:
+                    r = s.get(index, timeout=90)
+                    break
+                except (requests.ConnectionError, requests.Timeout):
+                    if attempt:
+                        raise
+            r.raise_for_status()
+            series = {}
+            for href, slug, yr in SERIES_HREF_RE.findall(r.text):
+                key = f"{SERIES_SLUG[slug.lower()]}{yr}"
+                full = urljoin(index, href.replace("&amp;", "&"))
+                series.setdefault(key, [])
+                if full not in series[key]:
+                    series[key].append(full)
+            entry.update(series=series, index_read=now)
+            log(f"{urlparse(index).netloc}: {len(series)} exam series listed")
+        except Exception as e:
+            log(f"{urlparse(index).netloc} could not be read ({e}) - using the other sites only")
+    links = {}
+    this_year = time.gmtime(now).tm_year
+    for ses, year in sorted(wanted):
+        for page in entry["series"].get(f"{ses}{year}", []):
+            got = entry["pages"].get(page)
+            stale = got is None or (int(year) >= this_year - 1 and now - got.get("read", 0) > 3 * 86400)
+            if stale:
+                try:
+                    r = s.get(page, timeout=60)
+                    r.raise_for_status()
+                    files = {}
+                    for url, spec, paper, kind in PEARSON_PDF_RE.findall(r.text):
+                        if "/Modified-papers/" in url:
+                            continue
+                        name = pearson_to_canonical(spec, paper, kind, ses, int(year))
+                        if name:
+                            files.setdefault(name, url.replace("&amp;", "&"))
+                    for url in PLAIN_PDF_RE.findall(r.text):      # newer series: descriptive names
+                        if "/Modified-papers/" in url or "/Examiner-report/" in url or PEARSON_PDF_RE.search(f'href="{url}"'):
+                            continue
+                        name = plain_to_canonical(url, ses, int(year))
+                        if name:
+                            files.setdefault(name, url.replace("&amp;", "&"))
+                    got = {"read": now, "files": files}
+                    entry["pages"][page] = got
+                    time.sleep(0.3)
+                except Exception as e:
+                    log(f"series page {page} failed ({e})")
+                    continue
+            links.update({k: v for k, v in got["files"].items() if k not in links})
+    try:
+        SERIES_CACHE.write_text(json.dumps(cache), encoding="utf-8")
+    except OSError:
+        pass
+    return links
+
+
 def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=True, stop=None):
     """Download each file name, trying every source. Skips files already present.
     stop: optional callable; when it returns True the download ends after the current file."""
@@ -354,6 +499,18 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
     total = len(files)
     results["stopped"] = False
     dead = set()                                      # hosts that timed out or refused in this download
+    series_map = {}
+    if src.get("series_pages"):
+        wanted = set()
+        for f in files:
+            m = parse_name(f) or {}
+            if m.get("session") and m.get("year"):
+                wanted.add((m["session"], int(m["year"])))
+        if any(not ((dest / f).exists() and (dest / f).stat().st_size > 1000) for f in files):
+            try:
+                series_map = series_links(src["series_pages"], wanted, log=log)
+            except Exception as e:                    # never let one site stop the download
+                log(f"series pages failed: {e}")
     for i, f in enumerate(files):
         if stop and stop():
             results["stopped"] = True
@@ -375,7 +532,7 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
             fields.update(url_fields_edexcel_chem_linear(meta))
         elif SUBJECT == "chem_edexcel_igcse":
             fields.update(url_fields_edexcel_chem_igcse(meta))
-        urls = []
+        urls = [series_map[f]] if f in series_map else []
         for tpl in src.get("templates", []):
             try:
                 urls.append(tpl.format(**fields))
@@ -395,7 +552,7 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
                         part = target.with_name(target.name + '.part')       # whole file appears at once
                         part.write_bytes(r.content)
                         part.replace(target)
-                        got = True
+                        got = host
                         break
                 except Exception as e:                # a site that can't be reached is skipped from now on
                     if isinstance(e, (requests.ConnectionError, requests.Timeout)):
@@ -426,7 +583,7 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
             break
         if got:
             results["ok"].append(f)
-            log(f"✓ {f}")
+            log(f"✓ {f}  ({got})")
         else:
             results["missing"].append(f)
         time.sleep(0.15)
