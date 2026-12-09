@@ -13,7 +13,7 @@
     <aside class="rail" aria-label="Subjects and workflow">
       <div class="rail-top">
         <button class="brand-btn" onclick="goHub()" title="All subjects">
-          <span class="brand-mark">PC</span>
+          <span class="brand-mark" aria-hidden="true">[&#8202;]</span>
           <span class="brand-meta">
             <span class="brand-title">Past Paper Studio</span>
             <span class="brand-sub" id="rail-sub-count">7 subjects</span>
@@ -21,7 +21,7 @@
         </button>
 
         <div class="rail-section">
-          <div class="rail-heading">Active libraries</div>
+          <div class="rail-heading">With papers</div>
           <div id="rail-active-subjects" class="rail-list"></div>
         </div>
 
@@ -31,7 +31,7 @@
         </div>
 
         <div class="rail-section" id="rail-other-section">
-          <div class="rail-heading">Syllabus ready</div>
+          <div class="rail-heading">Waiting for papers</div>
           <div id="rail-other-subjects" class="rail-list"></div>
         </div>
       </div>
@@ -39,9 +39,9 @@
       <div class="rail-bottom">
         <div id="rail-running-jobs" class="rail-jobs"></div>
         <div class="theme-switcher" role="group" aria-label="Appearance">
-          <button data-theme-btn="light" onclick="setTheme('light')" title="Cambridge Folio (Light)">Folio</button>
-          <button data-theme-btn="dark" onclick="setTheme('dark')" title="Prepress Darkroom (Dark)">Darkroom</button>
-          <button data-theme-btn="system" onclick="setTheme('system')" title="Match system">Auto</button>
+          <button data-theme-btn="light" onclick="setTheme('light')" title="Light">Light</button>
+          <button data-theme-btn="dark" onclick="setTheme('dark')" title="Dark">Dark</button>
+          <button data-theme-btn="system" onclick="setTheme('system')" title="Follow the system setting">Auto</button>
         </div>
       </div>
     </aside>

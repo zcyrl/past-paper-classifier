@@ -1,6 +1,6 @@
 /* ==========================================================================
    Past Paper Classifier Studio — Client Application
-   Cambridge Folio (Light) + Prepress Darkroom (Dark)
+   exam-paper light theme + ink dark theme
    ========================================================================== */
 
 const S = {
@@ -368,12 +368,12 @@ function renderShell() {
     const isCur = S.subject === s.key;
     return `
       <button class="rail-item ${isCur ? "active" : ""}" onclick="goSubject('${s.key}', '${S.subject ? S.page : "build"}')">
-        <span class="spine-bar" style="background:${s.spine}"></span>
+        <span class="rail-code">${esc(s.code)}</span>
         <span class="rail-item-body">
-          <span class="rail-item-title">${esc(s.code)} ${esc(s.name)}</span>
-          <span class="rail-item-sub tabular">${s.questions.toLocaleString()} Qs</span>
+          <span class="rail-item-title">${esc(s.name)}</span>
+          <span class="rail-item-sub tabular">${s.questions.toLocaleString()} questions</span>
         </span>
-        ${s.unclassified > 0 ? `<span class="rail-badge warn" title="${s.unclassified} unclassified">${s.unclassified}</span>` : ""}
+        ${s.unclassified > 0 ? `<span class="rail-badge warn" title="${s.unclassified} questions need a topic">${s.unclassified}</span>` : ""}
       </button>`;
   }).join("") || `<div class="muted" style="font-size:12px;padding:4px 8px">No libraries populated yet</div>`;
 
@@ -381,10 +381,10 @@ function renderShell() {
     const isCur = S.subject === s.key;
     return `
       <button class="rail-item ${isCur ? "active" : ""}" onclick="goSubject('${s.key}', 'papers')">
-        <span class="spine-bar" style="background:${s.spine};opacity:.55"></span>
+        <span class="rail-code">${esc(s.code)}</span>
         <span class="rail-item-body">
-          <span class="rail-item-title">${esc(s.code)} ${esc(s.name)}</span>
-          <span class="rail-item-sub">${s.topics} topics</span>
+          <span class="rail-item-title">${esc(s.name)}</span>
+          <span class="rail-item-sub">No papers yet</span>
         </span>
       </button>`;
   }).join("");
@@ -417,16 +417,11 @@ function renderShell() {
   const tb = $("topbar");
   if (!S.subject || !S.overview) {
     const t = (S.hub && S.hub.totals) || { questions: 0, papers: 0, active: 0 };
-    tb.innerHTML = `
-      <div class="topbar-left">
-        <h1 class="topbar-title">Subject Desk</h1>
-        <span class="muted" style="font-size:13px">${t.active} active libraries, ${subjects.length - t.active} syllabus-ready</span>
-      </div>
-      <div class="topbar-right">
-        <span class="tag mono">${t.questions.toLocaleString()} questions</span>
-        <span class="tag mono">${t.papers} papers</span>
-      </div>`;
+    // the home screen carries its own heading, so the top bar stays out of the way
+    tb.style.display = "none";
+    tb.innerHTML = "";
   } else {
+    tb.style.display = "";
     const inf = S.overview.info;
     const c = S.overview.counts;
     const papaLbl = inf.papacambridge.includes("papafy")
@@ -573,82 +568,65 @@ function updateInlineJobPanels() {
 
 // ------------------------------------------------------------------ VIEW 0: SUBJECT HUB
 function renderHub() {
+  // Home screen: subjects laid out like a question paper, grouped by board and level.
   const subjects = (S.hub && S.hub.subjects) || [];
-  const active = subjects.filter((s) => s.questions > 0 || s.papers > 0);
-  const ready = subjects.filter((s) => s.questions === 0 && s.papers === 0);
+  const t = (S.hub && S.hub.totals) || { questions: 0, papers: 0, active: 0 };
+  const groupOf = (s) => `${s.board} ${/IGCSE|International GCSE/.test(s.level) ? "IGCSE" : "AS & A Level"}`;
+  const groups = [];
+  for (const s of subjects) {
+    const g = groupOf(s);
+    let entry = groups.find((x) => x.name === g);
+    if (!entry) groups.push((entry = { name: g, items: [] }));
+    entry.items.push(s);
+  }
+
+  const row = (s) => {
+    const has = s.questions > 0 || s.papers > 0;
+    const pct = s.questions ? Math.round((s.checked / s.questions) * 100) : 0;
+    const job = s.running_jobs.length ? s.running_jobs[0] : null;
+    const openPage = has ? "build" : "papers";
+    const meta = has
+      ? `<span><strong>${s.papers}</strong> papers</span>
+         <span><strong>${pct}%</strong> checked</span>
+         <span><strong>${s.included}</strong> of ${s.topics} topics in booklets</span>
+         ${s.unclassified > 0 ? `<span class="attn">${s.unclassified} need a topic</span>` : ""}
+         ${job ? `<span class="tag tag-accent">${esc(job.label)} ${Math.round(job.progress * 100)}%</span>` : ""}`
+      : `<span>${s.topics} syllabus topics in ${s.units} units</span><span>No papers downloaded yet</span>
+         ${s.pair ? `<span>Edexcel equivalent of ${esc(s.pair.code)}</span>` : ""}`;
+    return `
+      <div class="q-row ${has ? "" : "empty"}">
+        <div class="q-code">${esc(s.code)}</div>
+        <div class="q-body">
+          <h3 class="q-name"><button onclick="goSubject('${s.key}','${openPage}')">${esc(s.name)}</button></h3>
+          <div class="q-meta">${meta}</div>
+          <div class="q-links">
+            <span class="muted">${esc(s.level)}, syllabus ${esc(s.syllabus_short)}</span>
+            ${s.latest_booklet ? `<span class="muted">Last booklet: ${esc(s.latest_booklet.title)}</span>` : ""}
+            ${s.has_syllabus ? `<a href="/syllabus/${s.key}" target="_blank">${icon("file", 12)} Syllabus PDF</a>` : ""}
+            <a href="${esc(s.papacambridge)}" target="_blank" rel="noopener">${icon("external", 12)} ${esc(s.papa_name)}</a>
+          </div>
+        </div>
+        <div class="q-actions">
+          ${s.unclassified > 0 ? `<button class="btn btn-sm" onclick="goSubject('${s.key}','review',{tab:'questions',topic:'Unclassified'})">Sort ${s.unclassified}</button>` : ""}
+          <button class="btn btn-sm ${has ? "btn-primary" : ""}" onclick="goSubject('${s.key}','${openPage}')">${has ? "Build booklet" : "Get papers"}</button>
+        </div>
+        <div class="q-marks" title="Questions in the library">[${s.questions.toLocaleString()}]<small>questions</small></div>
+      </div>`;
+  };
 
   $("view").innerHTML = `
     <div class="view-inner">
-      <div class="stack-sm">
-        <p class="page-lead">Choose a subject to download past papers, edit syllabus chapters, build print-ready booklets, verify questions, or create syllabus-validated tests. Each subject keeps its own isolated library and database.</p>
-      </div>
-
-      ${active.length ? `
-        <section class="stack">
-          <h2 class="section-title">Active libraries</h2>
-          ${active.map((s) => {
-            const pct = s.questions ? Math.round((s.checked / s.questions) * 100) : 0;
-            return `
-            <article class="spine-card">
-              <div class="spine-card-left">
-                <div class="spine-stripe" style="background:${s.spine}"></div>
-                <div class="spine-body">
-                  <div class="spine-title-row">
-                    <span class="tag mono" style="color:var(--ink)">${esc(s.code)}</span>
-                    <h3 class="spine-title">${esc(s.name)}</h3>
-                    <span class="muted" style="font-size:13px">${esc(s.board)} ${esc(s.level)}</span>
-                    <span class="muted" style="font-size:12.5px">Syllabus ${esc(s.syllabus_short)}</span>
-                    ${s.running_jobs.length ? `<span class="tag tag-accent">${esc(s.running_jobs[0].label)} ${Math.round(s.running_jobs[0].progress * 100)}%</span>` : ""}
-                  </div>
-                  <div class="spine-metrics tabular">
-                    <span><strong>${s.papers}</strong> papers</span>
-                    <span><strong>${s.questions.toLocaleString()}</strong> questions</span>
-                    <span><strong>${pct}%</strong> checked</span>
-                    <span><strong>${s.included}</strong> of ${s.topics} topics in booklets</span>
-                    ${s.unclassified > 0 ? `<span style="color:var(--warn);font-weight:600">${s.unclassified} unclassified</span>` : ""}
-                  </div>
-                  <div class="row" style="gap:14px;font-size:12.5px">
-                    <span class="muted">${s.latest_booklet ? `Latest booklet: <strong style="color:var(--ink)">${esc(s.latest_booklet.title)}</strong>` : "Ready to build your first booklet"}</span>
-                    <a href="${esc(s.papacambridge)}" target="_blank" rel="noopener" class="muted" style="text-decoration:none">${icon("external", 12)} ${esc(s.papa_name)}</a>
-                    ${s.has_syllabus ? `<a href="/syllabus/${s.key}" target="_blank" class="muted" style="text-decoration:none">${icon("file", 12)} Syllabus PDF</a>` : ""}
-                    <a href="${esc(s.url)}" target="_blank" rel="noopener" class="muted" style="text-decoration:none">Board page</a>
-                  </div>
-                </div>
-              </div>
-              <div class="spine-actions">
-                ${s.unclassified > 0 ? `<button class="btn btn-sm" onclick="goSubject('${s.key}','review',{tab:'questions',topic:'Unclassified'})">Triage ${s.unclassified}</button>` : ""}
-                <button class="btn btn-primary btn-sm" onclick="goSubject('${s.key}','build')">Open studio</button>
-              </div>
-            </article>`;
-          }).join("")}
-        </section>` : ""}
-
-      <section class="stack">
-        <h2 class="section-title muted">Syllabus ready (no papers downloaded yet)</h2>
-        <div class="grid-4">
-          ${ready.map((s) => `
-            <article class="shelf-card">
-              <div class="stack-sm">
-                <div class="row-between">
-                  <span class="tag mono" style="color:var(--ink)">${esc(s.code)}</span>
-                  <span style="width:9px;height:9px;border-radius:99px;background:${s.spine}"></span>
-                </div>
-                <div>
-                  <div class="serif" style="font-size:16.5px;font-weight:600">${esc(s.name)}</div>
-                  <div class="muted" style="font-size:12.5px">${esc(s.board)} ${esc(s.level)}</div>
-                </div>
-                <div class="muted" style="font-size:12.5px">${s.topics} syllabus topics in ${s.units} units</div>
-                ${s.pair ? `<div style="font-size:12px;color:var(--accent)">Edexcel equivalent of ${esc(s.pair.code)} ${esc(s.pair.name)}</div>` : ""}
-              </div>
-              <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border)">
-                <div class="row" style="gap:6px">
-                  ${s.has_syllabus ? `<a class="btn btn-ghost btn-sm" href="/syllabus/${s.key}" target="_blank" title="Official syllabus PDF">${icon("file", 13)}</a>` : ""}
-                  <a class="btn btn-ghost btn-sm" href="${esc(s.papacambridge)}" target="_blank" rel="noopener" title="${esc(s.papa_name)}">${icon("external", 13)}</a>
-                </div>
-                <button class="btn btn-sm btn-primary" onclick="goSubject('${s.key}','papers')">Fetch papers</button>
-              </div>
-            </article>`).join("")}
+      <div class="index-intro">
+        <div class="stack-sm">
+          <h2 class="index-title">Subjects</h2>
+          <p class="page-lead">Pick a subject to download its past papers, sort every question into a syllabus topic and print topic booklets or tests.</p>
         </div>
+        <div class="index-totals"><strong>${t.questions.toLocaleString()}</strong> questions from <strong>${t.papers}</strong> papers</div>
+      </div>
+      <section class="paper">
+        ${groups.map((g) => `
+          <div class="paper-group-head"><h2>${esc(g.name)}<span>${g.items.length} ${g.items.length === 1 ? "subject" : "subjects"}</span></h2></div>
+          ${g.items.map(row).join("")}`).join("")}
       </section>
     </div>`;
 }
@@ -1338,7 +1316,7 @@ function renderA4SheetHtml() {
   const s = S.build.settings;
   const ck = S.build.check || {};
   const ov = S.overview;
-  const accent = "#1456A0";
+  const accent = "#2347A0";
   const wmOp = Math.max(0, Math.min(0.35, Number(s.op || 0))).toFixed(2);
   const pg = S.build.previewPage;
   const chapters = (ck.chapters || []).slice(0, 6);
