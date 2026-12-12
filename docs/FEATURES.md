@@ -48,7 +48,7 @@ _Last reviewed: 2026-12-09._
 |---|---|
 | Files | `core/subjects.py` (four Edexcel chemistry subjects), `core/config.py`, `core/edexcel_chem_igcse_modular_papers.py`, `core/edexcel_chem_papers.py`, `core/subject_algo.py` (`ChemEdexcelIGCSEModularAnalyzer`, `ANALYZERS`), `core/preview.py` (`cover_category`), `tools/build_modular_classifieds.py`, `subjects/chem_edexcel_igcse_modular/{topics,sources}.json` |
 | Routes | `chem_edexcel_igcse` 4CH1 linear · `chem_edexcel_igcse_modular` 4XCH1 (port 8512) · `chem_edexcel` IAL YCH11 (already modular) · `chem_edexcel_linear` 9CH0/8CH0. Labels now say “(Linear)” / “(Modular)”. |
-| Works | 4XCH1: 42 papers, 393 questions, 392 classified; `tools/eval_topics.py tests/data_4ch1_topic_labels.json` 372/393 = 94.7 %. IAL: 47 `lin` papers / 415 questions, 5 unclassified; DB 1,973 questions. Two 4XCH1 booklets (234 / 158 questions) and six IAL unit booklets (WCH11–WCH16) built with covers. |
+| Works | 4XCH1: 42 papers, 393 questions, 392 classified; `tools/eval_topics.py tests/data_4ch1_topic_labels.json` 372/393 = 94.7 %. IAL: 47 `lin` papers / 415 questions, 5 unclassified; DB 1,973 questions. Two 4XCH1 booklets (234 / 158 questions) and six IAL unit booklets (WCH11–WCH16) built with covers and per-question QR codes to the online mark scheme. |
 | Auto | 29 tests. `topics.json`/`sources.json` load for every subject. |
 | Not tested | No browser click-through of the modular subject after the last config edit; `lin` was checked through the DB, not by clicking “Linear” in Review. |
 | Gotcha | A new subject key needs its analyzer registered in `core/subject_algo.py:ANALYZERS`; otherwise it silently uses `BaseAnalyzer` (4XCH1 fell from 94.7 % to 84.0 % that way). |

@@ -35,7 +35,7 @@ BASE = {
     "per_topic": True,
     "show_also": True,
     "dividers": True,
-    "qr_mode": "off",          # no QR: no stable public address for these new booklets yet
+    "qr_mode": "online",       # each question's QR opens its own mark scheme PDF at the right page
     "qr_url": "",
     "require_ms": True,
     "drop_removed": True,
