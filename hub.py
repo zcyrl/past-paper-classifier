@@ -29,7 +29,8 @@ from core.subjects import SUBJECTS, HUB_PORT
 
 HERE = Path(__file__).resolve().parent
 FONTS = HERE / "static" / "fonts"
-ORDER = ["physics", "chem_o", "chem_edexcel_igcse", "bio_o", "bio_a", "chem_a", "chem_edexcel", "chem_edexcel_linear", "psych_a", "maths_cie", "maths"]
+ORDER = ["physics", "chem_o", "chem_edexcel_igcse", "chem_edexcel_igcse_modular", "bio_o", "bio_a", "chem_a",
+         "chem_edexcel", "chem_edexcel_linear", "psych_a", "maths_cie", "maths"]
 CHILDREN: dict[str, subprocess.Popen] = {}
 LOCK = threading.Lock()
 

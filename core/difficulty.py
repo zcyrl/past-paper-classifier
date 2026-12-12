@@ -97,7 +97,8 @@ def parse_mark_structure(q: dict, default_marks: int = 8) -> dict:
     if merged_multi_q:
         total_printed = sum(int(x) for x in all_totals)
 
-    if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse"):
+    if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse",
+                   "chem_edexcel_igcse_modular"):
         raw_parts = [int(x) for x in _PART_EDX.findall(text) if 1 <= int(x) <= 20]
         if not raw_parts:
             raw_parts = [int(x) for x in _PART_CIE.findall(text) if 1 <= int(x) <= 20]

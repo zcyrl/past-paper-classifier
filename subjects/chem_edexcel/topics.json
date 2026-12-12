@@ -3,7 +3,8 @@
     {
       "name": "Unit 1: Structure, Bonding and Introduction to Organic Chemistry",
       "categories": [
-        "u1"
+        "u1",
+        "lin"
       ],
       "topics": [
         {
@@ -200,7 +201,8 @@
     {
       "name": "Unit 2: Energetics, Group Chemistry, Halogenoalkanes and Alcohols",
       "categories": [
-        "u2"
+        "u2",
+        "lin"
       ],
       "topics": [
         {
@@ -363,7 +365,8 @@
     {
       "name": "Unit 3: Practical Skills in Chemistry I",
       "categories": [
-        "u3"
+        "u3",
+        "lin"
       ],
       "topics": [
         {
@@ -460,7 +463,8 @@
     {
       "name": "Unit 4: Rates, Equilibria and Further Organic Chemistry",
       "categories": [
-        "u4"
+        "u4",
+        "lin"
       ],
       "topics": [
         {
@@ -632,7 +636,8 @@
     {
       "name": "Unit 5: Transition Metals and Organic Nitrogen Chemistry",
       "categories": [
-        "u5"
+        "u5",
+        "lin"
       ],
       "topics": [
         {
@@ -805,7 +810,8 @@
     {
       "name": "Unit 6: Practical Skills in Chemistry II",
       "categories": [
-        "u6"
+        "u6",
+        "lin"
       ],
       "topics": [
         {

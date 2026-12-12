@@ -607,6 +607,10 @@ def _unit_kind(u: dict) -> str:
         return f"It is {lvl} modular content, examined on {paper_names(ps)} only."
     if SUBJECT == "chem_edexcel_igcse" and set(cats) == {"p2"}:
         return f"It is Chemistry-only ('C') content, examined on {paper_names(ps)} only."
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        lvl = ("Unit 1 (4WCH1)" if set(cats) <= {"u1"}
+               else "Unit 2 (4WCH2)" if set(cats) <= {"u2"} else "modular")
+        return f"It is {lvl} content, examined on {paper_names(ps)} only."
     if SUBJECT == "chem_edexcel_linear":
         lvl = "A Level (9CH0)" if not (set(cats) & {"as1", "as2"}) else "AS / A Level"
         return f"It is {lvl} linear content, examined on {paper_names(ps)} only."

@@ -267,7 +267,7 @@ def page_info(page, is_ms=False) -> PageInfo:
         info.dividers = sorted(L.y0 for L in info.lines if EDEXCEL_CHEM_DIVIDER_RE.match(L.text.strip()))
     txt = " ".join(L.text for L in info.lines).upper()
     info.blank = ("BLANK PAGE" in txt and len(info.lines) <= 3) or not info.lines
-    if not info.lines and SUBJECT in ("maths", "chem_edexcel_igcse"):
+    if not info.lines and SUBJECT in ("maths", "chem_edexcel_igcse", "chem_edexcel_igcse_modular"):
         # a page that is one big picture (scanned page in some downloaded PDFs) is not blank
         area = sum(pymupdf.Rect(im["bbox"]).get_area() for im in page.get_image_info())
         if area > 0.5 * w * h:

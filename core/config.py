@@ -9,6 +9,7 @@ The app serves more than one subject. The launcher sets CLASSIFIER_SUBJECT:
   chem_edexcel       -> Edexcel International AS & A Level Chemistry (XCH11/YCH11, WCH11–WCH16), files in subjects/chem_edexcel/
   chem_edexcel_linear -> Edexcel GCE A Level Chemistry Linear (9CH0 / AS 8CH0), files in subjects/chem_edexcel_linear/
   chem_edexcel_igcse -> Edexcel International GCSE Chemistry 4CH1 (Papers 1C and 2C), files in subjects/chem_edexcel_igcse/
+  chem_edexcel_igcse_modular -> Edexcel International GCSE Chemistry (Modular) 4XCH1 (Units 4WCH1 and 4WCH2), files in subjects/chem_edexcel_igcse_modular/
   bio_a              -> Cambridge AS & A Level Biology 9700 (same paper layout as 9701), files in subjects/bio_a/
   psych_a            -> Cambridge AS & A Level Psychology 9990 (Papers 1–4), files in subjects/psych_a/
   maths_cie          -> Cambridge IGCSE Mathematics 0580 (Extended Papers 2 and 4), files in subjects/maths_cie/
@@ -25,8 +26,10 @@ SUBJECT = os.environ.get("CLASSIFIER_SUBJECT", "physics").strip().lower()
 if SUBJECT not in SUBJECTS:
     SUBJECT = "physics"
 INFO = SUBJECTS[SUBJECT]
-CHEMISTRY = SUBJECT in ("chem_o", "chem_a", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse")   # periodic table / data pages to skip
-EDEXCEL = SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse")   # Pearson Edexcel PDFs & boundaries
+CHEMISTRY = SUBJECT in ("chem_o", "chem_a", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse",
+                        "chem_edexcel_igcse_modular")   # periodic table / data pages to skip
+EDEXCEL = SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse",
+                      "chem_edexcel_igcse_modular")   # Pearson Edexcel PDFs & boundaries
 CIE_CATEGORIES = SUBJECT in ("chem_o", "bio_o", "chem_a", "bio_a", "psych_a", "maths_cie")   # Cambridge, paper type chosen in the app
 CIE_COMPONENTS = SUBJECT in ("chem_a", "bio_a", "psych_a", "maths_cie")             # files named by paper + variant (9701 style)
 SYLLABUS_PDF = ROOT / INFO["syllabus"]
@@ -153,8 +156,9 @@ elif SUBJECT == "chem_edexcel":
     SESSION_CODES = {"j": "Jan", "s": "Jun", "w": "Oct"}
     SESSION_NAMES = {"j": "January", "s": "June", "w": "October"}
     SESSION_ORDER = {"j": 0, "s": 1, "w": 2}
-    CATEGORIES = ["u1", "u2", "u3", "u4", "u5", "u6"]
+    CATEGORIES = ["u1", "u2", "u3", "u4", "u5", "u6", "lin"]
     CATEGORY_LABELS = {
+        "lin": "Borrowed from 9CH0 / 8CH0 (Linear) — pre-2019 questions for the same topics",
         "u1": "Unit 1 · Structure, Bonding & Intro Organic (WCH11, IAS)",
         "u2": "Unit 2 · Energetics, Groups 1/2/7 & Organic (WCH12, IAS)",
         "u3": "Unit 3 · Practical Skills in Chemistry I (WCH13, IAS)",
@@ -170,8 +174,10 @@ elif SUBJECT == "chem_edexcel":
         "paper_word": {
             "u1": "Unit 1", "u2": "Unit 2", "u3": "Unit 3",
             "u4": "Unit 4", "u5": "Unit 5", "u6": "Unit 6",
+            "lin": "Linear 9CH0",
         },
         "kind_line": {
+            "lin": "Edexcel A Level Chemistry 9CH0 / AS 8CH0  •  linear papers used as a source for the IAL topics",
             "u1": "Edexcel IAL Chemistry  •  Unit 1 (WCH11) Structure, Bonding & Intro Organic",
             "u2": "Edexcel IAL Chemistry  •  Unit 2 (WCH12) Energetics, Groups 1, 2 & 7, Halogenoalkanes & Alcohols",
             "u3": "Edexcel IAL Chemistry  •  Unit 3 (WCH13) Practical Skills in Chemistry I",
@@ -179,7 +185,7 @@ elif SUBJECT == "chem_edexcel":
             "u5": "Edexcel IAL Chemistry  •  Unit 5 (WCH15) Transition Metals & Organic Nitrogen Chemistry",
             "u6": "Edexcel IAL Chemistry  •  Unit 6 (WCH16) Practical Skills in Chemistry II",
         },
-        "years_range": (2019, 2026),
+        "years_range": (2016, 2026),
         "years_default": (2019, 2025),
         "booklet_by_unit": False,
         "example_name": "wch11_s23_qp.pdf or June 2023 (IAL) QP.pdf",
@@ -251,6 +257,39 @@ elif SUBJECT == "chem_edexcel_igcse":
         "booklet_by_unit": False,
         "example_name": "4ch1_1c_s24_qp.pdf or June 2024 QP.pdf",
         "qr_placeholder": "https://omaradel77.github.io/ms_4ch1",
+        "classify_sample": "Describe how to prepare a pure, dry sample of copper(II) sulfate crystals from copper(II) oxide.",
+    }
+elif SUBJECT == "chem_edexcel_igcse_modular":
+    # Pearson Edexcel International GCSE Chemistry (Modular) 4XCH1: Unit 1 (4WCH1/1C) and Unit 2 (4WCH2/1C),
+    # 90 marks each, June and November only, first examined June 2025. The content is the same as the linear
+    # 4CH1 but split into Part 1 / Part 2 of each of the four chemistry areas (see the specification, pages 9-10).
+    # Category "lin" holds 4CH1 linear papers borrowed as a question source (there are almost no 4XCH1 papers yet).
+    SYLLABUS = "4XCH1"
+    SESSION_CODES = {"s": "Jun", "w": "Nov"}
+    SESSION_NAMES = {"s": "May/June", "w": "November"}
+    SESSION_ORDER = {"s": 0, "w": 1}
+    CATEGORIES = ["u1", "u2", "lin"]
+    CATEGORY_LABELS = {
+        "u1": "Unit 1 (4WCH1/1C) Principles, Inorganic, Physical & Organic — Part 1",
+        "u2": "Unit 2 (4WCH2/1C) Principles, Inorganic, Physical & Organic — Part 2",
+        "lin": "Borrowed from 4CH1 (Linear) — questions for the same topics",
+    }
+    PROFILE = {
+        "app_title": "4XCH1 Edexcel Chemistry (Modular) Classifier",
+        "subject_title": "Edexcel International GCSE Chemistry (Modular) 4XCH1",
+        "booklet_title": "IGCSE Chemistry 4XCH1 (Modular)",
+        "file_prefix": "4XCH1",
+        "paper_word": {"u1": "Unit 1", "u2": "Unit 2", "lin": "Modular"},
+        "kind_line": {
+            "u1": "Edexcel IGCSE Chemistry (Modular)  •  Unit 1 (4WCH1/1C)",
+            "u2": "Edexcel IGCSE Chemistry (Modular)  •  Unit 2 (4WCH2/1C)",
+            "lin": "Edexcel IGCSE Chemistry 4CH1  •  linear papers used as a source for the modular topics",
+        },
+        "years_range": (2019, 2027),
+        "years_default": (2019, 2026),
+        "booklet_by_unit": False,
+        "example_name": "4wch1_s25_qp.pdf or 4ch1_1c_s24_qp.pdf",
+        "qr_placeholder": "https://omaradel77.github.io/ms_4xch1",
         "classify_sample": "Describe how to prepare a pure, dry sample of copper(II) sulfate crystals from copper(II) oxide.",
     }
 elif SUBJECT == "bio_a":
@@ -421,6 +460,8 @@ elif SUBJECT == "chem_edexcel_linear":
     DEFAULT_CATEGORIES = ["p1", "p2", "p3"]
 elif SUBJECT == "chem_edexcel_igcse":
     DEFAULT_CATEGORIES = ["p1", "p2"]
+elif SUBJECT == "chem_edexcel_igcse_modular":
+    DEFAULT_CATEGORIES = ["u1", "u2"]
 elif SUBJECT == "maths":
     CATEGORIES = ["theory", "foundation"]
     DEFAULT_CATEGORIES = ["theory"]
