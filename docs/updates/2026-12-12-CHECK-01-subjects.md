@@ -31,7 +31,7 @@ Purity: every paper is admitted by a filename/cover regex for its own code (4CH1
 
 ## Works
 - Hub shows the new subject at port 8512; `chem_edexcel` shows “IAL (AS & A Level, Modular)”.
-- OL modular pipeline completed: **42 papers → 393 questions → 392 classified (99.7%), 1 unclassified**.
+- OL modular pipeline completed: **42 papers → 393 questions → 392 classified (99.7%), 1 unclassified**. The remaining question (`4ch1_2cr_s20_qp_q01`) was classified during the CHECK-02 fix round; the bank is now 393/393.
 - Classifier quality on the shared content: `tools/eval_topics.py tests/data_4ch1_topic_labels.json` → **372/393 = 94.7%** (the live 4CH1 subject scores 373/393 = 94.9% on the same labels; the 1-question difference is one paper-level decision).
 - **Bug found in this audit and fixed:** a new subject key only gets its own analyzer if it is registered in `core/subject_algo.py:ANALYZERS`. Without that line the modular subject silently fell back to `BaseAnalyzer` and scored **84.0%**. It now uses `ChemEdexcelIGCSEModularAnalyzer` (a subclass of the 4CH1 analyzer that drops the "Paper 2C only" rule locks, because each modular unit paper takes both parts of every chemistry area). The two OL booklets were **re-classified and rebuilt** after the fix (see CHECK-02).
 - AL `lin` reprocess: 47 papers / 415 questions; after adding `lin` to every unit, only **5/415** remain unclassified (98.8%). AL database is 1973 questions.
