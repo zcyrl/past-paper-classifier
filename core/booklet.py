@@ -592,7 +592,8 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
             question_label(flow, n, source_line(q), q["qnum"], extra, also=also, qr=qr,
                            skip=skip_note(q) if drop_removed else "")
         place_segments(flow, docs, q["src"], q["segs"], lab,
-                       label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13, scrub=True)
+                       label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13,
+                       scrub=(SUBJECT == "chem_edexcel_igcse_modular"))
         qpages.setdefault(q["uid"], [flow.page.number]).append(flow.page.number)
         flow.y += 8
     running = dict(_RUNNING)
