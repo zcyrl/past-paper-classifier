@@ -112,6 +112,19 @@ def main():
             print(f"FAILED {job[1]}: {e}")
             failures.append({"unit": job[2], "title": job[1], "error": str(e)})
     report = {"subject": SUBJECT, "output": str(OUTPUT), "built": out, "failed": failures}
+    if not failures and SUBJECT == "chem_edexcel_igcse_modular":
+        from tools.verify_4xch1_pdfs import check
+        errors = []
+        for item in out:
+            check(OUTPUT / item["qp"], True, errors)
+            check(OUTPUT / item["ms"], False, errors)
+        if errors:
+            print("BUILD FAILED verification:")
+            print("\n".join(errors[:40]))
+            failures.append({"unit": "verify", "title": "4XCH1 PDF gate", "error": f"{len(errors)} error(s)"})
+            report["failed"] = failures
+        else:
+            print("ALL CHECKS PASSED — safe to upload all 4 PDFs to Drive.")
     (OUTPUT / "modular_classifieds.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("\n" + json.dumps(report, indent=2))
     if failures:

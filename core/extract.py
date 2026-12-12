@@ -233,10 +233,18 @@ def page_info(page, is_ms=False) -> PageInfo:
         rows = {}
         for L in content:
             rows.setdefault(round(L.y0 / 3), []).append(L)
+        header_words = {"question", "number", "answer", "answers", "notes", "note", "mark",
+                        "marks", "additional", "guidance", "q", "total"}
         for key, ls in rows.items():
             t = " ".join(x.text.lower() for x in ls)
-            if (("question" in t or re.search(r"(?:^|\s)q(?:\s|$)", t)) and "answer" in t
-                    and ("mark" in t or "guidance" in t)):
+            words = set(re.findall(r"[a-z]+", t))
+            # Full header ("Question number | Answer | Notes | Marks") or a continuation-page header
+            # that drops the Question column and prints only "Answer Notes Marks".
+            full = (("question" in t or re.search(r"(?:^|\s)q(?:\s|$)", t)) and "answer" in t
+                    and ("mark" in t or "guidance" in t))
+            partial = (words and words <= header_words and "answer" in words
+                       and bool(words & {"notes", "mark", "marks", "guidance"}))
+            if full or partial:
                 y0, y1 = min(x.y0 for x in ls), max(x.y1 for x in ls)
                 info.headers.append((y0, y1))
                 if y0 < 0.2 * h:
@@ -691,18 +699,28 @@ def extract_ms_theory(path: str, n_questions: int):
             inf = infos[pg]
             if inf.blank:
                 continue
-            ytop = y - 3 if pg == p else inf.top
+            if pg == p:
+                ytop = y - 3
+            else:
+                # continuation page: never begin inside its repeated table header
+                hdr_bottom = max((b_ for a_, b_ in inf.headers if a_ < 0.25 * inf.h), default=0)
+                ytop = max(inf.top, hdr_bottom + 3)
             ybot = ye - 3 if pg == pe else inf.bottom
             for a_, b_ in inf.headers:        # stop before a "Question / Answer / Mark" row
                 if ytop < a_ < ybot:
-                    ybot = a_ - 8
+                    ybot = min(ybot, a_ - 4)
             for d_ in inf.dividers:           # stop before a new section / specialist option heading
                 if ytop < d_ < ybot:
-                    ybot = d_ - 3
+                    ybot = min(ybot, d_ - 3)
                     break
-            r = trim(inf, 0.03 * inf.w, ytop, 0.97 * inf.w, ybot) if ybot - ytop > 6 else None
-            if r is not None:
-                segs.append([pg, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
+            if ybot - ytop <= 6:
+                continue
+            r = trim(inf, 0.03 * inf.w, ytop, 0.97 * inf.w, ybot)
+            if r is None or r.height < 8:
+                continue
+            if pg != p and not seg_text(inf, r).strip():
+                continue                      # header/rule-only sliver on a continuation page
+            segs.append([pg, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
         if segs:
             result[n] = segs
     # header row image for table-style schemes (re-used at the top of each answer)

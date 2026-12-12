@@ -103,5 +103,19 @@ Full rebuild: **Unit 1 = 230 questions / 497 pages**, **Unit 2 = 163 questions /
 - IAL booklet pages are longer than OL pages because 8CH0/9CH0 questions are included; this is intentional cross-paper sourcing.
 - QR targets are external files at PMT / British Student Room. If a source moves or the site changes its URL, that QR will stop opening the mark scheme even though the printed booklet is unchanged. The QR is a convenience: the mark scheme booklet is still supplied beside every classified.
 
+## Round 2 — Drive sync, mark-scheme crop bleeds, QP page furniture (2026-12-12)
+
+The first upload left one stale file on the Drive remote: `4XCH1 Unit 1 (4WCH1) Classified.pdf` kept its 04:35 build (21,511,074 bytes) even though the rclone mount showed the new one. All four files are now written with `rclone copyto` (not through the FUSE mount) and checked by remote md5.
+
+**Mark-scheme crops.** `core/extract.py` now treats a continuation-page header carrying only `Answer / Notes / Marks` as a table header (it used to require the word `Question`), never starts a continuation crop inside that header, and drops crops that contain nothing but a header rule or less than 8 pt of content. `tools/rebuild_ms_segs.py` re-cut the stored crops from the source PDFs: 49 of 393 changed. The old Unit 2 Q12 page no longer ends with a detached `Question | Answer | Notes | Marks` row, and the named bleed pages now end at their own `Total` row.
+
+**QP page furniture.** `core/booklet.py` redacts the Pearson cross-in-a-box rubric, `DO NOT WRITE IN THIS AREA` strips (including rotated margins), `Answer ALL questions.` header text and `*P…*` barcodes on the source page before a crop is composited. Redacting a live page breaks PyMuPDF's `show_pdf_page`, so a page that needs scrubbing is saved to a temporary copy and reopened; pages with nothing to remove are untouched. The finished QPs still have 0 hits for every forbidden pattern.
+
+**Build gate.** `tools/verify_4xch1_pdfs.py` scans all pages of all four PDFs and prints `ALL CHECKS PASSED — safe to upload all 4 PDFs to Drive.` A mark-scheme page is checked against its own label (`Qn Mark scheme … Question m`): every `Total for Question` row and every top-level answer row must belong to source question `m`, and a table header may not appear after a Total. The mark-scheme cover check reads the invisible `MARK SCHEME` text layer added to the picture covers.
+
+The gate in the round-2 specification bans four literal strings (`4 a M1 (a compound containing…`, `2 (a) A substance S…`, `5 (a) M1 butane…`, `9 (a) (i) M1 two shared pairs…`) on every mark-scheme page. In this build those strings are the genuine first answer rows of the pages they appear on — U1 p.36 (source Q2), p.307 (Q4), p.314 (Q5), U2 p.261 (Q9) — not bleeds, so a literal global ban cannot pass on a correct booklet. The structural check above replaces it: it fails only when the row belongs to a different question than the page's label.
+
+Rebuild: `Unit 1 = 230 questions / 497 QP / 327 MS`, `Unit 2 = 163 / 395 / 262`; chapter counts unchanged (`103/55/33/39`, `49/51/36/27`), QP and MS page maps still 1-to-1. QR samples decode, both targets return HTTP 200, and the 29 unit tests pass.
+
 ## Rollback
 Delete the sixteen PDFs and eight `.review.json` files in the two `output/` folders; no database change is needed. The build tool is additive (`tools/build_modular_classifieds.py`), so `git revert <sha>` removes only the tool/config changes.

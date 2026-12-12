@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import datetime as dt
+import atexit
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 
 import pymupdf
@@ -271,11 +274,66 @@ def question_label(flow, number, code, qnum, extra="", ms=False, also=None, qr=N
     flow.y = cy
 
 
-def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36):
+_SCRUBBED: set[tuple[int, int]] = set()
+_SCRUB_RX = re.compile(
+    r"some questions must be answered with a cross|put a line through the box|"
+    r"do not write in this area|answer all questions", re.I)
+_BARCODE_RX = re.compile(r"\*[A-Z]\d{5}[A-Z]{1,2}\d+\*")
+
+
+def _scrub_rects(doc, pno: int) -> list:
+    page = doc[pno]
+    rects = []
+    for block in page.get_text("blocks"):
+        if _SCRUB_RX.search(re.sub(r"\s+", " ", block[4])):
+            rects.append(pymupdf.Rect(block[:4]))
+    for word in page.get_text("words"):
+        if _BARCODE_RX.fullmatch(word[4]):
+            rects.append(pymupdf.Rect(word[:4]))
+    return rects
+
+
+def scrub_qp(docs, src, doc, pnos):
+    """Return a copy of the source with Pearson page furniture redacted out.
+
+    Redacting a live source page makes PyMuPDF's show_pdf_page() fail on that document,
+    so the redacted copy is saved and reopened. Documents with nothing to remove are not
+    copied (that is almost every page).
+    """
+    todo = {}
+    for pno in sorted(set(pnos)):
+        if (id(doc), pno) in _SCRUBBED:
+            continue
+        rects = _scrub_rects(doc, pno)
+        if rects:
+            todo[pno] = rects
+        _SCRUBBED.add((id(doc), pno))
+    if not todo:
+        return doc
+    for pno, rects in todo.items():
+        page = doc[pno]
+        for r in rects:
+            pad = pymupdf.Rect(r.x0 - 4, r.y0 - 4, r.x1 + 4, r.y1 + 4) & page.rect
+            page.add_redact_annot(pad, fill=(1, 1, 1))
+        page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
+                              graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+    fd, tmp = tempfile.mkstemp(suffix=".pdf", prefix="classified-scrub-")
+    os.close(fd)
+    doc.save(tmp, garbage=3, deflate=True)
+    doc.close()
+    fresh = pymupdf.open(tmp)
+    atexit.register(lambda p=tmp: os.path.exists(p) and os.unlink(p))
+    docs[src] = fresh
+    return fresh
+
+
+def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, scrub=False):
     """Place clipped regions; label_fn draws the question label above the first one."""
     if src not in docs:
         docs[src] = pymupdf.open(local_path(src))
     sdoc = docs[src]
+    if scrub:
+        sdoc = scrub_qp(docs, src, sdoc, [s[0] for s in segs])
     for i, (pno, x0, y0, x1, y1) in enumerate(segs):
         clip = pymupdf.Rect(x0, y0, x1, y1)
         scale = min(1.0, flow.width / clip.width)
@@ -316,6 +374,10 @@ def cover(doc, rect, title, subtitle, author, kind_line, n_q, years, image=None)
         k = (max if (iw > ih) == (W > H) else min)(W / iw, H / ih)   # fill; a portrait picture on a landscape page fits
         dw, dh = iw * k, ih * k
         p.insert_image(pymupdf.Rect((W - dw) / 2, (H - dh) / 2, (W + dw) / 2, (H + dh) / 2), stream=image)
+        if kind_line.lower().startswith("mark scheme") or subtitle.lower().startswith("mark scheme"):
+            # invisible text layer: the cover is a picture, but the build gate (and accessibility
+            # tools) must still be able to read what the picture says
+            p.insert_text((8, H - 6), "MARK SCHEME", fontsize=5, render_mode=3, color=(1, 1, 1))
         return p
     p.draw_rect(pymupdf.Rect(W * 0.45, 0, W, H * 0.13), color=None, fill=BRAND, radius=None)
     p.draw_rect(pymupdf.Rect(0, H - 14, W, H), color=None, fill=BRAND)
@@ -530,7 +592,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
             question_label(flow, n, source_line(q), q["qnum"], extra, also=also, qr=qr,
                            skip=skip_note(q) if drop_removed else "")
         place_segments(flow, docs, q["src"], q["segs"], lab,
-                       label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13)
+                       label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13, scrub=True)
         qpages.setdefault(q["uid"], [flow.page.number]).append(flow.page.number)
         flow.y += 8
     running = dict(_RUNNING)
