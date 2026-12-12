@@ -119,3 +119,23 @@ Rebuild: `Unit 1 = 230 questions / 497 QP / 327 MS`, `Unit 2 = 163 / 395 / 262`;
 
 ## Rollback
 Delete the sixteen PDFs and eight `.review.json` files in the two `output/` folders; no database change is needed. The build tool is additive (`tools/build_modular_classifieds.py`), so `git revert <sha>` removes only the tool/config changes.
+
+## Round 3 — IAL fix specification, gates 5–10 (2026-12-12)
+
+Applied `/home/vom/Downloads/ych11_ial_complete_fix_specification.md` Part 2 to the six IAL unit booklets. The rebuilt set passes all six classifieds gates with **zero failures** (`tools/verify_ial_pdfs.py` → `ALL GATES PASSED`).
+
+**Mark-scheme covers (Gate 5).** `tools/make_ms_covers.py` now repaints the last title line of each `uN.jpg` artwork to `UNIT N MARK SCHEME`, so all six covers read **MARK SCHEME** (an invisible text layer carries the same words) and none read `CLASSIFIED`. Zero `Paper W` and zero `Variant CH1` banners remain in the 12 PDFs.
+
+**Mark-scheme sub-parts (Gate 6).** The segmenter in `core/extract.py` was rewritten: a continuation header carrying only `Answer / Notes / Marks` is a table header, a crop never starts inside that header, and empty/rule-only crops are dropped. `tools/rebuild_ms_segs.py` re-cut the stored crops. The new `tools/audit_ial_subparts.py` extracts the sub-part labels `(a)…(i)(ii)…` from every QP crop and compares them with the MS crop: **1,553 questions, 0 empty crops, 0 label mismatches, 0 foreign-question labels** (8 informational QP-vs-source gaps that exist in Pearson's own MS). This includes the WCH16 June 2021 Q1/Q2 and Jan 2021 Q2 pages named in the specification.
+
+**Page furniture (Gate 7).** `core/booklet.py` now also redacts `use this space for rough working`, `TOTAL FOR PAPER/SECTION` rows (including phrases split across two text blocks, e.g. `…(Total` / `for Section B = 50 marks)`), `*P…*` barcodes and `Computer/Graduate/Expert/Clerical` margin tokens. All 12 PDFs scan clean on every forbidden pattern.
+
+**Headers and layout (Gate 8).** The IAL header/footer is compact — `IAL Chemistry · Unit N (WCH1N) · Classified` / `· Mark Scheme` — so no header is truncated. Long chapter titles on divider pages now wrap at the largest size that fits (the WCH12 `Organic Chemistry: Halogenoalkanes, Alcohols and Spectra` divider was clipping the right margin). Every text span on every page except the cover sits inside the margins, and every footer clears the right margin without overlap.
+
+**Counts and contents (Gate 9).** QP count == MS count == database count for every unit: **WCH11 419, WCH12 375, WCH13 75, WCH14 318, WCH15 311, WCH16 55 — 1,553 questions** in total. The specification's snapshot (417/375/75/317/310/55 = 1,549) predates the recovered questions: `wch11_w20` Q1–Q2 (+2), `wch14_j25` Q3 (+1), `wch15_j25` Q17 (+1). WCH16 Oct 2023 has no published mark scheme, so its 5 questions are marked removed and are not printed, which is why WCH16 stays at 55. Every contents entry lands on its divider page.
+
+**Reclassifications (Gate 10).** All nine WCH11/WCH12 questions from the specification plus the three WCH12 kinetic/redox ones now sit in the corrected chapter in **both** the QP and the MS (checked through the build's page map). The five unclassified `lin` questions were resolved, so the database has zero unclassified questions.
+
+**4XCH1 unchanged.** The scrub and divider changes are shared with the OL booklets; both were rebuilt and re-pass `tools/verify_4xch1_pdfs.py` (`ALL CHECKS PASSED`), and the OL Unit 2 booklet is text-identical to the copy already on Drive.
+
+**Notes.** The two IAL notes books pass their own gates 1–4 (`Production/tools/verify_ial_notes.py`): AS 113 pp, A2 115 pp, with the CP renumbering, cross-references, ΔS_total topic, Grignard/iodoform content, E–Z placement, merged solutions and appendices described in CHECK-03.

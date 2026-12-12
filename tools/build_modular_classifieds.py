@@ -52,7 +52,7 @@ def one(category: str, title: str, suffix: str, topics: list, years, sessions, g
     settings = dict(BASE, category=category, title=title, name_suffix=suffix, topics=list(topics),
                     years=list(years), sessions=list(sessions), grouping=grouping,
                     cover_category=cover_category or category,
-                    ms_cover_category=(f"{cover_category}_ms" if SUBJECT == "chem_edexcel_igcse_modular" else None))
+                    ms_cover_category=(f"{cover_category}_ms" if SUBJECT in ("chem_edexcel", "chem_edexcel_igcse_modular") else None))
     print(f"\n=== {title}  (category {category}, grouping {grouping})")
     qp, ms, stats = run_build(settings, log=print)
     if code and not qp.name.startswith(code + "_"):

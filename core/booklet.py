@@ -170,6 +170,32 @@ def _fit(s, size, width, font="helv"):
     return s
 
 
+def _fit_size(s, width, start, minimum=11, font="hebo"):
+    """Largest integer font size in [minimum, start] at which `s` fits `width`."""
+    size = start
+    while size > minimum and pymupdf.get_text_length(s, font, size) > width:
+        size -= 1
+    return size
+
+
+def _split_two(s, width, start, minimum=14, font="hebo"):
+    """Largest size at which `s` fits on one line, else on two balanced lines."""
+    for size in range(start, minimum - 1, -1):
+        if pymupdf.get_text_length(s, font, size) <= width:
+            return [s], size
+    for size in range(start, minimum - 1, -1):
+        words = s.split()
+        best = None
+        for i in range(1, len(words)):
+            a, b = " ".join(words[:i]), " ".join(words[i:])
+            wa, wb = pymupdf.get_text_length(a, font, size), pymupdf.get_text_length(b, font, size)
+            if wa <= width and wb <= width and (best is None or abs(wa - wb) < best[0]):
+                best = (abs(wa - wb), a, b)
+        if best:
+            return [best[1], best[2]], size
+    return [s], minimum
+
+
 def topic_heading(flow, unit, topic, new_page=True):
     if new_page or flow.page is None:
         flow.new_page()
@@ -178,7 +204,8 @@ def topic_heading(flow, unit, topic, new_page=True):
     p, x, y = flow.page, flow.ml, flow.y
     if unit:
         _text(p, x, y + 10, unit.upper(), 9, "hebo", BRAND)
-    _text(p, x, y + 32, topic, 20, "hebo", BRAND)
+    fs = _fit_size(topic, flow.width, 20)
+    _text(p, x, y + 32, topic, fs, "hebo", BRAND)
     p.draw_line((x, y + 40), (x + flow.width, y + 40), color=BRAND, width=1.5)
     flow.y += 52
 
@@ -197,12 +224,16 @@ def divider_page(flow, unit, topic, count, number):
     _RUNNING[p.number] = ""
     W, H = flow.rect.width, flow.rect.height
     p.draw_rect(pymupdf.Rect(0, H * 0.36, W, H * 0.62), color=None, fill=BRAND)
-    _text(p, 60, H * 0.36 + 42, (f"{unit.upper()}   •   " if unit else "") + f"CHAPTER {number}", 13, "hebo",
-          (1, 1, 1))
-    fs = 40
-    while pymupdf.get_text_length(topic, "hebo", fs) > W - 120 and fs > 20:
-        fs -= 1
-    _text(p, 60, H * 0.49 + fs * 0.35, topic, fs, "hebo", (1, 1, 1))
+    label = (f"{unit.upper()}   •   " if unit else "") + f"CHAPTER {number}"
+    ls = 13.0
+    while ls > 9.0 and pymupdf.get_text_length(label, "hebo", ls) > W - 120:
+        ls -= 0.5
+    _text(p, 60, H * 0.36 + 42, _fit(label, ls, W - 120), ls, "hebo", (1, 1, 1))
+    lines, fs = _split_two(topic, W - 120, 40)
+    cy = H * 0.49
+    for i, line in enumerate(lines):
+        baseline = cy + (i - (len(lines) - 1) / 2) * fs * 1.15 + fs * 0.35
+        _text(p, 60, baseline, line, fs, "hebo", (1, 1, 1))
     _text(p, 60, H * 0.62 - 26, f"{count} question{'s' if count != 1 else ''}", 12, "helv", (0.9, 0.97, 1))
     return p
 
@@ -217,11 +248,26 @@ def skip_note(r):
     return f"Skip part{'s' if len(ps) > 1 else ''} {which}: no longer in the syllabus ({', '.join(rm['names'])})"
 
 
+def _al_header(q, word):
+    """Compact running header for an IAL unit paper: 'IAL Chemistry · Unit 4 (WCH14) · Classified'."""
+    m = re.match(r"WCH1(\d)$", str(q.get("component") or ""))
+    if SUBJECT == "chem_edexcel" and m:
+        return f"IAL Chemistry · Unit {m.group(1)} (WCH1{m.group(1)}) · {word}"
+    return ""
+
+
 def source_line(q) -> str:
     """Where a question comes from, spelled out: 'May/June 2023  |  Paper 4  |  Variant 2  |  Question 3'."""
     ses = SESSION_NAMES.get(q["session"], q["session"])
     comp = str(q.get("component") or "")
-    if SUBJECT == "chem_edexcel_igcse_modular" and comp.startswith("U"):
+    if SUBJECT == "chem_edexcel" and comp.startswith("WCH"):
+        # IAL unit paper (WCH11-WCH16): "June 2023 | Unit 1 (WCH11) | Question 3"
+        unit = comp[4:].lstrip("0") or "?"
+        parts = [f"{ses} {q['year']}", f"Unit {unit} ({comp})"]
+    elif SUBJECT == "chem_edexcel" and "/" in comp:
+        # borrowed linear 9CH0/8CH0 paper: "June 2023 | Paper 1 (9CH0/01) | Question 3"
+        parts = [f"{ses} {q['year']}", f"Paper {comp.split('/')[1].lstrip('0') or '?'} ({comp})"]
+    elif SUBJECT == "chem_edexcel_igcse_modular" and comp.startswith("U"):
         parts = [f"{ses} {q['year']}", f"Unit {comp[1:]}"]   # 4XCH1 unit paper: U1 / U2
     elif SUBJECT in ("maths", "chem_edexcel_igcse") or (
             SUBJECT == "chem_edexcel_igcse_modular" and comp[:1].isdigit()):
@@ -274,22 +320,39 @@ def question_label(flow, number, code, qnum, extra="", ms=False, also=None, qr=N
     flow.y = cy
 
 
-_SCRUBBED: set[tuple[int, int]] = set()
+_SCRUBBED: set[tuple[str, int]] = set()
 _SCRUB_RX = re.compile(
     r"some questions must be answered with a cross|put a line through the box|"
-    r"do not write in this area|answer all questions", re.I)
+    r"do not write in this area|answer all questions|"
+    r"use this space for (?:any )?rough working|"
+    r"total for (?:paper|section)\b", re.I)
 _BARCODE_RX = re.compile(r"\*[A-Z]\d{5}[A-Z]{1,2}\d+\*")
+_TIER_RX = re.compile(r"^(?:Computer|Graduate|Expert|Clerical)$")
 
 
 def _scrub_rects(doc, pno: int) -> list:
     page = doc[pno]
     rects = []
-    for block in page.get_text("blocks"):
-        if _SCRUB_RX.search(re.sub(r"\s+", " ", block[4])):
-            rects.append(pymupdf.Rect(block[:4]))
+    blocks = page.get_text("blocks")
+    texts = [re.sub(r"\s+", " ", b[4]).strip() for b in blocks]
+    # A phrase can be split over two blocks ("…(Total" / "for Section B = 50 marks)"), so
+    # match against the page read in order and redact every block the match touches.
+    joined, keep, pos = " ".join(texts), set(), 0
+    for match in _SCRUB_RX.finditer(joined):
+        start, end = match.span()
+        pos = 0
+        for i, text in enumerate(texts):
+            if pos < end and pos + len(text) > start:
+                keep.add(i)
+            pos += len(text) + 1
+    for i in sorted(keep):
+        rects.append(pymupdf.Rect(blocks[i][:4]))
     for word in page.get_text("words"):
         if _BARCODE_RX.fullmatch(word[4]):
             rects.append(pymupdf.Rect(word[:4]))
+        elif (SUBJECT in ("chem_edexcel", "chem_edexcel_linear") and _TIER_RX.fullmatch(word[4])
+              and word[0] > 0.84 * page.rect.width):
+            rects.append(pymupdf.Rect(word[:4]))     # examiner tier printed in the MS margin
     return rects
 
 
@@ -302,12 +365,12 @@ def scrub_qp(docs, src, doc, pnos):
     """
     todo = {}
     for pno in sorted(set(pnos)):
-        if (id(doc), pno) in _SCRUBBED:
+        if (src, pno) in _SCRUBBED:
             continue
         rects = _scrub_rects(doc, pno)
         if rects:
             todo[pno] = rects
-        _SCRUBBED.add((id(doc), pno))
+        _SCRUBBED.add((src, pno))
     if not todo:
         return doc
     for pno, rects in todo.items():
@@ -395,6 +458,8 @@ def cover(doc, rect, title, subtitle, author, kind_line, n_q, years, image=None)
 def contents(doc, rect, entries, with_cover, heading, sub, author):
     """Insert the contents page(s) at the front. entries: [unit, topic, body_page_index, count].
     Returns the number of front pages (contents + cover)."""
+    heading = heading.replace(" — ", " · ")          # base-14 fonts render an em dash as a middle dot; keep metrics truthful
+    sub = sub.replace(" — ", " · ")
     lines, last_unit = [], None
     for unit, topic, pidx, cnt in entries:
         if unit != last_unit and unit:
@@ -424,7 +489,10 @@ def contents(doc, rect, entries, with_cover, heading, sub, author):
             while pymupdf.get_text_length(heading, "hebo", hs) > W - 100 and hs > 14:
                 hs -= 1
             _text(p, x, 58, heading, hs, "hebo", BRAND)
-            _text(p, x, 78, _fit(sub, 10, W - 100), 10, "helv", GREY)
+            ss = 10.0
+            while ss > 7.5 and pymupdf.get_text_length(sub, "helv", ss) > W - 100:
+                ss -= 0.25
+            _text(p, x, 78, _fit(sub, ss, W - 100), ss, "helv", GREY)
             _text(p, x, 118, "Contents", 18, "hebo", DARK)
             _text(p, W - 50 - pymupdf.get_text_length("Page", "hebo", 9), 118, "Page", 9, "hebo", GREY)
             _text(p, W - 160, 118, "Questions", 9, "hebo", GREY)
@@ -436,7 +504,10 @@ def contents(doc, rect, entries, with_cover, heading, sub, author):
                 _text(p, x, y + 12, name, 14, "hebo", BRAND)
                 y += 20
             else:
-                _text(p, x + 12, y + 11, name, 11, "hebo", BRAND)
+                ts = 11.0
+                while ts > 8.0 and pymupdf.get_text_length(name, "hebo", ts) > W - 160 - x - 32:
+                    ts -= 0.5
+                _text(p, x + 12, y + 11, _fit(name, ts, W - 160 - x - 32), ts, "hebo", BRAND)
                 num = str(pidx + offset + 1)
                 c = str(cnt)
                 _text(p, W - 160 + 22 - pymupdf.get_text_length(c, "helv", 9) / 2, y + 11, c, 9, "helv", GREY)
@@ -498,6 +569,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
           only: list | None = None):
     """Returns (questions pdf, mark scheme pdf, stats). stats["pages"] / stats["ms_pages"]: question id ->
     [first page, last page] (0-based, in the finished files), used by the Review step's booklet preview."""
+    _SCRUBBED.clear()                                 # docs are re-opened per build; ids are not stable
     if cover_image:                                   # print-ready: every cover picture goes in as CMYK
         from .cmyk import to_cmyk_jpeg
         cover_image = to_cmyk_jpeg(cover_image)
@@ -526,7 +598,9 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
     ms_path = out_dir / f"{base}_MarkScheme.pdf"
 
     paper_word = PROFILE["paper_word"][category]
-    heading = f"{title} — Classified {paper_word}"
+    hm = re.match(r"(Edexcel IAL Chemistry\s*—\s*Unit \d+ \(WCH1\d\))", title)
+    head = hm.group(1) if hm else title                # IAL: keep "… — Unit 4 (WCH14)", drop the long unit name
+    heading = f"{head} — Classified" if _al_header(qs[0], "x") else f"{title} — Classified {paper_word}"
     ty = topic_years()
     own_units = sorted({(units[q["chapter"]] or q["chapter"], ty[q["topic"]]) for q in qs if ty.get(q["topic"])})
     sub = kind_line + f"  •  {yrs}" + "".join(f"  •  {u} {a}–{b}" for u, (a, b) in own_units)
@@ -575,7 +649,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
                 flow.running = ""
                 divider_page(flow, units[cur], cur, counts[cur], len(entries) + 1)
                 start = flow.page.number
-                flow.running = cur
+                flow.running = _al_header(q, "Classified") or cur
                 topic_heading(flow, units[cur], cur, new_page=True)
             else:
                 flow.running = cur
@@ -593,7 +667,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
                            skip=skip_note(q) if drop_removed else "")
         place_segments(flow, docs, q["src"], q["segs"], lab,
                        label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13,
-                       scrub=(SUBJECT == "chem_edexcel_igcse_modular"))
+                       scrub=(SUBJECT in ("chem_edexcel", "chem_edexcel_igcse_modular")))
         qpages.setdefault(q["uid"], [flow.page.number]).append(flow.page.number)
         flow.y += 8
     running = dict(_RUNNING)
@@ -602,7 +676,8 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
     if with_cover:
         cover(doc, A4, title, "Classified Past Paper Questions", author, kind_line, len(qs), yrs, cover_image)
     _set_toc_and_running(doc, entries, offset, running, with_cover)
-    decorate(doc, author, f"{title} • Classified {paper_word}", wm_text, wm_opacity, skip_first=with_cover)
+    foot_mid = _al_header(qs[0], "Classified") or f"{title} • Classified {paper_word}"
+    decorate(doc, author, foot_mid, wm_text, wm_opacity, skip_first=with_cover)
     if SUBJECT == "chem_edexcel_igcse_modular":
         audit_qp_chrome(doc)
     doc.save(str(qp_path), garbage=3, deflate=True)
@@ -619,7 +694,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
         n = numbers[q["uid"]]
         if q["chapter"] != cur:
             cur = q["chapter"]
-            flow.running = cur
+            flow.running = _al_header(q, "Mark Scheme") or cur
             topic_heading(flow, units[cur], cur, new_page=new_page_per_topic)
             entries.append([units[cur], cur, flow.page.number, 0])
             if is_mcq(category):
@@ -639,7 +714,9 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
                 m0 = flow.page.number
                 question_label(flow, n, source_line(q), q["qnum"], ms=True, also=also,
                                skip=skip_note(q) if drop_removed else "")
-            place_segments(flow, docs, q["ms_src"], q["ms_segs"], mlab, label_h=36 + (18 if also else 0) + 13)
+            place_segments(flow, docs, q["ms_src"], q["ms_segs"], mlab,
+                           label_h=36 + (18 if also else 0) + 13,
+                           scrub=SUBJECT in ("chem_edexcel", "chem_edexcel_linear"))
         else:
             missing += 1
             flow.ensure(60)
@@ -650,13 +727,16 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
         mpages[q["uid"]] = [m0, flow.page.number]
         flow.y += 8
     running = dict(_RUNNING)
-    offset = contents(doc, ms_rect, entries, with_cover, f"{title} — Mark Scheme ({paper_word})", sub, author)
+    offset = contents(doc, ms_rect, entries, with_cover,
+             f"{head} — Mark Scheme" if _al_header(qs[0], "x") else f"{title} — Mark Scheme ({paper_word})",
+             sub, author)
     mpages = {u: [a + offset, b + offset] for u, (a, b) in mpages.items()}
     if with_cover:
         cover(doc, ms_rect, title, "Mark Scheme — Classified Questions", author, kind_line, len(qs), yrs,
               ms_cover_image or cover_image)
     _set_toc_and_running(doc, entries, offset, running, with_cover)
-    decorate(doc, author, f"{title} • Mark Scheme", wm_text, wm_opacity, skip_first=with_cover)
+    foot_mid = _al_header(qs[0], "Mark Scheme") or f"{title} • Mark Scheme"
+    decorate(doc, author, foot_mid, wm_text, wm_opacity, skip_first=with_cover)
     doc.save(str(ms_path), garbage=3, deflate=True)
     doc.close()
     for d in docs.values():

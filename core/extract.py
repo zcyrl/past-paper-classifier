@@ -30,7 +30,8 @@ FOOTER_ANYWHERE = ("permission to reproduce", "is part of the cambridge", "is pa
                    "cambridge assessment international education is part",
                    "cambridge international examinations is part",
                    "pearson education limited. registered", "registered in england and wales no")
-FOOTER_ALWAYS = ("total for paper is", "total for paper =")            # Edexcel: end of the last question
+FOOTER_ALWAYS = ("total for paper is", "total for paper =", "total for paper",
+                 "total for section")            # Edexcel: end of the last question / section
 BARCODE_RE = re.compile(r"^\*[A-Z]\d{4,}")              # Edexcel page barcode  *P72790A0228*
 CIE_BARCODE_RE = re.compile(r"^\*\s*\d{6,}\s*\*$")      # Cambridge RM Assessor page barcode  * 0019654997302 *
 HEADER_MARKS = ("ucles", "mark scheme", "published", "syllabus", "page ", "igcse",
@@ -65,7 +66,7 @@ EDEXCEL_CHEM_DIVIDER_RE = re.compile(
 )
 MS_LABEL_RE = re.compile(r"^(\d{1,2})\*?\s*(?:\(|$|\s)")
 # also "10ai" / "3bii" written without spaces or brackets (4CH1 June 2019)
-MS_LABEL_EDX_RE = re.compile(r"^\*?(\d{1,2})\*?\s*(?:\(|[a-h](?:[ivx]{1,4})?(?:\(|$|\s)|$|\s)")
+MS_LABEL_EDX_RE = re.compile(r"^\*?(\d{1,2})\*?\s*(?:\(|[a-h](?:[ivx]{1,4})?(?:\(|\)|$|\s)|$|\s)")
 MCQ_KEY_RE = re.compile(r"(?<![\d.])(\d{1,2})\s+([ABCD])(?![A-Za-z])")
 
 
@@ -247,23 +248,42 @@ def page_info(page, is_ms=False) -> PageInfo:
             if full or partial:
                 y0, y1 = min(x.y0 for x in ls), max(x.y1 for x in ls)
                 info.headers.append((y0, y1))
-                if y0 < 0.2 * h:
-                    top = max(top, y1 + 1)
         if EDEXCEL:
             # Edexcel IAL Chemistry splits "Question / Number" across two lines vertically centred with "Answer | Mark"
             for L in content:
                 if L.text.strip().lower() in ("question", "question number"):
-                    band = [x for x in content if -6 <= (x.y0 - L.y0) <= 22]
+                    near = [x for x in content if -6 <= (x.y0 - L.y0) <= 22]
+                    # only the header words themselves: a nearby first answer row must not stretch the band
+                    band = [x for x in near if x.text.strip().lower() in header_words]
                     # a first answer row that sits close under the header ("2 (a) ...") is not part of it
-                    label_ys = [x.y0 for x in band if x.y0 - L.y0 > 6 and MS_LABEL_EDX_RE.match(x.text.strip())]
+                    label_ys = [x.y0 for x in near if x.y0 - L.y0 > 6 and MS_LABEL_EDX_RE.match(x.text.strip())]
                     band = [x for x in band if not any(abs(x.y0 - ly) < 4 for ly in label_ys)]
                     t = " ".join(x.text.lower() for x in band)
                     if "answer" in t and ("mark" in t or "guidance" in t):
                         y0, y1 = min(x.y0 for x in band), max(x.y1 for x in band)
                         if not any(abs(a - y0) < 6 for a, _ in info.headers):
                             info.headers.append((y0, y1))
-                        if y0 < 0.25 * h:
-                            top = max(top, y1 + 1)
+        # A header band must stop before the first answer row of its table. Some bands were stretched
+        # by a nearby sub-part label ("1(a)(ii)") or answer stem, which then clipped that row when
+        # the crop resumed below the header.
+        cleaned = []
+        for a_, b_ in info.headers:
+            hw = [L.y1 for L in content
+                  if a_ - 1 <= L.y0 <= b_ + 1 and L.text.strip().lower() in header_words]
+            if hw:
+                b_ = min(b_, max(hw))
+            labels = [L.y0 for L in content
+                      if a_ < L.y0 < b_ + 1 and MS_LABEL_EDX_RE.match(L.text.strip())]
+            if labels:
+                b_ = min(b_, min(labels) - 3)
+            cleaned.append((a_, b_))
+        info.headers = cleaned
+        # Only the FIRST table header marks where the real content starts. Edexcel IAL schemes often
+        # repeat the header lower down the same page for a second table (Q1(a)(i) is above the repeat);
+        # treating the last one as the page top silently dropped those first answer rows.
+        first_hdr = min(((a, b) for a, b in info.headers if a < 0.25 * h), default=None)
+        if first_hdr:
+            top = max(top, first_hdr[1] + 1)
         hdr = info.headers
         content = [L for L in content if not any(a - 1 <= L.y0 and L.y1 <= b + 1 for a, b in hdr)]
     info.top, info.bottom = top, bottom
@@ -570,6 +590,7 @@ def _first_column_edge(page):
     """x of the first vertical divider inside a mark-scheme table (None if the page has no table lines)."""
     xs = []
     h = page.rect.height
+    w = page.rect.width
     for d in page.get_drawings():
         for it in d["items"]:
             if it[0] == "l":
@@ -580,8 +601,8 @@ def _first_column_edge(page):
                 r = it[1]
                 if r.width < 2.5 and 8 < r.height < 0.9 * h:      # thin filled rectangle = a ruled line
                     xs.append(r.x0)
-    xs = sorted(set(round(x) for x in xs))
-    if len(xs) < 3:
+    xs = sorted(set(round(x) for x in xs if x > 0.055 * w))   # ignore the page frame / margin banner
+    if len(xs) < 2:
         return None
     left = xs[0]
     nxt = [x for x in xs if x > left + 8]
@@ -605,10 +626,10 @@ def _vertical_rules(page):
     return out
 
 
-def _column_edge_at(rules, y, fallback):
+def _column_edge_at(rules, y, fallback, xmin=0.0):
     """First divider of the table row at height y: tables on one page can start at different x
     (4CH1 mark schemes), so only the lines that span this row count. Falls back to the page-wide edge."""
-    xs = sorted({round(x) for x, y0, y1 in rules if y0 - 2 <= y <= y1 + 2})
+    xs = sorted({round(x) for x, y0, y1 in rules if y0 - 2 <= y <= y1 + 2 and x > xmin})
     if len(xs) >= 2:
         nxt = [x for x in xs if x > xs[0] + 8]
         if nxt:
@@ -632,8 +653,15 @@ def extract_ms_theory(path: str, n_questions: int):
              and "marking principle" not in texts[p]]
     if exact or loose:
         start_page = (exact or loose)[0]
-    if EDEXCEL:    # Edexcel: the scheme starts on the first page with a "Q/Question [Number] Answer Mark" row
-        start_page = next((p for p in range(1, len(infos)) if infos[p].headers), start_page)
+    if EDEXCEL:
+        # Edexcel: normally the scheme starts on the first page with a "Q/Question [Number] Answer Mark"
+        # row, but some schemes open with a plain answer page before any ruled table header.
+        first_hdr = next((p for p in range(1, len(infos)) if infos[p].headers), start_page)
+        lab_rx = re.compile(r"^\*?\d{1,2}\s*(?:\((?:[a-h]|[ivx]+)\)|[a-h]\)|[a-h]\s)")
+        first_lab = next((p for p in range(1, len(infos))
+                          if any(lab_rx.match(L.text) and L.x0 < 0.3 * infos[p].w for L in infos[p].lines)),
+                         start_page)
+        start_page = min(first_hdr, first_lab)
     cands = []
     for p in range(start_page, len(infos)):
         inf = infos[p]
@@ -647,7 +675,7 @@ def extract_ms_theory(path: str, n_questions: int):
         rules = _vertical_rules(doc[p]) if EDEXCEL else []
         ms_rx = MS_LABEL_EDX_RE if EDEXCEL else MS_LABEL_RE
         for L in sorted(inf.lines, key=lambda l: (round(l.y0, 1), l.x0)):
-            sep = _column_edge_at(rules, L.y0 + 3, page_sep) if EDEXCEL else None
+            sep = _column_edge_at(rules, L.y0 + 3, page_sep, 0.055 * inf.w) if EDEXCEL else None
             if sep is not None:
                 # Edexcel: a question number sits in the table's first column (left of its first divider),
                 # so numbers in the working column are never taken for labels
@@ -703,24 +731,32 @@ def extract_ms_theory(path: str, n_questions: int):
                 ytop = y - 3
             else:
                 # continuation page: never begin inside its repeated table header
-                hdr_bottom = max((b_ for a_, b_ in inf.headers if a_ < 0.25 * inf.h), default=0)
-                ytop = max(inf.top, hdr_bottom + 3)
+                first_hdr = min(((a_, b_) for a_, b_ in inf.headers if a_ < 0.25 * inf.h),
+                                default=(0, 0))
+                ytop = max(inf.top, first_hdr[1] + 1)
             ybot = ye - 3 if pg == pe else inf.bottom
-            for a_, b_ in inf.headers:        # stop before a "Question / Answer / Mark" row
-                if ytop < a_ < ybot:
-                    ybot = min(ybot, a_ - 4)
             for d_ in inf.dividers:           # stop before a new section / specialist option heading
                 if ytop < d_ < ybot:
                     ybot = min(ybot, d_ - 3)
                     break
-            if ybot - ytop <= 6:
-                continue
-            r = trim(inf, 0.03 * inf.w, ytop, 0.97 * inf.w, ybot)
-            if r is None or r.height < 8:
-                continue
-            if pg != p and not seg_text(inf, r).strip():
-                continue                      # header/rule-only sliver on a continuation page
-            segs.append([pg, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
+
+            def add_range(a: float, b: float):
+                if b - a <= 6:
+                    return
+                r = trim(inf, 0.03 * inf.w, a, 0.97 * inf.w, b)
+                if r is None or r.height < 8:
+                    return
+                if pg != p and not seg_text(inf, r).strip():
+                    return                    # header/rule-only sliver on a continuation page
+                segs.append([pg, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
+
+            # Edexcel repeats the table header between sub-tables on the same page. Cut around every
+            # header band instead of ending the crop at the first one (that lost the parts below it).
+            cur = ytop
+            for a_, b_ in sorted(h for h in inf.headers if ytop < h[0] < ybot):
+                add_range(cur, min(a_ - 2, ybot))
+                cur = max(cur, b_ + 1)
+            add_range(cur, ybot)
         if segs:
             result[n] = segs
     # header row image for table-style schemes (re-used at the top of each answer)

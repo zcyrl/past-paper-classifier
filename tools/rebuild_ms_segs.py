@@ -18,18 +18,23 @@ from core import db  # noqa: E402
 from core.extract import extract_ms_theory, local_path  # noqa: E402
 
 
-def rebuild() -> tuple[int, int]:
+def rebuild(categories: tuple[str, ...] | None = None) -> tuple[int, int]:
     changed = total = 0
+    where = "ms_src IS NOT NULL AND ms_src!=''"
+    params: tuple = ()
+    if categories:
+        where += " AND category IN (%s)" % ",".join("?" * len(categories))
+        params = categories
     with db.conn() as c:
         files = c.execute(
             "SELECT file, ms_src, MAX(qnum) AS n FROM questions "
-            "WHERE category='lin' AND ms_src IS NOT NULL AND ms_src!='' GROUP BY file, ms_src"
+            f"WHERE {where} GROUP BY file, ms_src", params
         ).fetchall()
         for f in files:
             path = local_path(f["ms_src"])
             clean, mapping = extract_ms_theory(path, int(f["n"] or 12))
             rows = c.execute(
-                "SELECT uid, qnum, ms_segs FROM questions WHERE file=? AND category='lin'", (f["file"],)
+                "SELECT uid, qnum, ms_segs FROM questions WHERE file=?", (f["file"],)
             ).fetchall()
             for r in rows:
                 total += 1
@@ -42,5 +47,6 @@ def rebuild() -> tuple[int, int]:
 
 
 if __name__ == "__main__":
-    total, changed = rebuild()
+    cats = tuple(sys.argv[1:]) or None
+    total, changed = rebuild(cats)
     print(f"re-cut {changed} of {total} question crops")
