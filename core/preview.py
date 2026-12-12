@@ -79,6 +79,7 @@ def run_build(settings: dict, log=print, progress=None):
         show_also=s["show_also"], divider_pages=s["dividers"], qr_mode=s["qr_mode"], qr_base_url=s["qr_url"],
         require_ms=s["require_ms"], drop_removed=s["drop_removed"], name_suffix=s["name_suffix"],
         cover_image=cover_bytes(s.get("cover_category") or s["category"]) if s.get("use_cover_image") else None,
+        ms_cover_image=cover_bytes(s["ms_cover_category"]) if s.get("ms_cover_category") else None,
         grouping=s.get("grouping") or "topics",       # booklets from before groupings: every topic a chapter
         chapter_years=s.get("chapter_years"),
         only=s.get("only"))                           # hand-picked short booklet: just these questions         # chapters with their own years (e.g. Electrolysis 2016-2026)

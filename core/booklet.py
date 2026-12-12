@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
+import re
 from pathlib import Path
 
 import pymupdf
@@ -18,6 +20,50 @@ BRAND = BRAND_RGB
 LIGHT = (0.90, 0.96, 0.985)
 GREY = (0.40, 0.40, 0.40)
 DARK = (0.12, 0.12, 0.12)
+
+CHROME_PATTERNS = (
+    r"Some questions must be answered with a cross in a box",
+    r"DO NOT WRITE IN THIS AREA",
+    r"\*[A-Z]\d{5}[A-Z]\d+\*",
+)
+
+
+def audit_question_headers(qs):
+    """A build stops rather than print a raw session code ("j 2022") in a question header."""
+    bad = [q["uid"] for q in qs if str(q.get("session") or "") not in SESSION_NAMES]
+    if bad:
+        raise ValueError("Session code has no display name for: " + ", ".join(bad[:8]))
+
+
+def audit_ms_crops(qs):
+    """A mark-scheme crop must not contain another question's total or leading question number."""
+    for q in qs:
+        if not (q.get("ms_segs") and q.get("ms_src")):
+            continue
+        doc = pymupdf.open(local_path(q["ms_src"]))
+        try:
+            chunks = [doc[p].get_text(clip=pymupdf.Rect(x0, y0, x1, y1))
+                      for p, x0, y0, x1, y1 in q["ms_segs"]]
+        finally:
+            doc.close()
+        text = "\n".join(chunks)
+        for m in re.findall(r"Total for Question\s+(\d+)", text):
+            if int(m) != int(q["qnum"]):
+                raise ValueError(f"{q['uid']}: mark-scheme crop contains 'Total for Question {m}'")
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if lines:
+            lead = re.match(r"^\*?(\d{1,2})\b", lines[0])
+            if lead and int(lead.group(1)) != int(q["qnum"]):
+                raise ValueError(f"{q['uid']}: mark-scheme crop starts with Q{lead.group(1)}")
+
+
+def audit_qp_chrome(doc):
+    """No Pearson rubric, margin strip or barcode may survive into the finished question paper."""
+    for page in doc:
+        text = page.get_text()
+        for pattern in CHROME_PATTERNS:
+            if re.search(pattern, text):
+                raise ValueError(f"Pearson page furniture survived on page {page.number + 1}: {pattern}")
 
 
 # ---------------------------------------------------------------- selection
@@ -385,13 +431,17 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
           new_page_per_topic=True, title="IGCSE Physics 0625", out_dir: Path = OUTPUT,
           name_suffix="", with_cover=False, per_topic_numbers=True, show_also=True,
           divider_pages=True, qr_mode="off", qr_base_url="", require_ms=True, drop_removed=True,
-          cover_image: bytes | None = None, grouping: str | None = None, chapter_years: dict | None = None,
+          cover_image: bytes | None = None, ms_cover_image: bytes | None = None,
+          grouping: str | None = None, chapter_years: dict | None = None,
           only: list | None = None):
     """Returns (questions pdf, mark scheme pdf, stats). stats["pages"] / stats["ms_pages"]: question id ->
     [first page, last page] (0-based, in the finished files), used by the Review step's booklet preview."""
     if cover_image:                                   # print-ready: every cover picture goes in as CMYK
         from .cmyk import to_cmyk_jpeg
         cover_image = to_cmyk_jpeg(cover_image)
+    if ms_cover_image:
+        from .cmyk import to_cmyk_jpeg
+        ms_cover_image = to_cmyk_jpeg(ms_cover_image)
     with_cover = with_cover or bool(cover_image)
     author, wm_text = (author or "").strip(), (wm_text or "").strip()
     g = grp.get(grouping or "topics")
@@ -400,6 +450,9 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
                 only=set(only) if only else None)
     if not qs:
         raise ValueError("No questions match these settings.")
+    audit_question_headers(qs)
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        audit_ms_crops(qs)
     if qr_mode == "link" and not qr_base_url.strip():
         raise ValueError("Enter the web address where you will upload the mark-scheme images.")
     units = g.unit_of
@@ -487,6 +540,8 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
         cover(doc, A4, title, "Classified Past Paper Questions", author, kind_line, len(qs), yrs, cover_image)
     _set_toc_and_running(doc, entries, offset, running, with_cover)
     decorate(doc, author, f"{title} • Classified {paper_word}", wm_text, wm_opacity, skip_first=with_cover)
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        audit_qp_chrome(doc)
     doc.save(str(qp_path), garbage=3, deflate=True)
     doc.close()
 
@@ -536,7 +591,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
     mpages = {u: [a + offset, b + offset] for u, (a, b) in mpages.items()}
     if with_cover:
         cover(doc, ms_rect, title, "Mark Scheme — Classified Questions", author, kind_line, len(qs), yrs,
-              cover_image)
+              ms_cover_image or cover_image)
     _set_toc_and_running(doc, entries, offset, running, with_cover)
     decorate(doc, author, f"{title} • Mark Scheme", wm_text, wm_opacity, skip_first=with_cover)
     doc.save(str(ms_path), garbage=3, deflate=True)

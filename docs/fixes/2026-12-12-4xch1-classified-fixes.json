@@ -1,0 +1,50 @@
+{
+  "4ch1_2cr_s25_qp_q05": {
+    "topic": "Metallic bonding",
+    "also_topics": ["Ionic bonding", "Extraction and uses of metals"]
+  },
+  "4ch1_1cr_s20_qp_q09": {
+    "topic": "Covalent bonding",
+    "also_topics": ["Acids, bases and salt preparations"]
+  },
+  "4ch1_1cr_s22_qp_q10": {
+    "also_topics": ["Ionic bonding", "Covalent bonding"]
+  },
+  "4ch1_2c_s25_qp_q03": {
+    "topic": "Ionic bonding",
+    "also_topics": ["Atomic structure"]
+  },
+  "4ch1_1c_s24_qp_q04": {
+    "topic": "Ionic bonding",
+    "also_topics": ["Chemical formulae, equations and calculations"]
+  },
+  "4ch1_2cr_s20_qp_q01": {
+    "topic": "Elements, compounds and mixtures",
+    "also_topics": []
+  },
+  "4ch1_2c_w21_qp_q03": {
+    "also_topics": []
+  },
+  "4ch1_1c_j22_qp_q03": {
+    "also_topics": []
+  },
+  "4ch1_1c_s25_qp_q04": {
+    "also_topics": ["Chemical formulae, equations and calculations"]
+  },
+  "4ch1_2c_s19_qp_q07": {
+    "also_topics": []
+  },
+  "4ch1_2c_s21_qp_q07": {
+    "also_topics": ["Chemical formulae, equations and calculations"]
+  },
+  "4ch1_2cr_s25_qp_q06": {
+    "also_topics": ["Acids, alkalis and titrations", "Acids, bases and salt preparations"]
+  },
+  "4ch1_1c_w21_qp_q07": {
+    "also_topics": ["Covalent bonding", "Gases in the atmosphere"]
+  },
+  "4ch1_1cr_s24_qp_q09": {
+    "topic": "Ionic bonding",
+    "also_topics": ["Covalent bonding", "The Periodic Table"]
+  }
+}

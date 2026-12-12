@@ -265,9 +265,9 @@ elif SUBJECT == "chem_edexcel_igcse_modular":
     # 4CH1 but split into Part 1 / Part 2 of each of the four chemistry areas (see the specification, pages 9-10).
     # Category "lin" holds 4CH1 linear papers borrowed as a question source (there are almost no 4XCH1 papers yet).
     SYLLABUS = "4XCH1"
-    SESSION_CODES = {"s": "Jun", "w": "Nov"}
-    SESSION_NAMES = {"s": "May/June", "w": "November"}
-    SESSION_ORDER = {"s": 0, "w": 1}
+    SESSION_CODES = {"j": "Jan", "s": "Jun", "w": "Nov"}
+    SESSION_NAMES = {"j": "January", "s": "May/June", "w": "November"}
+    SESSION_ORDER = {"j": 0, "s": 1, "w": 2}
     CATEGORIES = ["u1", "u2", "lin"]
     CATEGORY_LABELS = {
         "u1": "Unit 1 (4WCH1/1C) Principles, Inorganic, Physical & Organic — Part 1",

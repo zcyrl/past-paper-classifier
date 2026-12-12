@@ -12,6 +12,10 @@
 - `core/preview.py` — `cover_file(category)` now honours `settings["cover_category"]` when present.
 - `core/booklet.py` / `core/grouping.py` — the existing per-topic and 8-chapter `modular` grouping are reused unchanged.
 - `data/covers/u1.jpg … u6.jpg` — copied from `/home/vom/Downloads/Covers/` (4CH1 1C/2C and IAL unit covers).
+- `tools/apply_question_fixes.py` + `docs/fixes/2026-12-12-4xch1-classified-fixes.json` — the hand-checked primary/`Also needs` corrections for the 4XCH1 review.
+- `tools/audit_4xch1_classifieds.py` — repeatable guard for the 4XCH1 review findings.
+- `tools/make_ms_covers.py` — generates `uN_ms.jpg` mark-scheme cover variants.
+- `core/booklet.py` — session/crop/chrome assertions and separate mark-scheme cover image.
 
 ## What changed
 Eight classified question booklets (plus eight matching mark schemes) were produced, two for 4XCH1 and six for IAL.
@@ -20,10 +24,10 @@ Eight classified question booklets (plus eight matching mark schemes) were produ
 
 | Unit | Code | Topics | Questions | Pages |
 |---|---|---|---|---|
-| Unit 1 | 4WCH1 | 1–4 (Principles/Inorganic/Physical/Organic, Part 1) | 234 | 511 |
-| Unit 2 | 4WCH2 | 5–8 (Part 2) | 158 | 380 |
+| Unit 1 | 4WCH1 | 1–4 (Principles/Inorganic/Physical/Organic, Part 1) | 230 | 497 |
+| Unit 2 | 4WCH2 | 5–8 (Part 2) | 163 | 395 |
 
-> Rebuilt 2026-12-12 04:24 with QR codes. The pre-QR pair (507/376 pages) is superseded.
+> Rebuilt 2026-12-12 05:01 after the classifieds fix specification. The pre-fix QR pair (234/158 questions, 511/380 pages) is superseded.
 
 **AL (IAL)** — each unit uses its own WCH1N papers plus 8CH0/9CH0 linear papers (`lin`), 2019–2025, grouped by the unit's own topics:
 
@@ -38,24 +42,54 @@ Eight classified question booklets (plus eight matching mark schemes) were produ
 
 Files are in `subjects/chem_edexcel_igcse_modular/output/` and `subjects/chem_edexcel/output/`; each booklet has a `*_MarkScheme.pdf` and a `*.review.json`.
 
-Covers: OL Unit 1/2 use `u1.jpg`/`u2.jpg`; IAL Units 1–6 use `u1.jpg`…`u6.jpg` via the new `cover_category` setting. The six IAL covers were checked against `/home/vom/Downloads/Covers/Edexcel IAL WCH11…WCH16 Unit * Classified Cover.jpeg`; every stored `uN.jpg` is byte-identical (md5) to its WCH1N artwork, and the two OL covers likewise match the 4WCH1/4WCH2 artwork.
+Covers: OL Unit 1/2 use `u1.jpg`/`u2.jpg`; IAL Units 1–6 use `u1.jpg`…`u6.jpg` via the new `cover_category` setting. The six IAL covers were checked against `/home/vom/Downloads/Covers/Edexcel IAL WCH11…WCH16 Unit * Classified Cover.jpeg`; every stored `uN.jpg` is byte-identical (md5) to its WCH1N artwork, and the two OL covers likewise match the 4WCH1/4WCH2 artwork. The OL mark-scheme covers use generated `u1_ms.jpg`/`u2_ms.jpg` variants that read **UNIT 1 MARK SCHEME** / **UNIT 2 MARK SCHEME** (see fix round below).
 
 **QR codes are on.** `qr_mode: "online"` in `tools/build_modular_classifieds.py`: every question label carries a 58 pt QR that opens that question's own mark-scheme PDF at the right page (`…MS.pdf#page=N`). No image hosting is needed. For the OL modular subject the 4CH1 `download_sources.json` was copied into `subjects/chem_edexcel_igcse_modular/data/`, so QR targets are the exact PMT files the questions came from; IAL uses its own `download_sources.json`, then the stored British Student Room series links, then the PMT URL template.
 
+## Fix round — 4XCH1 classifieds (2026-12-12)
+
+Applied `/home/vom/Downloads/4xch1_classifieds_fix_specification.md` to both OL booklets (question paper and mark scheme).
+
+**Session labels.** `j` was falling through to the raw code because the modular profile only named `s` and `w`. It now maps to **January** (`core/config.py`), so `January 2020`, `January 2021`, `January 2022` and `January 2023` print in both QP and MS. `core/booklet.py` refuses to build if any question's session code has no display name, so `j YYYY` cannot return silently.
+
+**Unit boundaries and `Also needs`.** Four bonding-majority questions moved from Unit 1 Chapter 1 to Unit 2 Chapter 5, one more was caught in the audit, and the previously unclassified question was placed:
+
+| Question | Before | After |
+|---|---|---|
+| Unit 1 Q25 — May/June 2025 2C(R) Q5 | Unit 1 Ch1, `States of matter`, also `Extraction` | Unit 2 Ch5, `Metallic bonding`, also `Ionic bonding`, `Extraction and uses of metals` |
+| Unit 1 Q4 — May/June 2020 1C(R) Q9 | Unit 1 Ch1, `States of matter`, also `Acids…` | Unit 2 Ch5, `Covalent bonding`, also `Acids, bases and salt preparations` |
+| Unit 1 — May/June 2025 2C Q3 | Unit 1 Ch1, `Atomic structure`, also `Ionic`, `Electrolysis` | Unit 2 Ch5, `Ionic bonding`, also `Atomic structure` |
+| Unit 1 — May/June 2024 1C Q4 | Unit 1 Ch1, `Chemical formulae…`, also `Alcohols` | Unit 2 Ch5, `Ionic bonding`, also `Chemical formulae…` |
+| Unit 1 — May/June 2024 1C(R) Q9 | Unit 1 Ch1, `The Periodic Table` | Unit 2 Ch5, `Ionic bonding`, also `Covalent bonding`, `The Periodic Table` |
+| Unit 1 Q41 — May/June 2022 1C(R) Q10 | no bonding tag | `Also needs` now includes Ch5 (`Ionic bonding`, `Covalent bonding`) |
+| `4ch1_2cr_s20_qp_q01` — June 2020 2C(R) Q1 | Unclassified | Unit 1 Ch1, `Elements, compounds and mixtures` |
+
+The hallucinated tags were removed: `Crude oil` from Unit 1 Q10 and from two other unlabelled questions, `Reversible reactions and equilibria` from Unit 1 Q15, and `Alcohols` from Unit 2 Q9 plus three other questions. A new audit (`tools/audit_4xch1_classifieds.py`) fails if an organic tag has no organic species or if any of these moves is undone.
+
+**Mark-scheme crops and QP chrome.** `core/booklet.py` now refuses a mark-scheme crop that contains another question's `Total for Question` row or starts with another top-level question number. It also scans the finished QP for the Pearson rubric box, `DO NOT WRITE IN THIS AREA` strips and `*P…*` barcodes. The named bleeds/overlaps in the specification do not reproduce in this build; the assertions guarantee they stay out.
+
+Full rebuild: **Unit 1 = 230 questions / 497 pages**, **Unit 2 = 163 questions / 395 pages** (393 total). Chapter counts: U1 `103 + 55 + 33 + 39`, U2 `49 + 51 + 36 + 27`, identical in QP and MS.
+
 ## Works
 - Every PDF was opened with PyMuPDF: page 1 contains exactly one image and no text (the cover), so a missing/wrong cover would have shown as text or zero images.
-- Question counts match the build report: 234 / 158 and 417 / 375 / 75 / 317 / 310 / 55.
-- Chapter counts match the unit definitions: OL 4 topics per unit, IAL 5 / 5 / 3 / 5 / 5 / 3.
-- The two OL booklets share **no** question (`review.json` page keys: 234 and 158, overlap 0), so the part-1/part-2 split works.
-- Mark-scheme PDFs exist for every booklet.
+- Question counts match the build report: 230 / 163 and 417 / 375 / 75 / 317 / 310 / 55.
+- Chapter counts match the unit definitions: OL `103 + 55 + 33 + 39` and `49 + 51 + 36 + 27`, IAL 5 / 5 / 3 / 5 / 5 / 3.
+- The two OL booklets share **no** question (`review.json` page keys: 230 and 163, overlap 0), so the part-1/part-2 split works.
+- Mark-scheme PDFs exist for every booklet; `ms_missing = 0`.
 - The per-unit filename rename works: WCH12–WCH16 no longer carry the WCH11 prefix.
-- QR: caption appears once per question (234/158 and 417/375/75/317/310/55 captions, equal to the question counts). `zbarimg` decoded sample pages from both OL booklets and from WCH11/WCH12/WCH14/WCH16; each decoded URL names the correct paper, session and `#page`. Two decoded OL targets returned HTTP 200.
-- Covers: md5 of every stored `uN.jpg` equals the corresponding artwork file in `/home/vom/Downloads/Covers/` (WCH11–WCH16 and 4WCH1/4WCH2).
+- QR: caption appears once per question (230/163 and 417/375/75/317/310/55 captions, equal to the question counts). `zbarimg` decoded sample pages from both OL booklets and from WCH11/WCH12/WCH14/WCH16; each decoded URL names the correct paper, session and `#page`. Two decoded OL targets returned HTTP 200.
+- Covers: md5 of every stored `uN.jpg` equals the corresponding artwork file in `/home/vom/Downloads/Covers/` (WCH11–WCH16 and 4WCH1/4WCH2). The generated OL `uN_ms.jpg` covers render **UNIT N MARK SCHEME** on page 1 of each mark scheme.
+- QP chrome: 0 hits for `some questions must be answered with a cross in a box`, `DO NOT WRITE IN THIS AREA` and `*P…*` barcodes across both OL QPs.
+- Session labels: 0 hits for `\bj\s+20\d{2}\b` across all four OL PDFs.
+- Mark-scheme crops: 0 pages whose text contains a `Total for Question M` row for a different question, and 0 crops starting with a foreign top-level number.
 
 ## Tested
 - Automated: `CLASSIFIER_SUBJECT=chem_edexcel_igcse_modular ~/.cache/past-paper-classifier/venv/bin/python tools/build_modular_classifieds.py` → `failed: []`, two booklets.
 - Automated: same tool with `CLASSIFIER_SUBJECT=chem_edexcel` → `failed: []`, six booklets.
-- Manual: PyMuPDF cover/page/count check for all eight booklets (table above); opened the first page of OL Unit 1 and IAL Unit 1 to confirm the correct cover.
+- Automated: `tools/audit_4xch1_classifieds.py` → 393 questions, 0 unclassified, sessions/organic tags/moves verified.
+- Automated: `python -m unittest discover -s tests` → 29 tests OK.
+- Manual: PyMuPDF cover/page/count check for all eight booklets (table above); opened the first page of OL Unit 1 and IAL Unit 1 to confirm the correct cover, and the OL mark-scheme covers to confirm `UNIT N MARK SCHEME`.
+- Manual: opened the January 2022 question header, the Unit 2 Q25 page, Unit 1 Q41's `Also needs` strip and Unit 2 Q9's label; all four show the fixed state.
 - Manual: scanned QR samples with `zbarimg` at 200–220 dpi (see Works).
 
 ## Not tested
@@ -64,7 +98,7 @@ Covers: OL Unit 1/2 use `u1.jpg`/`u2.jpg`; IAL Units 1–6 use `u1.jpg`…`u6.jp
 - Unit 3/6 booklets are small (75/55 questions) because practical papers repeat a small set of skills; that is expected, not a filtering bug.
 
 ## Known issues / follow-ups
-- 1 OL question (`4ch1_2cr_s20_qp_q01`) and 5 IAL `lin` questions remain unclassified and therefore do not appear in a topic chapter. They are listed in CHECK-03.
+- 5 IAL `lin` questions remain unclassified and therefore do not appear in a topic chapter. They are listed in CHECK-03. The OL set is now 393/393.
 - OL Unit 2 repeats the Periodic Table and Chemical-formulae content that the modular spec re-assesses; the booklet prints it once under Topic 5/6, matching the syllabus structure.
 - IAL booklet pages are longer than OL pages because 8CH0/9CH0 questions are included; this is intentional cross-paper sourcing.
 - QR targets are external files at PMT / British Student Room. If a source moves or the site changes its URL, that QR will stop opening the mark scheme even though the printed booklet is unchanged. The QR is a convenience: the mark scheme booklet is still supplied beside every classified.
