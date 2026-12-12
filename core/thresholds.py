@@ -180,6 +180,11 @@ def _category_for_component(year: int, comp: str) -> str | None:
         if not m:
             return None
         return (f"p{m.group(2)}" if m.group(1) == "9CH0" else f"as{m.group(2)}")
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        m = re.fullmatch(r"U([12])", comp)
+        if m:
+            return f"u{m.group(1)}"
+        return "lin" if comp[:1].isdigit() else None
     if not comp or not comp[0].isdigit():
         return None
     pnum = int(comp[0])
@@ -727,6 +732,13 @@ def download_thresholds(years, sessions=("m", "s", "w"), log=print, progress=Non
         # per-paper notional boundaries to parse: questions are rated from marks and command words alone.
         prog(1.0, "done")
         log("Edexcel 4CH1 has no per-paper grade boundaries to load; difficulty uses marks and command words.")
+        return {"downloaded": [], "cached": [], "missing": [], "components": 0}
+
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        # 4XCH1 is new (first examination June 2025) and Pearson publishes per-unit, not per-paper boundaries.
+        prog(1.0, "done")
+        log("Edexcel 4XCH1 (Modular) has no per-paper grade boundaries to load; difficulty uses marks and "
+            "command words.")
         return {"downloaded": [], "cached": [], "missing": [], "components": 0}
 
     # First index any local PDFs already on disk

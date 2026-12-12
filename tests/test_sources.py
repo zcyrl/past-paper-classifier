@@ -32,6 +32,12 @@ CASES = {
         ("Mathematics_A_Paper_1H_MS.pdf", "w", 2025, "4ma1_1h_w25_ms.pdf"),
         ("International-GCSE-in-Mathematics-SAMsA.pdf", "s", 2026, None),           # sample papers
     ],
+    "chem_edexcel_igcse_modular": [
+        ("4wch1-01-que-20250610.pdf", "s", 2025, "4wch1_s25_qp.pdf"),             # Pearson unit paper
+        ("4wch2-1c-rms-20251112.pdf", "w", 2025, "4wch2_w25_ms.pdf"),
+        ("Chemistry_U2_QP.pdf", "w", 2025, "4wch2_w25_qp.pdf"),                    # descriptive name
+        ("Chemistry_U1A_QP.pdf", "w", 2025, None),                                 # other time-zone paper
+    ],
     "chem_edexcel": [
         ("wch11-01-que-20240111.pdf", "j", 2024, "wch11_j24_qp.pdf"),
         ("Chemistry_U1_QP.pdf", "w", 2025, "wch11_w25_qp.pdf"),

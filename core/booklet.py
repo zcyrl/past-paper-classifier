@@ -172,7 +172,11 @@ def source_line(q) -> str:
     """Where a question comes from, spelled out: 'May/June 2023  |  Paper 4  |  Variant 2  |  Question 3'."""
     ses = SESSION_NAMES.get(q["session"], q["session"])
     comp = str(q.get("component") or "")
-    if SUBJECT in ("maths", "chem_edexcel_igcse"):           # 4MA1: 1H, 2F, 1HR ...  4CH1: 1C, 2CR ...
+    if SUBJECT == "chem_edexcel_igcse_modular" and comp.startswith("U"):
+        parts = [f"{ses} {q['year']}", f"Unit {comp[1:]}"]   # 4XCH1 unit paper: U1 / U2
+    elif SUBJECT in ("maths", "chem_edexcel_igcse") or (
+            SUBJECT == "chem_edexcel_igcse_modular" and comp[:1].isdigit()):
+        # 4MA1: 1H, 2F, 1HR ...  4CH1: 1C, 2CR ...  4XCH1 borrowed 4CH1 paper: 1C, 2C
         paper = comp.rstrip("R") or "?"
         parts = [f"{ses} {q['year']}", f"Paper {paper}" + (" (R paper)" if comp.endswith("R") else "")]
     else:                                                     # Cambridge: component 42 = paper 4, variant 2

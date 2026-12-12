@@ -18,7 +18,7 @@ _Last reviewed: 2026-12-09._
 | | |
 |---|---|
 | Files | `studio.py`, `static/studio/index.html`, `static/studio/studio.css`, `static/studio/studio.js` (`renderShell`, `renderHub`) |
-| Works | Home screen lists all 11 subjects grouped by board + level, with counts. Rail, light/dark/auto theme. |
+| Works | Home screen lists all 12 subjects grouped by board + level, with counts. Rail, light/dark/auto theme. |
 | Auto | Server answers `/`, `/api/hub`, CSS, JS and fonts. JS parses (`node --check`). Open fonts exist on disk and stay in the font stacks. |
 | Not tested | Inside the PyQt6 window (only checked in Chromium). Windows/macOS rendering. Narrow screens below 820 px. |
 | Fixes | [2026-12-09 keep scroll position on redraw](updates/2026-12-09-keep-scroll-on-select.md) (topic lists no longer jump to the top) |
@@ -42,6 +42,17 @@ _Last reviewed: 2026-12-09._
 | Auto | Compiles. `sources.json` valid for every subject. |
 | Not tested | **0625, 9701, 0580, 4MA1: no papers in this folder**, so cutting has not been run on them in this version. Download sites can change their links at any time. |
 | Known issues | 14 of 17 flagged Edexcel papers still need a manual fix: see `manual_review/report.md` (missing mark-scheme matches for YCH11, questions with no topic for 9CH0/8CH0). |
+
+## Edexcel Chemistry: linear and modular routes
+| | |
+|---|---|
+| Files | `core/subjects.py` (four Edexcel chemistry subjects), `core/config.py`, `core/edexcel_chem_igcse_modular_papers.py`, `core/edexcel_chem_papers.py`, `core/subject_algo.py` (`ChemEdexcelIGCSEModularAnalyzer`, `ANALYZERS`), `core/preview.py` (`cover_category`), `tools/build_modular_classifieds.py`, `subjects/chem_edexcel_igcse_modular/{topics,sources}.json` |
+| Routes | `chem_edexcel_igcse` 4CH1 linear · `chem_edexcel_igcse_modular` 4XCH1 (port 8512) · `chem_edexcel` IAL YCH11 (already modular) · `chem_edexcel_linear` 9CH0/8CH0. Labels now say “(Linear)” / “(Modular)”. |
+| Works | 4XCH1: 42 papers, 393 questions, 392 classified; `tools/eval_topics.py tests/data_4ch1_topic_labels.json` 372/393 = 94.7 %. IAL: 47 `lin` papers / 415 questions, 5 unclassified; DB 1,973 questions. Two 4XCH1 booklets (234 / 158 questions) and six IAL unit booklets (WCH11–WCH16) built with covers. |
+| Auto | 29 tests. `topics.json`/`sources.json` load for every subject. |
+| Not tested | No browser click-through of the modular subject after the last config edit; `lin` was checked through the DB, not by clicking “Linear” in Review. |
+| Gotcha | A new subject key needs its analyzer registered in `core/subject_algo.py:ANALYZERS`; otherwise it silently uses `BaseAnalyzer` (4XCH1 fell from 94.7 % to 84.0 % that way). |
+| Reports | [subjects](updates/2026-12-12-CHECK-01-subjects.md) · [classifieds](updates/2026-12-12-CHECK-02-classifieds.md) · [notes](updates/2026-12-12-CHECK-03-notes.md) |
 
 ## 2. Topics and chapter groupings
 | | |

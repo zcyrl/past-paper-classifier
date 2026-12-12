@@ -37,7 +37,8 @@ from core import extract_service
 STATIC = HERE / "static"
 STUDIO_DIR = STATIC / "studio"
 FONTS = STATIC / "fonts"
-ORDER = ["physics", "chem_o", "chem_edexcel_igcse", "bio_o", "bio_a", "chem_a", "chem_edexcel", "chem_edexcel_linear", "psych_a", "maths_cie", "maths"]
+ORDER = ["physics", "chem_o", "chem_edexcel_igcse", "chem_edexcel_igcse_modular", "bio_o", "bio_a", "chem_a",
+         "chem_edexcel", "chem_edexcel_linear", "psych_a", "maths_cie", "maths"]
 WORKER_PORTS = {k: 18501 + i for i, k in enumerate(ORDER)}
 
 # Subject accent spine colors (consistent with Cambridge Folio & Prepress Darkroom)
@@ -50,6 +51,7 @@ SPINES = {
     "chem_edexcel": "#2A6B84",
     "chem_edexcel_linear": "#1E5670",
     "chem_edexcel_igcse": "#16707A",
+    "chem_edexcel_igcse_modular": "#1A7F8C",
     "psych_a": "#7B3F8C",
     "maths_cie": "#B56A1B",
     "maths": "#8C5A2B",

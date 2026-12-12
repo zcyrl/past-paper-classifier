@@ -18,6 +18,8 @@ import re
 from pathlib import Path
 
 NAME_RE = re.compile(r"^wch1([1-6])_([jsw])(\d{2})_(qp|ms)\.pdf$", re.I)
+# Borrowed GCE linear papers (category "lin"): 9CH0/01 and AS 8CH0/01-02, June only, 2016-2018.
+NAME_RE_LIN = re.compile(r"^(8ch0|9ch0)_([123])_(s)(\d{2})_(qp|ms)\.pdf$", re.I)
 SES_WORD = {"j": "Jan", "s": "Jun", "w": "Oct"}
 SES_MONTH = {"j": "January", "s": "June", "w": "October"}
 
@@ -45,7 +47,25 @@ def canonical(unit: int, ses: str, year: int, kind: str) -> str:
 
 
 def parse_name_edexcel_chem(name: str) -> dict | None:
-    m = NAME_RE.match(Path(name).name)
+    base = Path(name).name
+    m_lin = NAME_RE_LIN.match(base)
+    if m_lin:
+        syl, paper, ses, yy, kind = m_lin.groups()
+        year, ses = 2000 + int(yy), ses.lower()
+        comp = f"{syl.upper()}/0{paper}"
+        return {
+            "file": base.lower(),
+            "syllabus": syl.upper(),
+            "session": ses,
+            "year": year,
+            "kind": kind.lower(),
+            "paper": int(paper),
+            "variant": 1,
+            "component": comp,
+            "code": f"{syl.upper()}/0{paper} {SES_WORD[ses]} {year}",
+            "category": "lin",
+        }
+    m = NAME_RE.match(base)
     if not m:
         return None
     unit_s, ses, yy, kind = m.groups()
@@ -188,7 +208,7 @@ def normalise_folder_edexcel_chem(dest: Path):
         cache = {}
     changed = False
     for p in sorted(dest.rglob("*.pdf")):
-        if NAME_RE.match(p.name):
+        if NAME_RE.match(p.name) or NAME_RE_LIN.match(p.name):
             if p.name != p.name.lower():
                 p.rename(p.with_name(p.name.lower()))
             continue
@@ -215,4 +235,5 @@ def normalise_folder_edexcel_chem(dest: Path):
 
 
 def unrecognised_edexcel_chem(dest: Path) -> list:
-    return [p.name for p in sorted(dest.rglob("*.pdf")) if not NAME_RE.match(p.name)]
+    return [p.name for p in sorted(dest.rglob("*.pdf"))
+            if not (NAME_RE.match(p.name) or NAME_RE_LIN.match(p.name))]

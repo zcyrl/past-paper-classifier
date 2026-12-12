@@ -164,13 +164,15 @@ with st.container(border=True):
     tmap = T.load_hardness_map()
     th_busy = bool(jobs.get("thresholds") and jobs.get("thresholds").running)
     re_busy = bool(jobs.get("reanalyze") and jobs.get("reanalyze").running)
-    board_word = "Edexcel" if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse") else "Cambridge"
+    board_word = "Edexcel" if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse",
+                                          "chem_edexcel_igcse_modular") else "Cambridge"
 
     with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
         btn_label = ("Load official Edexcel 4MA1 boundaries" if SUBJECT == "maths"
                      else f"Download Edexcel IAL grade boundaries ({years[0]}–{years[1]})" if SUBJECT == "chem_edexcel"
                      else f"Download Edexcel 9CH0 grade boundaries ({years[0]}–{years[1]})" if SUBJECT == "chem_edexcel_linear"
                      else "Edexcel 4CH1 grade boundaries (not per paper)" if SUBJECT == "chem_edexcel_igcse"
+                     else "Edexcel 4XCH1 grade boundaries (not per paper)" if SUBJECT == "chem_edexcel_igcse_modular"
                      else f"Download {board_word} grade thresholds ({years[0]}–{years[1]})")
         if st.button(btn_label, icon=":material/analytics:", disabled=th_busy, key="ts_dl_gt",
                      help="Downloads official grade threshold PDFs for every exam series in your year range so "

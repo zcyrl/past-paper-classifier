@@ -2784,6 +2784,21 @@ class ChemEdexcelIGCSEAnalyzer(BaseAnalyzer):
         return {t: 0.4 * whole.get(t, 0.0) + 0.6 * w_top * vote.get(t, 0.0) / v_top for t in whole}
 
 
+class ChemEdexcelIGCSEModularAnalyzer(ChemEdexcelIGCSEAnalyzer):
+    """Analyzer for the modular 4XCH1 route: the same 182 statements as 4CH1, split into Unit 1 / Unit 2.
+
+    The 4CH1 rules that were locked to Paper 2C are not meaningful here - each modular unit paper takes
+    both the first and the second part of the four chemistry areas - so the paper locks are dropped
+    rather than inventing modular equivalents.
+    """
+
+    subject_key = "chem_edexcel_igcse_modular"
+
+    def _init_domain_rules(self):
+        super()._init_domain_rules()
+        self.domain_rules = [(rx, target, boost, None) for rx, target, boost, _cats in self.domain_rules]
+
+
 # ---------------------------------------------------------------- Factory
 ANALYZERS: dict[str, type[BaseAnalyzer]] = {
     "physics": PhysicsAnalyzer,
@@ -2793,6 +2808,7 @@ ANALYZERS: dict[str, type[BaseAnalyzer]] = {
     "chem_edexcel": ChemEdexcelAnalyzer,
     "chem_edexcel_linear": ChemEdexcelLinearAnalyzer,
     "chem_edexcel_igcse": ChemEdexcelIGCSEAnalyzer,
+    "chem_edexcel_igcse_modular": ChemEdexcelIGCSEModularAnalyzer,
     "bio_a": BioAAnalyzer,
     "psych_a": PsychAAnalyzer,
     "maths_cie": MathsCIEAnalyzer,

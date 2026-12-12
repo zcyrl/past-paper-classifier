@@ -25,13 +25,23 @@ SUBJECTS = {
         "url": "https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-chemistry-0620/",
     },
     "chem_edexcel_igcse": {
-        "code": "4CH1", "name": "Chemistry", "board": "Edexcel", "level": "International GCSE",
+        "code": "4CH1", "name": "Chemistry", "board": "Edexcel", "level": "International GCSE (Linear)",
         "port": 8511, "folder": "subjects/chem_edexcel_igcse", "icon": "flask",
         "papacambridge": "https://www.physicsandmathstutor.com/past-papers/gcse-chemistry/edexcel-igcse-paper-1/",
         "syllabus": "syllabuses/4CH1_edexcel_igcse_chemistry_specification.pdf", "syllabus_years": "Issue 3 (2024)",
         "url": "https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses/"
                "international-gcse-chemistry-2017.html",
         "pair": "chem_o",             # Edexcel equivalent of Cambridge 0620, shown next to it
+    },
+    "chem_edexcel_igcse_modular": {
+        "code": "4XCH1", "name": "Chemistry", "board": "Edexcel", "level": "International GCSE (Modular)",
+        "port": 8512, "folder": "subjects/chem_edexcel_igcse_modular", "icon": "flask",
+        # June and November only, two units (4WCH1 / 4WCH2). First examined June 2025.
+        "papacambridge": "https://britishstudentroom.com/past-papers/edexcel-igcse/chemistry/",
+        "syllabus": "syllabuses/4XCH1_edexcel_igcse_chemistry_modular_specification.pdf",
+        "syllabus_years": "Issue 2 (2024)",
+        "url": "https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses.html",
+        "pair": "chem_o",             # Edexcel equivalent of Cambridge 0620 (modular route)
     },
     "bio_o": {
         "code": "0610", "name": "Biology", "board": "Cambridge", "level": "IGCSE",
@@ -57,7 +67,7 @@ SUBJECTS = {
                "cambridge-international-as-and-a-level-chemistry-9701/",
     },
     "chem_edexcel": {
-        "code": "YCH11", "name": "Chemistry", "board": "Edexcel", "level": "IAL (AS & A Level)",
+        "code": "YCH11", "name": "Chemistry", "board": "Edexcel", "level": "IAL (AS & A Level, Modular)",
         "port": 8509, "folder": "subjects/chem_edexcel", "icon": "flask",
         "papacambridge": "https://www.physicsandmathstutor.com/past-papers/a-level-chemistry/",
         "syllabus": "syllabuses/WCH11_edexcel_ial_chemistry_specification.pdf", "syllabus_years": "2018 (IAL)",
@@ -66,7 +76,7 @@ SUBJECTS = {
         "pair": "chem_a",             # Edexcel IAL equivalent of Cambridge 9701, shown next to it
     },
     "chem_edexcel_linear": {
-        "code": "9CH0", "name": "Chemistry", "board": "Edexcel", "level": "AS & A Level (9CH0 / 8CH0)",
+        "code": "9CH0", "name": "Chemistry", "board": "Edexcel", "level": "AS & A Level (Linear, 9CH0 / 8CH0)",
         "port": 8510, "folder": "subjects/chem_edexcel_linear", "icon": "flask",
         "papacambridge": "https://www.physicsandmathstutor.com/past-papers/a-level-chemistry/",
         "syllabus": "syllabuses/9CH0_edexcel_chemistry_linear_specification.pdf", "syllabus_years": "2015 (9CH0)",

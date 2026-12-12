@@ -44,6 +44,14 @@ elif SUBJECT == "chem_edexcel_igcse":
              "mark scheme and sorts it into the specification's sub-topics. Files already in the folder are "
              "skipped. You can also drop PDFs into the papers folder with any file name: each one is recognised "
              "from its cover page and renamed (for example `4ch1_1c_s24_qp.pdf`).")
+elif SUBJECT == "chem_edexcel_igcse_modular":
+    st.write("Downloads Edexcel International GCSE Chemistry (Modular) 4XCH1 question papers and mark schemes "
+             "(Unit 1 4WCH1 and Unit 2 4WCH2, June and November) from British Student Room, then cuts out every "
+             "question, matches its mark scheme and sorts it into the specification's sub-topics. The modular "
+             "qualification was first examined in June 2025, so there are almost no papers yet: 4CH1 linear "
+             "papers (category 'Borrowed from 4CH1') are used as a question source for the same topics. Files "
+             "already in the folder are skipped; any PDF dropped in is recognised from its cover page and "
+             "renamed (for example `4wch1_s25_qp.pdf`).")
 elif CIE_CATEGORIES:
     st.write("Downloads question papers and mark schemes for every variant of the papers you choose, then "
              "prepares them for booklets: every question is cut out, matched to its mark scheme and sorted into a "
@@ -122,6 +130,13 @@ elif SUBJECT == "chem_edexcel_igcse":
     odd = unrecognised_edexcel_chem_igcse(PAPERS)
     if odd:
         st.warning("These PDFs in the papers folder could not be recognised (not a 4CH1 paper?) and "
+                   "are ignored: " + ", ".join(odd))
+elif SUBJECT == "chem_edexcel_igcse_modular":
+    from core.edexcel_chem_igcse_modular_papers import unrecognised_edexcel_chem_igcse_modular
+    local_papers()                       # renames any newly dropped files
+    odd = unrecognised_edexcel_chem_igcse_modular(PAPERS)
+    if odd:
+        st.warning("These PDFs in the papers folder could not be recognised (not a 4XCH1 or 4CH1 paper?) and "
                    "are ignored: " + ", ".join(odd))
 busy = any(j.name in ("papers", "download", "process") or j.label.startswith("Getting papers")
                   for j in jobs.busy())

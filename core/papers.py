@@ -94,6 +94,11 @@ from .edexcel_chem_igcse_papers import (
     EDEXCEL_CHEM_IGCSE_SOURCES, parse_name_edexcel_chem_igcse, ms_name_for_edexcel_chem_igcse,
     wanted_files_edexcel_chem_igcse, normalise_folder_edexcel_chem_igcse, url_fields_edexcel_chem_igcse,
 )
+from .edexcel_chem_igcse_modular_papers import (
+    EDEXCEL_CHEM_IGCSE_MODULAR_SOURCES, parse_name_edexcel_chem_igcse_modular,
+    ms_name_for_edexcel_chem_igcse_modular, wanted_files_edexcel_chem_igcse_modular,
+    normalise_folder_edexcel_chem_igcse_modular, url_fields_edexcel_chem_igcse_modular,
+)
 
 
 # ---------------------------------------------------------------- Cambridge 0620 / 0610 / 9701 / 9700 / 9990 / 0580
@@ -212,6 +217,8 @@ elif SUBJECT == "chem_edexcel_linear":
     DEFAULT_SOURCES = EDEXCEL_CHEM_LINEAR_SOURCES
 elif SUBJECT == "chem_edexcel_igcse":
     DEFAULT_SOURCES = EDEXCEL_CHEM_IGCSE_SOURCES
+elif SUBJECT == "chem_edexcel_igcse_modular":
+    DEFAULT_SOURCES = EDEXCEL_CHEM_IGCSE_MODULAR_SOURCES
 elif SUBJECT in DEFAULT_SOURCES_CHEM:
     DEFAULT_SOURCES = DEFAULT_SOURCES_CHEM[SUBJECT]
 else:
@@ -227,6 +234,8 @@ def parse_name(name: str) -> dict | None:
         return parse_name_edexcel_chem_linear(name)
     if SUBJECT == "chem_edexcel_igcse":
         return parse_name_edexcel_chem_igcse(name)
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        return parse_name_edexcel_chem_igcse_modular(name)
     if SUBJECT in ("chem_o", "bio_o"):      # IGCSE 0620 / 0610 use the 0625 layout; only accept matching syllabus files
         meta = _phys_parse_name(name)
         return meta if meta and meta["syllabus"] == SYLLABUS else None
@@ -242,6 +251,8 @@ def ms_name_for(qp_file: str) -> str:
         return ms_name_for_edexcel_chem_linear(qp_file)
     if SUBJECT == "chem_edexcel_igcse":
         return ms_name_for_edexcel_chem_igcse(qp_file)
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        return ms_name_for_edexcel_chem_igcse_modular(qp_file)
     return _phys_ms_name_for(qp_file)
 
 
@@ -254,6 +265,8 @@ def wanted_files(years, sessions, categories, **kw):
         return wanted_files_edexcel_chem_linear(years, sessions, categories)
     if SUBJECT == "chem_edexcel_igcse":
         return wanted_files_edexcel_chem_igcse(years, sessions, categories)
+    if SUBJECT == "chem_edexcel_igcse_modular":
+        return wanted_files_edexcel_chem_igcse_modular(years, sessions, categories)
     if CIE_COMPONENTS:
         return _chem_wanted_files(years, sessions, categories)
     return _phys_wanted_files(years, sessions, categories, **kw)
@@ -320,6 +333,8 @@ def online_url(file: str) -> str | None:
         fields.update(url_fields_edexcel_chem_linear(meta))
     elif SUBJECT == "chem_edexcel_igcse":
         fields.update(url_fields_edexcel_chem_igcse(meta))
+    elif SUBJECT == "chem_edexcel_igcse_modular":
+        fields.update(url_fields_edexcel_chem_igcse_modular(meta))
     for tpl in load_sources().get("templates", []):
         try:
             return tpl.format(**fields)
@@ -402,7 +417,12 @@ def pearson_to_canonical(spec: str, paper: str, kind: str, ses: str, year: int) 
     spec, paper = spec.lower(), paper.lower()
     k = "qp" if kind.lower() == "que" else "ms"
     tail = f"{ses}{int(year) % 100:02d}_{k}.pdf"
-    if spec.startswith("wch"):
+    if spec.startswith("4wch"):
+        unit = int(spec[-1]) if spec[-1].isdigit() else 0
+        if unit not in (1, 2):
+            return None
+        name = f"4wch{unit}_{tail}"
+    elif spec.startswith("wch"):
         name = f"{spec}_{tail}"
     elif spec in ("9ch0", "8ch0"):
         if not paper.isdigit():
@@ -414,7 +434,8 @@ def pearson_to_canonical(spec: str, paper: str, kind: str, ses: str, year: int) 
 
 
 PLAIN_PDF_RE = re.compile(r'href="(https?://papers\.[^"]+\.pdf)"', re.I)
-SUBJECT_SPEC = {"chem_edexcel_igcse": "4ch1", "maths": "4ma1", "chem_edexcel": "wch", "chem_edexcel_linear": "9ch0"}
+SUBJECT_SPEC = {"chem_edexcel_igcse": "4ch1", "maths": "4ma1", "chem_edexcel": "wch",
+                "chem_edexcel_linear": "9ch0", "chem_edexcel_igcse_modular": "4wch"}
 _SKIP_WORDS = re.compile(r"examiner|report|pef|modified|sample|specimen|sams?\b|spec[- ]?a|grade|boundar", re.I)
 _KIND_QP = re.compile(r"(?:^|[^a-z])(?:qp|que|question[ _-]?paper)(?:[^a-z]|$)", re.I)
 _KIND_MS = re.compile(r"(?:^|[^a-z])(?:ms|rms|mark[ _-]?scheme)(?:[^a-z]|$)", re.I)
@@ -444,6 +465,20 @@ def plain_to_canonical(url: str, ses: str, year: int) -> str | None:
         if not m or m.group(2):
             return None
         return pearson_to_canonical(f"wch1{m.group(1)}", "01", k, ses, year)
+    if spec == "4wch":
+        m = _UNIT.search(fname)
+        if m:
+            if m.group(2):
+                return None
+            unit = int(m.group(1))
+        else:
+            m2 = re.search(r"4WCH([12])", fname, re.I)
+            if not m2:
+                return None
+            unit = int(m2.group(1))
+        if unit not in (1, 2):
+            return None
+        return f"4wch{unit}_{ses}{int(year) % 100:02d}_{'qp' if k == 'que' else 'ms'}.pdf"
     m = _PAPER.search(fname)
     if not m:
         return None
@@ -571,6 +606,8 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
             fields.update(url_fields_edexcel_chem_linear(meta))
         elif SUBJECT == "chem_edexcel_igcse":
             fields.update(url_fields_edexcel_chem_igcse(meta))
+        elif SUBJECT == "chem_edexcel_igcse_modular":
+            fields.update(url_fields_edexcel_chem_igcse_modular(meta))
         urls = [series_map[f]] if f in series_map else []
         for tpl in src.get("templates", []):
             try:
@@ -604,7 +641,9 @@ def download(files, log=print, progress=None, dest: Path = PAPERS, use_crawler=T
             # The index site is crawled only when every direct site is unreachable (a missing paper is usually
             # one that was never set, and crawling 150 pages for it would take minutes).
             all_dead = urls and all(urlparse(u).netloc in dead for u in urls)
-            if use_crawler and all_dead and src.get("crawl_index") and SUBJECT not in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse"):
+            if use_crawler and all_dead and src.get("crawl_index") and SUBJECT not in (
+                    "maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse",
+                    "chem_edexcel_igcse_modular"):
                 if crawled is None:
                     log("No download site is answering - crawling the index site once ...")
                     try:
@@ -640,6 +679,8 @@ def local_papers(dest: Path = PAPERS):
         normalise_folder_edexcel_chem_linear(dest)
     elif SUBJECT == "chem_edexcel_igcse":
         normalise_folder_edexcel_chem_igcse(dest)
+    elif SUBJECT == "chem_edexcel_igcse_modular":
+        normalise_folder_edexcel_chem_igcse_modular(dest)
     out = []
     for p in sorted(dest.rglob("*.pdf")):
         meta = parse_name(p.name)

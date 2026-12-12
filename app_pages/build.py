@@ -168,7 +168,7 @@ with right.container(border=True, height="stretch"):
 
 with st.container(border=True):
     st.subheader("QR codes to the mark scheme")
-    site = "Physics & Maths Tutor" if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse") else "PapaCambridge"
+    site = "Physics & Maths Tutor" if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse") else "British Student Room" if SUBJECT == "chem_edexcel_igcse_modular" else "PapaCambridge"
     qr_opts = {"off": "No QR codes",
                "online": f"Mark scheme on {site}",
                "link": "Your own uploaded images",

@@ -8,7 +8,8 @@
     python launch.py chem_a          -> AS & A Level Chemistry 9701
     python launch.py chem_edexcel        -> Edexcel IAL Chemistry YCH11 (WCH11–WCH16, Modular)
     python launch.py chem_edexcel_linear -> Edexcel A Level Chemistry 9CH0 / AS 8CH0 (Linear)
-    python launch.py chem_edexcel_igcse  -> Edexcel International GCSE Chemistry 4CH1
+    python launch.py chem_edexcel_igcse  -> Edexcel International GCSE Chemistry 4CH1 (Linear)
+    python launch.py chem_edexcel_igcse_modular -> Edexcel International GCSE Chemistry 4XCH1 (Modular)
     python launch.py psych_a         -> AS & A Level Psychology 9990
     python launch.py maths_cie       -> IGCSE Mathematics 0580
     python launch.py maths           -> Edexcel International GCSE Maths 4MA1
