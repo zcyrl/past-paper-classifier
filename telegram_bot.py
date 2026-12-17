@@ -41,6 +41,7 @@ from core.subjects import SUBJECTS  # noqa: E402  (stdlib-only list, no side eff
 
 try:
     from telegram import InlineKeyboardButton, InlineKeyboardMarkup, InputFile, Update
+    from telegram.error import NetworkError, RetryAfter, TimedOut
     from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
 except ImportError:  # pragma: no cover
     sys.stderr.write(
@@ -420,14 +421,40 @@ def test_settings(info, t):
 
 
 # ------------------------------------------------------------------ doc sending (handles >50 MB by splitting)
+async def _send_document_retry(context, chat_id, path: Path, caption: str, attempts: int = 4):
+    """Upload one document with long timeouts and automatic retries on network/timeout errors."""
+    last = None
+    for attempt in range(1, attempts + 1):
+        try:
+            with path.open("rb") as fh:
+                await context.bot.send_document(
+                    chat_id=chat_id, document=InputFile(fh, filename=path.name),
+                    caption=caption[:1024])
+            return
+        except RetryAfter as err:
+            wait = float(getattr(err, "retry_after", 5) or 5)
+            last = err
+            await asyncio.sleep(min(60.0, wait + 1.0))
+        except (TimedOut, NetworkError) as err:
+            last = err
+            if attempt < attempts:
+                await asyncio.sleep(2.0 * attempt)
+        except Exception as err:  # httpx timeouts sometimes arrive as plain RuntimeError/TimeoutException
+            msg = str(err).lower()
+            if ("timed out" in msg or "timeout" in msg) and attempt < attempts:
+                last = err
+                await asyncio.sleep(2.0 * attempt)
+            else:
+                raise
+    raise RuntimeError(f"Telegram upload timed out for {path.name} after {attempts} tries (last error: {last})")
+
+
 async def send_pdf(context, chat_id, subject, path_str, caption):
     path = Path(path_str)
     if not path.exists():
         raise RuntimeError(f"File not found: {path.name}")
     if path.stat().st_size <= MAX_SEND_BYTES:
-        with path.open("rb") as fh:
-            await context.bot.send_document(chat_id=chat_id, document=InputFile(fh, filename=path.name),
-                                            caption=caption[:1024])
+        await _send_document_retry(context, chat_id, path, caption)
         return
     parts = (await run_worker(subject, "split", {"path": str(path), "max_mb": 45}) or {}).get("parts") or []
     if not parts:
@@ -438,10 +465,7 @@ async def send_pdf(context, chat_id, subject, path_str, caption):
         if p.stat().st_size > MAX_SEND_BYTES:
             raise RuntimeError(f"{path.name} part {i} is still {human_size(p.stat().st_size)} (one page larger "
                                "than Telegram allows). Build a smaller booklet/test, e.g. fewer topics.")
-        with p.open("rb") as fh:
-            await context.bot.send_document(
-                chat_id=chat_id, document=InputFile(fh, filename=p.name),
-                caption=(f"{caption}  (part {i}/{len(parts)})")[:1024])
+        await _send_document_retry(context, chat_id, p, f"{caption}  (part {i}/{len(parts)})")
 
 
 async def send_pair(context, chat_id, subject, result, caption_qp, caption_ms):
@@ -1260,10 +1284,18 @@ async def start_job(context, ud, query, title, coro_factory, done_caption):
 async def run_and_send(context, ud, query, subject, action, payload, title, qp_caption, ms_caption):
     async def factory(editor, job_ref):
         result = await run_worker(subject, action, payload, progress_cb=editor, job_ref=job_ref)
-        await context.bot.send_message(chat_id=query.message.chat_id,
-                                       text=f"📤 Sending PDFs…", parse_mode="HTML")
+        try:
+            await context.bot.send_message(chat_id=query.message.chat_id,
+                                           text="📤 Sending PDFs…", parse_mode="HTML")
+        except Exception:
+            pass
         if action in ("build", "test_build"):
-            await send_pair(context, query.message.chat_id, subject, result, qp_caption, ms_caption)
+            try:
+                await send_pair(context, query.message.chat_id, subject, result, qp_caption, ms_caption)
+            except Exception as err:
+                raise RuntimeError(
+                    f"The PDF was built and saved, but sending it failed: {err}. "
+                    "You can resend it from History, or try building again.") from err
         return result
 
     result = await start_job(context, ud, query, title, factory, "")
@@ -1994,7 +2026,15 @@ def main():
     if not allowed_ids() and not PAIRING_CODE:
         log.warning("No TELEGRAM_ALLOWED_IDS and no TELEGRAM_PAIRING_CODE set: nobody can use the bot yet. "
                     "Set one of them (see docs/TELEGRAM.md).")
-    app = Application.builder().token(TOKEN).build()
+    app = (
+        Application.builder().token(TOKEN)
+        # 4-10 MB PDFs take longer than PTB's 20 s media default on a slow uplink; allow 5 min + retries.
+        .connect_timeout(30.0).read_timeout(60.0).write_timeout(60.0).pool_timeout(30.0)
+        .media_write_timeout(300.0)
+        .get_updates_connect_timeout(30.0).get_updates_read_timeout(60.0)
+        .get_updates_write_timeout(60.0).get_updates_pool_timeout(30.0)
+        .build()
+    )
     app.add_handler(CommandHandler("start", cmd_start))
     app.add_handler(CommandHandler("pair", cmd_pair))
     app.add_handler(CommandHandler("help", cmd_help))
