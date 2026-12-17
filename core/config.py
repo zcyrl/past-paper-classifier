@@ -1,18 +1,18 @@
 """Paths and shared settings.
 
 The app serves more than one subject. The launcher sets CLASSIFIER_SUBJECT:
-  physics (default)  -> Cambridge IGCSE Physics 0625, files in the app folder (data/, topics.json, ...)
-  maths              -> Edexcel International GCSE Maths 4MA1, files in subjects/maths/
-  chem_o             -> Cambridge IGCSE Chemistry 0620 (same paper layout as 0625), files in subjects/chem_o/
-  bio_o              -> Cambridge IGCSE Biology 0610 (same paper layout as 0625), files in subjects/bio_o/
-  chem_a             -> Cambridge AS & A Level Chemistry 9701, files in subjects/chem_a/
-  chem_edexcel       -> Edexcel International AS & A Level Chemistry (XCH11/YCH11, WCH11–WCH16), files in subjects/chem_edexcel/
-  chem_edexcel_linear -> Edexcel GCE A Level Chemistry Linear (9CH0 / AS 8CH0), files in subjects/chem_edexcel_linear/
-  chem_edexcel_igcse -> Edexcel International GCSE Chemistry 4CH1 (Papers 1C and 2C), files in subjects/chem_edexcel_igcse/
-  chem_edexcel_igcse_modular -> Edexcel International GCSE Chemistry (Modular) 4XCH1 (Units 4WCH1 and 4WCH2), files in subjects/chem_edexcel_igcse_modular/
-  bio_a              -> Cambridge AS & A Level Biology 9700 (same paper layout as 9701), files in subjects/bio_a/
-  psych_a            -> Cambridge AS & A Level Psychology 9990 (Papers 1–4), files in subjects/psych_a/
-  maths_cie          -> Cambridge IGCSE Mathematics 0580 (Extended Papers 2 and 4), files in subjects/maths_cie/
+  physics (default)  -> Cambridge IGCSE Physics 0625, files in subjects/physics/ (data/, topics.json, ...)
+  maths              -> Edexcel International GCSE Maths 4MA1, files in subjects/4ma1-maths/
+  chem_o             -> Cambridge IGCSE Chemistry 0620 (same paper layout as 0625), files in subjects/0620-chemistry/
+  bio_o              -> Cambridge IGCSE Biology 0610 (same paper layout as 0625), files in subjects/0610-biology/
+  chem_a             -> Cambridge AS & A Level Chemistry 9701, files in subjects/9701-chemistry/
+  chem_edexcel       -> Edexcel International AS & A Level Chemistry (XCH11/YCH11, WCH11–WCH16), files in subjects/ych11-chemistry-ial/
+  chem_edexcel_linear -> Edexcel GCE A Level Chemistry Linear (9CH0 / AS 8CH0), files in subjects/9ch0-chemistry-linear/
+  chem_edexcel_igcse -> Edexcel International GCSE Chemistry 4CH1 (Papers 1C and 2C), files in subjects/4ch1-chemistry/
+  chem_edexcel_igcse_modular -> Edexcel International GCSE Chemistry (Modular) 4XCH1 (Units 4WCH1 and 4WCH2), files in subjects/4xch1-chemistry-modular/
+  bio_a              -> Cambridge AS & A Level Biology 9700 (same paper layout as 9701), files in subjects/9700-biology/
+  psych_a            -> Cambridge AS & A Level Psychology 9990 (Papers 1–4), files in subjects/9990-psychology/
+  maths_cie          -> Cambridge IGCSE Mathematics 0580 (Extended Papers 2 and 4), files in subjects/0580-maths/
 Each subject has its own papers, database, topics and output, so they never mix.
 The list of subjects (codes, ports, syllabus files) lives in core/subjects.py.
 """

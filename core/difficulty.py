@@ -47,11 +47,42 @@ DIFFICULTY_LABELS = {
 }
 DIFFICULTY_HELP = {
     "any": "No difficulty preference — picks purely by unit balance and order.",
-    "easy": "Favours high-threshold papers, shorter questions, 1–2 mark recall parts, and accessible MCQs / early Maths questions.",
-    "medium": "Balanced exam-like spread: accessible warm-ups, core medium questions, and a few harder stretch questions.",
-    "hard": "Prioritises low Cambridge/Edexcel threshold papers, longer questions with 3–4+ mark parts, evaluation/calculation/multi-statement MCQs, and late Maths questions.",
-    "very_hard": "Targets the toughest tier: lowest-threshold papers and highest-demand extended / multi-step / A* discriminator questions.",
+    "easy": "Only picks Easy-band questions (the easiest ~30% of this subject's paper pool): high-threshold papers, short recall parts and accessible MCQs.",
+    "medium": "Only picks Medium-band questions (the middle ~40% of this subject's paper pool): core exam-level questions.",
+    "hard": "Only picks Hard-band questions (the harder ~20% of this subject's paper pool): low-threshold papers, extended parts and demanding MCQs.",
+    "very_hard": "Only picks Very Hard questions (the toughest ~10% of this subject's paper pool): lowest-threshold papers and highest-demand extended questions.",
 }
+
+# A chosen difficulty is a strict filter, not a soft hint: every picked question must be in the
+# requested band (or provide the exact warning that the library has too few marks at that level).
+BAND_ORDER = ("Easy", "Medium", "Hard", "Very Hard")
+LEVEL_BANDS = {
+    "any": None,
+    "easy": {"Easy"},
+    "medium": {"Medium"},
+    "hard": {"Hard"},
+    "very_hard": {"Very Hard"},
+}
+
+
+def band_set(level: str | None) -> set[str] | None:
+    """Allowed difficulty bands for a preset ('any' / None = all bands)."""
+    return LEVEL_BANDS.get((level or "any").lower())
+
+
+def band_for_rank(pct: float) -> str:
+    """Map a within-subject percentile rank (0 = easiest, 1 = hardest) to a band.
+
+    30% Easy, 40% Medium, 20% Hard, top 10% Very Hard. Calibrating against the full
+    paper-category pool keeps a question's band stable no matter which chapters are picked.
+    """
+    if pct >= 0.90:
+        return "Very Hard"
+    if pct >= 0.70:
+        return "Hard"
+    if pct >= 0.30:
+        return "Medium"
+    return "Easy"
 
 # ---------------------------------------------------------------- Mark structure extraction
 _TOTAL_CIE = re.compile(r"\[\s*Total\s*:?\s*(\d{1,3})\s*\]", re.I)
@@ -87,6 +118,21 @@ def parse_mark_structure(q: dict, default_marks: int = 8) -> dict:
             "total": 1, "parts": [1], "max_part": 1,
             "n_parts": 1, "ge3": 0, "ge4": 0, "heavy_sum": 0, "heavy_ratio": 0.0,
             "printed": True, "merged_multi_q": False, "qwc_star": False,
+        }
+    if q.get("_cut_total") is not None:
+        total = max(1, int(q["_cut_total"]))
+        raw_parts = [int(x) for x in (q.get("_cut_parts") or []) if int(x) > 0] or [total]
+        max_part = max(raw_parts)
+        ge3 = sum(1 for x in raw_parts if x >= 3)
+        ge4 = sum(1 for x in raw_parts if x >= 4)
+        heavy_sum = sum(x for x in raw_parts if x >= 3)
+        text = q.get("text") or ""
+        qwc_star = (SUBJECT in ("chem_edexcel", "chem_edexcel_linear")) and bool(_EDX_QWC_STAR.search(text)) and max_part >= 5
+        return {
+            "total": total, "parts": raw_parts, "max_part": max_part,
+            "n_parts": len(raw_parts), "ge3": ge3, "ge4": ge4,
+            "heavy_sum": heavy_sum, "heavy_ratio": round(heavy_sum / max(total, 1), 3),
+            "printed": True, "merged_multi_q": False, "qwc_star": qwc_star,
         }
     text = q.get("text") or ""
     all_totals = _TOTAL_CIE.findall(text) or _TOTAL_EDX.findall(text)
@@ -447,6 +493,56 @@ class DifficultyProfile:
     mark_depth: float = 0.5
     merged_multi_q: bool = False
     tags: list[str] = field(default_factory=list)
+    raw_score: float = 0.0
+
+
+def _typical_max_q(subject: str, cat: str) -> int:
+    return (
+        40 if is_mcq(cat) else
+        (24 if subject == "chem_edexcel" and cat in ("u1", "u2", "u4", "u5") else
+         (22 if subject in ("maths_cie", "maths") else 10))
+    )
+
+
+def _analyze_one_raw(q: dict, subject: str, cat: str, tmap: dict, use_thresholds: bool,
+                     threshold_boost: float, max_q_by_file: dict, ref_max_q: int,
+                     default_m: int, base_w: dict):
+    """Raw (uncalibrated) difficulty analysis for one question dict."""
+    mi = parse_mark_structure(q, default_marks=default_m)
+    text = q.get("text") or ""
+    cog, ctags = cognitive_score(text, mi, subject, cat)
+    mdep, mtags = mark_depth_score(mi, subject, cat)
+    if is_mcq(cat) or _is_edexcel_inline_mcq(text, mi["total"], subject, cat):
+        comp, xtags = mcq_complexity(text)
+        if not is_mcq(cat):
+            mtags = ["Section A MCQ (1m)"]
+    else:
+        pmax = max(max_q_by_file.get(q.get("file") or "", 0), ref_max_q)
+        comp, xtags = structured_complexity(text, mi, subject, cat, int(q.get("qnum") or 1), pmax)
+
+    th_info = T.lookup_threshold(tmap, q) if use_thresholds else None
+    th_h = th_info["hardness"] if th_info else None
+    th_lab = th_info["short_label"] if th_info else "—"
+
+    tags = []
+    if th_info:
+        if th_h >= 0.72:
+            tags.append(f"Low threshold ({th_lab})")
+        elif th_h <= 0.28:
+            tags.append(f"High threshold ({th_lab})")
+    tags += mtags + ctags + xtags
+    uniq_tags = list(dict.fromkeys(tags))[:3]
+
+    w_th = (base_w["threshold"] * max(0.0, min(2.0, threshold_boost))) if th_h is not None else 0.0
+    w_m = base_w["marks"]
+    w_c = base_w["cognitive"]
+    w_x = base_w["complexity"]
+    w_sum = w_th + w_m + w_c + w_x
+    if w_sum <= 0:
+        raw_score = 0.5
+    else:
+        raw_score = (w_th * (th_h or 0.0) + w_m * mdep + w_c * cog + w_x * comp) / w_sum
+    return raw_score, th_h, th_lab, mi, cog, comp, mdep, uniq_tags
 
 
 def score_pool(pool: list[dict], subject: str | None = None, category: str | None = None,
@@ -471,13 +567,7 @@ def score_pool(pool: list[dict], subject: str | None = None, category: str | Non
         if qn > max_q_by_file.get(f, 0):
             max_q_by_file[f] = qn
     global_max_q = max(max_q_by_file.values(), default=10)
-    # Typical full paper question counts as sensible floor when only a few units of a paper are in pool
-    typical_max_q = (
-        40 if is_mcq(cat) else
-        (24 if subject == "chem_edexcel" and cat in ("u1", "u2", "u4", "u5") else
-         (22 if subject in ("maths_cie", "maths") else 10))
-    )
-    ref_max_q = max(global_max_q, typical_max_q)
+    ref_max_q = max(global_max_q, _typical_max_q(subject, cat))
 
     # Typical marks fallback for unprinted questions
     known_m = []
@@ -490,47 +580,15 @@ def score_pool(pool: list[dict], subject: str | None = None, category: str | Non
     base_w = _weights_for(subject, cat)
     raw_items = []
     for q in pool:
-        mi = parse_mark_structure(q, default_marks=default_m)
-        text = q.get("text") or ""
-        cog, ctags = cognitive_score(text, mi, subject, cat)
-        mdep, mtags = mark_depth_score(mi, subject, cat)
-        if is_mcq(cat) or _is_edexcel_inline_mcq(text, mi["total"], subject, cat):
-            comp, xtags = mcq_complexity(text)
-            if not is_mcq(cat):
-                mtags = ["Section A MCQ (1m)"]
-        else:
-            pmax = max(max_q_by_file.get(q.get("file") or "", 0), ref_max_q)
-            comp, xtags = structured_complexity(text, mi, subject, cat, int(q.get("qnum") or 1), pmax)
-
-        th_info = T.lookup_threshold(tmap, q) if use_thresholds else None
-        th_h = th_info["hardness"] if th_info else None
-        th_lab = th_info["short_label"] if th_info else "—"
-
-        tags = []
-        if th_info:
-            if th_h >= 0.72:
-                tags.append(f"Low threshold ({th_lab})")
-            elif th_h <= 0.28:
-                tags.append(f"High threshold ({th_lab})")
-        tags += mtags + ctags + xtags
-        # Keep top 3 unique concise tags
-        uniq_tags = list(dict.fromkeys(tags))[:3]
-
-        # Weighted blend (re-normalizing cleanly if threshold is missing for this paper)
-        w_th = (base_w["threshold"] * max(0.0, min(2.0, threshold_boost))) if th_h is not None else 0.0
-        w_m = base_w["marks"]
-        w_c = base_w["cognitive"]
-        w_x = base_w["complexity"]
-        w_sum = w_th + w_m + w_c + w_x
-        if w_sum <= 0:
-            raw_score = 0.5
-        else:
-            raw_score = (w_th * (th_h or 0.0) + w_m * mdep + w_c * cog + w_x * comp) / w_sum
-
+        raw_score, th_h, th_lab, mi, cog, comp, mdep, uniq_tags = _analyze_one_raw(
+            q, subject, cat, tmap, use_thresholds, threshold_boost,
+            max_q_by_file, ref_max_q, default_m, base_w)
         raw_items.append((q["uid"], raw_score, th_h, th_lab, mi, cog, comp, mdep, uniq_tags))
 
-    # Smooth calibration: 65% absolute score + 35% within-pool percentile rank
-    # Preserves absolute meaning (a truly easy pool stays moderate) while ensuring crisp discrimination!
+    # Smooth calibration: 65% absolute score + 35% within-pool percentile rank.
+    # Bands are assigned by percentile rank within the full paper-category reference pool
+    # (Easy 30% / Medium 40% / Hard 20% / Very Hard 10%) so every paper has all four levels and a
+    # question keeps the same band regardless of which chapters are selected for a test.
     all_raw = sorted(x[1] for x in raw_items)
     n = len(all_raw)
     profiles: dict[str, DifficultyProfile] = {}
@@ -540,12 +598,14 @@ def score_pool(pool: list[dict], subject: str | None = None, category: str | Non
             eq = sum(1 for v in all_raw if v == rscore)
             pct = (below + 0.5 * eq) / n
             final = max(0.02, min(0.99, 0.65 * rscore + 0.35 * pct))
+            band = band_for_rank(pct)
         else:
             final = max(0.02, min(0.99, rscore))
+            band = difficulty_band(final)
         final = round(final, 3)
         profiles[uid] = DifficultyProfile(
             score=final,
-            band=difficulty_band(final),
+            band=band,
             threshold_hardness=th_h,
             threshold_label=th_lab,
             total_marks=mi["total"],
@@ -558,37 +618,82 @@ def score_pool(pool: list[dict], subject: str | None = None, category: str | Non
             mark_depth=mdep,
             merged_multi_q=bool(mi.get("merged_multi_q")),
             tags=tags,
+            raw_score=round(rscore, 6),
         )
     return profiles
 
 
-def target_fit(score: float, level: str, slot_frac: float = 0.5) -> float:
-    """How well a question's difficulty score (0..1) fits the requested difficulty preset.
+def score_cut_question(q: dict, reference_raw: list[float], subject: str | None = None,
+                       category: str | None = None, tmap: dict | None = None,
+                       use_thresholds: bool = True,
+                       threshold_boost: float = 1.0) -> DifficultyProfile:
+    """Score one cut sub-question on the same calibrated percentile scale as `reference_raw`."""
+    import bisect
+    subject = subject or SUBJECT
+    cat = category or q.get("category") or ""
+    tmap = tmap if (tmap is not None) else (T.load_hardness_map() if use_thresholds else {})
+    max_q_by_file = {q.get("file") or "": int(q.get("qnum") or 1)}
+    ref_max_q = max(max(max_q_by_file.values()), _typical_max_q(subject, cat))
+    mi0 = parse_mark_structure(q)
+    default_m = int(mi0["total"]) if mi0.get("printed") else (1 if is_mcq(cat) else 8)
+    base_w = _weights_for(subject, cat)
+    rscore, th_h, th_lab, mi, cog, comp, mdep, tags = _analyze_one_raw(
+        q, subject, cat, tmap, use_thresholds, threshold_boost,
+        max_q_by_file, ref_max_q, default_m, base_w)
+    ref = sorted(reference_raw or [])
+    n = len(ref)
+    if n > 4:
+        below = bisect.bisect_left(ref, rscore)
+        eq = bisect.bisect_right(ref, rscore) - below
+        pct = (below + 0.5 * eq) / n
+        final = max(0.02, min(0.99, 0.65 * rscore + 0.35 * pct))
+        band = band_for_rank(pct)
+    else:
+        final = max(0.02, min(0.99, rscore))
+        band = difficulty_band(final)
+    return DifficultyProfile(
+        score=round(final, 3), band=band,
+        threshold_hardness=th_h, threshold_label=th_lab,
+        total_marks=mi["total"], part_marks=mi["parts"],
+        max_part_mark=mi["max_part"], heavy_3plus=mi["ge3"], heavy_4plus=mi["ge4"],
+        cognitive=cog, complexity=comp, mark_depth=mdep,
+        merged_multi_q=bool(mi.get("merged_multi_q")), tags=tags,
+        raw_score=round(rscore, 6),
+    )
 
-    slot_frac in [0, 1] lets 'medium' (exam-like) craft a natural bell-curve spread (some easy warm-ups,
-    mostly medium core, some harder stretch questions) across slots!
+
+def target_fit(score: float, level: str, slot_frac: float = 0.5,
+               lo: float | None = None, hi: float | None = None) -> float:
+    """How well a question's difficulty score fits the requested preset.
+
+    When `lo`/`hi` (the score range of the chosen band in this paper) are given, the fit is
+    computed inside that band: Easy prefers the lower end, Medium the middle, Hard the upper end
+    and Very Hard the very top. `slot_frac` only nudges the target a little for variety.
     Returns fit in [0.0, 1.0] (1.0 = ideal match).
     """
     if level == "any":
         return 1.0
+    if lo is not None and hi is not None and hi > lo + 1e-9:
+        t = max(0.0, min(1.0, (score - lo) / (hi - lo)))
+        targets = {
+            "easy": 0.20 + 0.15 * slot_frac,
+            "medium": 0.42 + 0.16 * slot_frac,
+            "hard": 0.62 + 0.25 * slot_frac,
+            "very_hard": 0.72 + 0.25 * slot_frac,
+        }
+        target = targets.get(level, 0.5)
+        return max(0.02, math.exp(-2.2 * abs(t - target)))
     if level == "easy":
-        # Prefer low difficulty (<= 0.35), strongly penalize hard questions (> 0.65)
-        target = 0.16 + 0.14 * slot_frac
-        dist = abs(score - target)
-        pen = 0.35 if score > 0.65 else 0.0
-        return max(0.01, math.exp(-3.2 * dist) - pen)
+        target = 0.28 + 0.10 * slot_frac
+        return max(0.01, math.exp(-3.2 * abs(score - target)))
     if level == "medium":
-        # Realistic Cambridge exam distribution: ~25% accessible (0.28), ~50% core (0.50), ~25% stretch (0.72)
-        target = 0.28 + 0.44 * slot_frac
-        dist = abs(score - target)
-        return max(0.05, math.exp(-3.5 * dist))
+        target = 0.44 + 0.12 * slot_frac
+        return max(0.05, math.exp(-3.5 * abs(score - target)))
     if level == "hard":
-        # Strongly favor 0.72..0.95 (low threshold + >=3/4-mark parts + high cognitive/MCQ complexity)
-        target = 0.78 + 0.16 * slot_frac
+        target = 0.68 + 0.10 * slot_frac
         if score >= target:
             return 1.0
         return max(0.01, math.exp(-4.0 * (target - score)))
     if level == "very_hard":
-        # Strictly harvest the hardest top tier (0.85..1.00)
-        return max(0.005, math.exp(-6.0 * max(0.0, 0.96 - score)))
+        return max(0.005, math.exp(-6.0 * max(0.0, 0.86 - score)))
     return 1.0

@@ -219,7 +219,7 @@ function resetSubjectLocalState() {
   S.topics = { data: null, tab: "include", advTab: "removed", lookGroup: null, customStart: null, customName: "Custom", customRows: null, yearInputs: {}, renameOld: "", renameNew: "", mergeSel: [], mergeName: "", removedRows: null, kwRows: null, testText: "", testRes: null };
   S.build = { data: null, settings: null, check: null, previewPage: "question", coverVersion: 0, checkTimer: null };
   S.review = { tab: "booklet", bookletName: null, which: "Questions", bookletPage: 1, bookletData: null, layout: "triage", qFilter: { category: null, topic: "(all)", paper: "(all)", show: "All", search: "", page: 1, per: 24 }, qData: null, selectedUid: null, showMs: true, thTheory: 0.80, thMcq: 0.85 };
-  S.test = { data: null, units: [], topics: [], topicFilter: "", papers: [], years: null, sessions: null, lengths: {}, minutes: 60, minutesTouched: false, difficulty: "any", strictness: "strict", use_thresholds: true, min_part_marks: 0, title: "", titleTouched: false, author: "", wm: "", op: 0.08, order: "random", mix: false, avoid_used: true, show_source: false, answer_sheet: true, instructions: "", seed: Math.floor(Date.now() / 1000) % 100000, plan: null, planLoading: false };
+  S.test = { data: null, units: [], topics: [], topicFilter: "", papers: [], years: null, sessions: null, lengths: {}, minutes: 60, minutesTouched: false, difficulty: "any", strictness: "strict", use_thresholds: true, min_part_marks: 0, min_question_marks: 0, max_question_marks: 0, title: "", titleTouched: false, author: "", wm: "", op: 0.08, order: "random", mix: false, avoid_used: true, show_source: false, answer_sheet: true, instructions: "", seed: Math.floor(Date.now() / 1000) % 100000, plan: null, planLoading: false };
   S.history = { data: null, tab: "booklets", confirmDelete: null, confirmDeleteTest: null, dlFilter: "all", dlSearch: "" };
   S.jobs = {};
 }
@@ -2195,6 +2195,8 @@ async function refreshTestPlan() {
       strictness: t.strictness,
       use_thresholds: t.use_thresholds,
       min_part_marks: t.min_part_marks,
+      min_question_marks: t.min_question_marks,
+      max_question_marks: t.max_question_marks,
       order: t.order,
       mix: t.mix,
       avoid_used: t.avoid_used,
@@ -2337,7 +2339,18 @@ function renderTest() {
               <span class="field-label">Time allowed (min)</span>
               <input class="input mono" type="number" min="5" max="600" value="${t.minutes}" oninput="S.test.minutes=parseInt(this.value,10)||45;S.test.minutesTouched=true" />
             </div>
+            <div class="field" style="width:130px">
+              <span class="field-label">Min marks / Q</span>
+              <input class="input mono" type="number" min="0" max="60" value="${t.min_question_marks || 0}" title="0 = any. Structured questions outside the range are cut into standalone top-level parts; MCQs are never altered and are excluded if outside."
+                onchange="S.test.min_question_marks=Math.max(0,parseInt(this.value,10)||0);refreshTestPlan()" />
+            </div>
+            <div class="field" style="width:130px">
+              <span class="field-label">Max marks / Q</span>
+              <input class="input mono" type="number" min="0" max="60" value="${t.max_question_marks || 0}" title="0 = no maximum. Structured questions above the max are cut into safe standalone parts; MCQs stay 1 mark."
+                onchange="S.test.max_question_marks=Math.max(0,parseInt(this.value,10)||0);refreshTestPlan()" />
+            </div>
           </div>
+          <span class="muted" style="font-size:12px">Marks per question applies to structured questions: questions outside the range are cut into consecutive top-level parts (with the shared stem); parts that depend on skipped earlier parts are never used. MCQs are fixed at 1 mark and excluded when outside the range.</span>
 
           <div class="grid-3" style="padding-top:12px;border-top:1px solid var(--border)">
             <div class="field">
@@ -2603,6 +2616,7 @@ async function runBuildTest() {
       answer_sheet: t.answer_sheet, instructions: t.instructions, seed: t.seed, require_ms: true,
       difficulty: t.difficulty, strictness: t.strictness, use_thresholds: t.use_thresholds,
       min_part_marks: t.min_part_marks,
+      min_question_marks: t.min_question_marks, max_question_marks: t.max_question_marks,
     },
   });
   S.jobs.test = res.job;

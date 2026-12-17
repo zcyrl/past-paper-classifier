@@ -1,4 +1,4 @@
-"""Past Paper Classifier (Eng. Omar Adel) — one app per subject, opened from the subject menu (hub.py):
+"""Past Paper Classifier (Mohamed Osama) — one app per subject, opened from the subject menu (hub.py):
 Cambridge IGCSE Physics 0625 / Chemistry 0620 / Biology 0610 / Mathematics 0580, Cambridge AS & A Level Biology 9700 / Chemistry 9701 /
 Psychology 9990, Edexcel International GCSE Mathematics A 4MA1, Edexcel IAL Chemistry YCH11 (WCH11–WCH16),
 Edexcel A Level Chemistry Linear 9CH0 (AS 8CH0), Edexcel International GCSE Chemistry 4CH1.

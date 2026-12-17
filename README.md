@@ -29,8 +29,7 @@ The full user guide (every step, every paper type, every subject) is in [`docs/U
 | `static/fonts/`, `static/icon/` | Fonts and the app icon. Open-licence fonts are in git. Anthropic Serif/Sans (the Paper Sync look) are copied in by hand on each computer. |
 | `core/` | The engine: cutting questions, sorting them into topics, building PDFs. No UI code. |
 | `app.py`, `app_pages/`, `hub.py` | Legacy Streamlit UI (`python launch.py --streamlit`), kept as a fallback. |
-| `subjects/<key>/` | One folder per subject: `topics.json` and `sources.json` are in git; `data/` and `output/` are not. |
-| `topics.json`, `sources.json`, `data/` (top level) | Physics 0625. It keeps the original layout. |
+| `subjects/<code>-<name>/` | One folder per subject (e.g. `subjects/0620-chemistry/`, `subjects/physics/`): `topics.json` and `sources.json` are in git; `data/` and `output/` are not. |
 | `syllabuses/` | Official syllabus PDFs, opened from the app. |
 | `tools/` | Command-line helpers you run by hand (PDF extractor, Edexcel review, topic-fix import, new-feature worktree). |
 | `tests/` | Smoke tests: run them before every commit. |

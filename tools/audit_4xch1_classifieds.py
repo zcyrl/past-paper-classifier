@@ -42,9 +42,20 @@ EXPECT = {
                              ["Covalent bonding", "The Periodic Table"]),
     "4ch1_2cr_s20_qp_q01": ("Elements, compounds and mixtures",
                              "1. Principles of chemistry: Part 1", []),
-    "4ch1_1cr_s22_qp_q10": ("Elements, compounds and mixtures",
-                             "1. Principles of chemistry: Part 1",
-                             ["Ionic bonding", "Covalent bonding"]),
+    # 2026-12-12 OL verification: mark-weighted primary topic (6 of 10 marks are the acid-alkali practical).
+    "4ch1_1cr_s22_qp_q10": ("Acids, alkalis and titrations",
+                             "2. Inorganic chemistry: Part 1",
+                             ["Ionic bonding", "Covalent bonding", "Elements, compounds and mixtures"]),
+    # 2026-12-12 OL verification: cross-unit corrections (docs/fixes/2026-12-12-ol-verification-fixes.json)
+    "4ch1_1c_j20_qp_q10": ("Chemical formulae, equations and calculations", "1. Principles of chemistry: Part 1",
+                            ["Reversible reactions and equilibria", "Acids, bases and salt preparations"]),
+    "4ch1_1c_s22_qp_q10": ("Chemical formulae, equations and calculations", "1. Principles of chemistry: Part 1",
+                            ["Covalent bonding", "Chemical tests"]),
+    "4ch1_1c_w21_qp_q08": ("Acids, bases and salt preparations", "2. Inorganic chemistry: Part 1", ["Chemical tests"]),
+    "4ch1_1c_w21_qp_q10": ("Elements, compounds and mixtures", "1. Principles of chemistry: Part 1",
+                            ["States of matter", "Chemical formulae, equations and calculations", "Chemical tests", "Energetics"]),
+    "4ch1_2cr_s24_qp_q03": ("Metallic bonding", "5. Principles of chemistry: Part 2",
+                             ["Chemical formulae, equations and calculations", "Acids, bases and salt preparations"]),
 }
 CLEAN = {
     "4ch1_2c_w21_qp_q03": "Crude oil",

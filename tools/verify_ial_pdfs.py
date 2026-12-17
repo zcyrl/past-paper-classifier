@@ -206,6 +206,100 @@ def gate_reclassified(name, review, doc, errors, rows):
             errors.append(f"{uid}: printed on p.{p0}, outside {topic!r} (pp.{lo}–{hi - 1})")
 
 
+LABEL_LINE = re.compile(r"^\*?(\d{1,2})(?:\([a-z]\)|\([ivx]{1,4}\)|[a-z]\))?$")
+STEM_LINE = re.compile(r"^(\d{1,2})\s+\S")
+TOTAL_LINE = re.compile(r"\(Total for Question\s+(\d+)\s*=")
+HEADER_TAIL = {"number", "answer", "mark", "marks", "question", "notes", "guidance",
+               "additional guidance"}
+
+
+def page_lines(page):
+    rows = []
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            text = "".join(s["text"] for s in line["spans"]).strip()
+            if text:
+                rows.append((line["bbox"][0], line["bbox"][1], line["bbox"][2], line["bbox"][3], text))
+    rows.sort(key=lambda l: (l[1], l[0]))
+    return rows
+
+
+def page_banners(lines, is_ms):
+    """(first content-line index, source question number, y0) for every question banner."""
+    marks = []
+    for i, line in enumerate(lines):
+        if not re.fullmatch(r"Q\d+", line[4]) or i + 1 >= len(lines):
+            continue
+        nxt = lines[i + 1][4].strip()
+        if is_ms and nxt != "Mark scheme":
+            continue
+        if not is_ms and not re.match(r"^[A-Z][a-z]+\s+\d{4}$", nxt):
+            continue
+        for later in lines[i + 1:i + 5]:
+            m = re.search(r"Question\s+(\d+)$", later[4])
+            if m:
+                marks.append((i + 3, int(m.group(1)), line[1]))
+                break
+    return marks
+
+
+def gate_crops(name, doc, is_ms, counts, errors):
+    for pno, page in enumerate(doc, 1):
+        text = page.get_text()
+        collapsed = re.sub(r"\s+", "", text).upper()
+        if not is_ms and "DONOTWRITEINTHISAREA" in collapsed:
+            counts["do_not_write"] += 1
+            errors.append(f"{name} p.{pno}: DO NOT WRITE IN THIS AREA")
+        if not is_ms:
+            for block in page.get_text("dict")["blocks"]:
+                for line in block.get("lines", []):
+                    if line["dir"] == (1.0, 0.0):
+                        continue
+                    joined = re.sub(r"\s+", "", "".join(s["text"] for s in line["spans"])).upper()
+                    if joined and joined in "DONOTWRITEINTHISAREA" and len(joined) >= 4:
+                        counts["do_not_write"] += 1
+                        errors.append(f"{name} p.{pno}: rotated margin text {joined!r}")
+                        break
+        if is_ms and re.search(r"\(Tot(?:al)?\s*$", text, re.M):
+            counts["clipped_total"] += 1
+            errors.append(f"{name} p.{pno}: clipped (Total for Question… row")
+        lines = page_lines(page)
+        banners = page_banners(lines, is_ms)
+        for idx, (first, src, _y) in enumerate(banners):
+            end = banners[idx + 1][0] - 3 if idx + 1 < len(banners) else len(lines)
+            seg = lines[first:max(first, end)]
+            if not seg:
+                continue
+            if is_ms:
+                for line in seg:
+                    m = LABEL_LINE.fullmatch(line[4])
+                    if m and line[0] < 0.16 * page.rect.width and int(m.group(1)) != src:
+                        counts["foreign_q_row_bleed"] += 1
+                        errors.append(f"{name} p.{pno}: row {line[4]!r} inside Question {src}'s crop")
+                        break
+                if seg[-1][4].strip().lower() in HEADER_TAIL:
+                    counts["header_fragment"] += 1
+                    errors.append(f"{name} p.{pno}: table-header fragment {seg[-1][4]!r} after Question {src}")
+            else:
+                for line in seg:
+                    if re.match(r"^Scan for the mark scheme", line[4]):
+                        nxt = seg[seg.index(line) + 1] if seg.index(line) + 1 < len(seg) else None
+                        if nxt and TOTAL_LINE.search(nxt[4]):
+                            counts["scan_collision"] += 1
+                            errors.append(f"{name} p.{pno}: Scan banner collides with {nxt[4][:40]!r}")
+                    for m in TOTAL_LINE.finditer(line[4]):
+                        if int(m.group(1)) != src:
+                            counts["prev_total_bleed"] += 1
+                            errors.append(f"{name} p.{pno}: foreign total {line[4][:40]!r} in Question {src}'s crop")
+                            break
+                    m = STEM_LINE.match(line[4])
+                    if (m and line[0] < 0.16 * page.rect.width and int(m.group(1)) != src
+                            and not line[4].lstrip().startswith("(")):
+                        counts["next_stem_bleed"] += 1
+                        errors.append(f"{name} p.{pno}: next stem {line[4][:40]!r} in Question {src}'s crop")
+                        break
+
+
 def main(argv):
     out = Path(argv[1]) if len(argv) > 1 else Path(OUTPUT)
     pairs = latest_pairs(out)
@@ -213,8 +307,17 @@ def main(argv):
         raise SystemExit(f"No built WCH1x pairs found under {out}")
     errors: list[str] = []
     counts: dict[str, int] = {}
+    crop = {k: 0 for k in ("do_not_write", "prev_total_bleed", "next_stem_bleed",
+                           "scan_collision", "foreign_q_row_bleed", "clipped_total",
+                           "header_fragment")}
     with db.conn() as c:
         rows = {r["uid"]: r["topic"] for r in c.execute("SELECT uid, topic FROM questions")}
+        for r in c.execute("SELECT uid, segs, ms_segs FROM questions "
+                           "WHERE category IN ('u1','u2','u3','u4','u5','u6')"):
+            for key in ("segs", "ms_segs"):
+                segs = json.loads(r[key] or "[]")
+                if segs != sorted(segs, key=lambda s: (s[0], s[2])):
+                    errors.append(f"{r['uid']}: {key} are not in (page, y) order")
     for unit, (qp, ms, review_path) in sorted(pairs.items()):
         review = json.loads(review_path.read_text(encoding="utf-8"))
         qp_doc, ms_doc = pymupdf.open(qp), pymupdf.open(ms)
@@ -225,6 +328,7 @@ def main(argv):
             gate_junk(name, doc, errors)
             gate_layout(name, doc, n, is_ms, errors)
             gate_toc(name, doc, errors)
+            gate_crops(name, doc, is_ms, crop, errors)
         counts[unit] = gate_counts(unit, qp_doc, ms_doc, review, errors)
         gate_reclassified(f"{unit}", review, qp_doc, errors, rows)
         qp_doc.close()
@@ -232,6 +336,7 @@ def main(argv):
 
     print("question counts:", ", ".join(f"{u} {counts[u]} (spec {SPEC_COUNTS[u]})" for u in sorted(counts)))
     print(f"total: {sum(counts.values())} questions")
+    print("crop defects:", ", ".join(f"{k} {v}" for k, v in crop.items()))
     print("sub-part audit:")
     env = dict(os.environ, CLASSIFIER_SUBJECT="chem_edexcel")
     audit = subprocess.run([sys.executable, str(ROOT / "tools/audit_ial_subparts.py")],

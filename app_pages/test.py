@@ -50,7 +50,7 @@ def _file_sig() -> tuple[float, float]:
 @st.cache_data(show_spinner=False, max_entries=16)
 def _cached_validate(sig, unit_names, paper_keys, years, sessions, lengths_items, topic_names,
                      strictness, min_conf, difficulty, use_thresholds, threshold_boost,
-                     min_part_marks, min_question_marks):
+                     min_part_marks, min_question_marks, max_question_marks):
     lengths_d = {k: tuple(v) for k, v in lengths_items}
     return R.validate(
         list(unit_names), list(paper_keys), tuple(years), list(sessions), lengths_d,
@@ -58,6 +58,7 @@ def _cached_validate(sig, unit_names, paper_keys, years, sessions, lengths_items
         strictness=strictness, min_conf=min_conf, difficulty=difficulty,
         use_thresholds=use_thresholds, threshold_boost=threshold_boost,
         min_part_marks=min_part_marks, min_question_marks=min_question_marks,
+        max_question_marks=max_question_marks,
     )
 
 
@@ -235,7 +236,7 @@ with st.container(border=True):
             help="Rejects uncertain auto-classified questions below this score (manually checked questions and "
                  "Viterbi paper-verified MCQs are always kept).",
         )
-        bc1, bc2 = st.columns(2)
+        bc1, bc2, bc3 = st.columns(3)
         min_part_marks = bc1.segmented_control(
             "Minimum sub-part mark (structured / theory papers)",
             [0, 3, 4, 5, 6], default=0, required=True, disabled=not has_non_mcq,
@@ -245,9 +246,16 @@ with st.container(border=True):
                  "floor (e.g. ≥ 4 marks) to strictly prioritise extended multi-mark parts.",
         )
         min_question_marks = bc2.number_input(
-            "Minimum total marks per structured question (0 = any)", 0, 25, 0,
+            "Min marks per question (0 = any)", 0, 60, 0,
             disabled=not has_non_mcq, **keep("ts_min_qmk"),
-            help="E.g. set 8 or 10 to favour long structured questions on Hard tests.",
+            help="Structured questions below this are dropped; questions above the max are cut into consecutive "
+                 "standalone top-level parts where safe. MCQs stay 1 mark and are excluded if outside the range.",
+        )
+        max_question_marks = bc3.number_input(
+            "Max marks per question (0 = no max)", 0, 60, 0,
+            disabled=not has_non_mcq, **keep("ts_max_qmk"),
+            help="Questions above this are cut into standalone top-level parts (shared stem included; parts that "
+                 "depend on skipped earlier parts are rejected). Tests that cannot be filled inside the range are blocked.",
         )
 
     if tmap and chosen_papers:
@@ -294,6 +302,7 @@ plan = _cached_validate(
     float(threshold_boost),
     int(min_part_marks),
     int(min_question_marks),
+    int(max_question_marks),
 )
 
 errors = [i for i in plan.issues if i.level == "error"]
@@ -373,7 +382,7 @@ picked = R.pick(
     plan, lengths, seed=seed, order=order,
     avoid=used_uids() if avoid else (), mix=mix,
     difficulty=difficulty, min_part_marks=int(min_part_marks),
-    min_question_marks=int(min_question_marks),
+    min_question_marks=int(min_question_marks), max_question_marks=int(max_question_marks),
 )
 sm = R.summary(picked)
 
@@ -409,7 +418,8 @@ with st.container(border=True):
                 "Unit": q["unit"],
                 "Topic": q["topic"],
                 "Past paper": f"{SESSION_CODES.get(q['session'], q['session'])} {q['year']} · "
-                              f"{q.get('component') or ''} · Q{q['qnum']}",
+                              f"{q.get('component') or ''} · Q{q['qnum']}"
+                              + (f" ({q['part_label']})" if q.get("part_label") else ""),
                 "Marks": q["marks"],
             }
             if not p.mcq:
@@ -440,6 +450,7 @@ settings = dict(
     strictness=strictness, min_conf=float(min_conf), difficulty=difficulty,
     use_thresholds=bool(use_thresholds), threshold_boost=float(threshold_boost),
     min_part_marks=int(min_part_marks), min_question_marks=int(min_question_marks),
+    max_question_marks=int(max_question_marks),
 )
 busy = bool(jobs.get("test") and jobs.get("test").running)
 if st.button("Make the test and mark scheme", type="primary", icon=":material/quiz:", disabled=busy or not sm["questions"]):

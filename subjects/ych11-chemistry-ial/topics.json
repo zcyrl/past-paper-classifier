@@ -122,7 +122,10 @@
             "graphite": 5.0,
             "diamond": 5.0,
             "graphene": 5.5,
-            "melting temperature": 3.0
+            "melting temperature": 3.0,
+            "linear shape": 5.5,
+            "molecular shape": 5.0,
+            "shape of molecule": 5.0
           }
         },
         {
@@ -193,7 +196,11 @@
             "biodegradable": 4.5,
             "incinerat": 5.0,
             "recycling": 4.5,
-            "diene": 5.5
+            "diene": 5.5,
+            "e/z": 5.0,
+            "e / z": 5.0,
+            "systematic name": 4.0,
+            "nucleophile": 4.5
           }
         }
       ]

@@ -3,6 +3,8 @@ streamlit>=1.45
 requests>=2.31
 segno>=1.5
 pillow>=10
+# Telegram bot front-end (telegram_bot.py / telegram_worker.py)
+python-telegram-bot>=21.4,<23
 # the app's own window on Linux (core/window.py, a PyQt6 app like InkPDF); ready-made packages, nothing is compiled
 PyQt6>=6.6; sys_platform == "linux"
 PyQt6-WebEngine>=6.6; sys_platform == "linux"

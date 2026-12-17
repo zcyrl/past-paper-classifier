@@ -12,11 +12,11 @@ was never checked.
 ## Step by step
 
 ```sh
-# 1. start: creates ../Classifier-worktrees/<name> on branch feature/<name>, plus the update note
+# 1. start: creates ../worktrees/<name> on branch feature/<name>, plus the update note
 tools/new_feature.sh topic-search
 
 # 2. work in that folder
-cd ../Classifier-worktrees/topic-search
+cd ../worktrees/topic-search
 python launch.py --browser        # runs this copy of the app (stop your main one first: same port 8500)
 
 # 3. before each commit
@@ -28,12 +28,12 @@ git push -u origin feature/topic-search
 gh pr create --fill               # the PR template asks the same four questions
 
 # 4. after merging, remove the worktree
-cd -  &&  git worktree remove ../Classifier-worktrees/topic-search
+cd -  &&  git worktree remove ../worktrees/topic-search
 ```
 
 The worktree shares the repo's history but not your data: `subjects/*/data/` is not in git, so a fresh worktree
 has no papers. To test with real data, symlink one subject's data folder:
-`ln -s "$MAIN/subjects/chem_o/data" subjects/chem_o/data` (careful: changes then hit the real database).
+`ln -s "$MAIN/subjects/0620-chemistry/data" subjects/0620-chemistry/data` (careful: changes then hit the real database).
 
 ## The update note (copy of `docs/updates/_TEMPLATE.md`)
 

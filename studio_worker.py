@@ -1514,6 +1514,7 @@ class WorkerHandler(BaseHTTPRequestHandler):
                 use_thresholds = bool(body.get("use_thresholds", True))
                 min_part_marks = int(body.get("min_part_marks", 0))
                 min_question_marks = int(body.get("min_question_marks", 0))
+                max_question_marks = int(body.get("max_question_marks", 0))
                 order = body.get("order") or "random"
                 mix = bool(body.get("mix", False))
                 avoid_used = bool(body.get("avoid_used", True))
@@ -1523,13 +1524,10 @@ class WorkerHandler(BaseHTTPRequestHandler):
                     units_sel, paper_keys, years, sessions, lengths, topics_sel, require_ms=True,
                     strictness=strictness, difficulty=difficulty, use_thresholds=use_thresholds,
                     min_part_marks=min_part_marks, min_question_marks=min_question_marks,
+                    max_question_marks=max_question_marks,
                 )
                 chosen_papers = plan.papers
-                usual = sum(p.minutes for p in chosen_papers)
-                full = sum(p.marks for p in chosen_papers)
-                asked = sum(n if m == "marks" or R.paper(k).mcq else 0 for k, (m, n) in lengths.items()
-                            if k in {p.key for p in chosen_papers})
-                suggested_min = max(10, round(usual * min(asked, full) / full / 5) * 5) if full and asked else (usual or 60)
+                suggested_min = R.suggested_minutes(chosen_papers, lengths, plan)
 
                 issues = [{"level": i.level, "title": i.title, "detail": i.detail} for i in plan.issues]
                 picked_out = {}
@@ -1540,6 +1538,7 @@ class WorkerHandler(BaseHTTPRequestHandler):
                         plan, lengths, seed=seed, order=order, avoid=avoid, mix=mix,
                         difficulty=difficulty, min_part_marks=min_part_marks,
                         min_question_marks=min_question_marks,
+                        max_question_marks=max_question_marks,
                     )
                     sm = R.summary(picked)
                     for p in chosen_papers:
@@ -1553,7 +1552,8 @@ class WorkerHandler(BaseHTTPRequestHandler):
                                 "uid": q["uid"],
                                 "unit": q["unit"],
                                 "topic": q["topic"],
-                                "source": f"{SESSION_CODES.get(q['session'], q['session'])} {q['year']} · {q.get('component') or ''} · Q{q['qnum']}",
+                                "source": f"{SESSION_CODES.get(q['session'], q['session'])} {q['year']} · {q.get('component') or ''} · Q{q['qnum']}"
+                                          + (f"({q['part_label']})" if q.get("part_label") else ""),
                                 "marks": q["marks"],
                                 "difficulty_band": q.get("difficulty_band", "Medium"),
                                 "difficulty": round(float(q.get("difficulty", 0.5)), 2),

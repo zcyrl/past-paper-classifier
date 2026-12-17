@@ -46,7 +46,7 @@ _Last reviewed: 2026-12-09._
 ## Edexcel Chemistry: linear and modular routes
 | | |
 |---|---|
-| Files | `core/subjects.py` (four Edexcel chemistry subjects), `core/config.py`, `core/edexcel_chem_igcse_modular_papers.py`, `core/edexcel_chem_papers.py`, `core/subject_algo.py` (`ChemEdexcelIGCSEModularAnalyzer`, `ANALYZERS`), `core/preview.py` (`cover_category`), `tools/build_modular_classifieds.py`, `subjects/chem_edexcel_igcse_modular/{topics,sources}.json` |
+| Files | `core/subjects.py` (four Edexcel chemistry subjects), `core/config.py`, `core/edexcel_chem_igcse_modular_papers.py`, `core/edexcel_chem_papers.py`, `core/subject_algo.py` (`ChemEdexcelIGCSEModularAnalyzer`, `ANALYZERS`), `core/preview.py` (`cover_category`), `tools/build_modular_classifieds.py`, `subjects/4xch1-chemistry-modular/{topics,sources}.json` |
 | Routes | `chem_edexcel_igcse` 4CH1 linear · `chem_edexcel_igcse_modular` 4XCH1 (port 8512) · `chem_edexcel` IAL YCH11 (already modular) · `chem_edexcel_linear` 9CH0/8CH0. Labels now say “(Linear)” / “(Modular)”. |
 | Works | 4XCH1: 42 papers, 393 questions, 393 classified; `tools/eval_topics.py tests/data_4ch1_topic_labels.json` 375/393 = 95.4 %. IAL: 47 `lin` papers / 415 questions, 5 unclassified; DB 1,973 questions. Two 4XCH1 booklets (230 / 163 questions) and six IAL unit booklets (WCH11–WCH16) built with covers and per-question QR codes to the online mark scheme. |
 | Auto | 29 tests. `topics.json`/`sources.json` load for every subject. |

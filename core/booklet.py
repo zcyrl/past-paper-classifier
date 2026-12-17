@@ -220,6 +220,9 @@ def also_title(also):
 
 def divider_page(flow, unit, topic, count, number):
     """A page that only announces the next topic."""
+    # Base-14 fonts substitute a drawn en dash with a wider middle dot, so measure the
+    # text that will actually be drawn (an en-dash title otherwise overflows the page).
+    topic = topic.replace(" — ", " · ").replace(" – ", " · ")
     p = flow.new_page()
     _RUNNING[p.number] = ""
     W, H = flow.rect.width, flow.rect.height
@@ -276,7 +279,10 @@ def source_line(q) -> str:
         parts = [f"{ses} {q['year']}", f"Paper {paper}" + (" (R paper)" if comp.endswith("R") else "")]
     else:                                                     # Cambridge: component 42 = paper 4, variant 2
         parts = [f"{ses} {q['year']}", f"Paper {comp[:1] or '?'}"] + ([f"Variant {comp[1:]}"] if comp[1:] else [])
-    return "  |  ".join(parts + [f"Question {q['qnum']}"])
+    q_label = f"Question {q['qnum']}"
+    if q.get("part_label"):
+        q_label += f" ({q['part_label']})"
+    return "  |  ".join(parts + [q_label])
 
 
 def question_label(flow, number, code, qnum, extra="", ms=False, also=None, qr=None, skip=""):
@@ -353,6 +359,22 @@ def _scrub_rects(doc, pno: int) -> list:
         elif (SUBJECT in ("chem_edexcel", "chem_edexcel_linear") and _TIER_RX.fullmatch(word[4])
               and word[0] > 0.84 * page.rect.width):
             rects.append(pymupdf.Rect(word[:4]))     # examiner tier printed in the MS margin
+    W, H = page.rect.width, page.rect.height
+    margin = [w for w in page.get_text("words")
+              if w[0] < 48 or w[2] > W - 48 or w[1] < 40 or w[3] > H - 40]
+    tokens = {"DO", "NO", "NOT", "T", "WRITE", "IN", "THIS", "AREA"}
+    edge = [w for w in margin if w[4].upper().strip() in tokens]
+    if len(edge) >= 5 and any(w[4].upper().strip() in ("WRITE", "AREA") for w in edge):
+        # The margin warning is sometimes printed as a rotated stack of single letters.
+        # Remove only words in the same narrow vertical strip(s) as the detected warning
+        # words, and only short upper-case tokens: question numbers ("4") and axis labels
+        # ("solute") that also sit near the edge must survive (2026-12-12 OL regression).
+        strips = [((w[0] + w[2]) / 2) for w in edge]
+        for w in margin:
+            cx = (w[0] + w[2]) / 2
+            t = w[4].strip()
+            if any(abs(cx - s) < 7 for s in strips) and t.isalpha() and t.isupper() and len(t) <= 5:
+                rects.append(pymupdf.Rect(w[:4]))
     return rects
 
 
@@ -375,8 +397,22 @@ def scrub_qp(docs, src, doc, pnos):
         return doc
     for pno, rects in todo.items():
         page = doc[pno]
+        lines = [l["bbox"] for b in page.get_text("dict")["blocks"] for l in b.get("lines", [])]
         for r in rects:
-            pad = pymupdf.Rect(r.x0 - 4, r.y0 - 4, r.x1 + 4, r.y1 + 4) & page.rect
+            # No vertical pad: a "Total for Paper" line often sits directly under a
+            # "(Total for Question N = …)" line.  Even without padding the two bboxes
+            # overlap by a point or two, and a redaction removes every character it
+            # touches, leaving a clipped "(Tot".  Move the top edge below any foreign
+            # line that merely bleeds into this block.
+            top = r.y0
+            for x0, y0b, x1b, y1b in lines:
+                if x1b < r.x0 or x0 > r.x1:
+                    continue
+                if y0b < r.y0 - 0.01 and y1b > top + 0.01 and y1b < r.y1:
+                    top = y1b + 0.2
+            if r.y1 - top < 3:                       # nothing left worth redacting
+                continue
+            pad = pymupdf.Rect(r.x0 - 2, top, r.x1 + 2, r.y1) & page.rect
             page.add_redact_annot(pad, fill=(1, 1, 1))
         page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
                               graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)

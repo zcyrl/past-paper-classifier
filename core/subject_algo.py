@@ -878,28 +878,44 @@ class BaseAnalyzer:
             for label, ptxt, pmarks in parts:
                 psc = self.score_text(ptxt, year=yr, category=cat)
                 ranked = sorted(((t, v) for t, v in psc.items() if v > 0), key=lambda kv: -kv[1])
-                if not ranked or ranked[0][1] < 7.5:
+                if not ranked or ranked[0][1] < 5.0:
                     # Neutral/context continuation part inherits primary topic
                     pt, pu, pok = eff_topic, eff_unit, primary_ok
                 else:
                     pt, pv = ranked[0]
                     pu = self.unit_of_topic.get(pt, "")
-                    # Require clear evidence before calling a part foreign (avoids 1-word incidental mentions)
                     best_allowed_v = max((psc.get(t, 0.0) for t in allowed_topics), default=0.0)
-                    if _is_foreign(pt) and pv >= 9.5 and pv >= 1.35 * max(best_allowed_v, 1.0):
+                    # Strict verification: a part whose leading topic is outside the picked
+                    # chapters/topics with real evidence (>= 6 points) is foreign. Also catch a
+                    # mixed part where a foreign topic is a strong co-winner (>= 60% of top).
+                    foreign_pair = None
+                    if _is_foreign(pt) and pv >= 6.0 and pv >= 1.05 * max(best_allowed_v, 1.0):
+                        foreign_pair = (pt, pv)
+                    else:
+                        for ft, fv in ranked:
+                            if _is_foreign(ft) and fv >= 9.0 and pv > 0 and fv >= 0.60 * pv:
+                                foreign_pair = (ft, fv)
+                                break
+                    if foreign_pair is not None:
+                        fpt, _fv = foreign_pair
+                        fpu = self.unit_of_topic.get(fpt, "")
                         pok = False
-                        if pt not in foreign_topics:
-                            foreign_topics.append(pt)
-                        if pu and pu not in allowed_units and pu not in foreign_units:
-                            foreign_units.append(pu)
+                        if fpt not in foreign_topics:
+                            foreign_topics.append(fpt)
+                        if fpu and fpu not in allowed_units and fpu not in foreign_units:
+                            foreign_units.append(fpu)
                         if pmarks >= 3:
                             heavy_foreign_part = True
-                    else:
-                        pok = True
-                        if not _is_foreign(pt):
-                            pass
+                        if _is_foreign(pt):
+                            pt, pu = fpt, fpu
                         else:
                             pt, pu = eff_topic, eff_unit
+                    elif _is_foreign(pt):
+                        # Weak foreign noise (below threshold): keep as neutral continuation
+                        pok = True
+                        pt, pu = eff_topic, eff_unit
+                    else:
+                        pok = True
                 part_breakdown.append((label or "all", pt, pu, pmarks, pok))
                 total_part_marks += pmarks
                 if pok:
@@ -1461,6 +1477,8 @@ class ChemOAnalyzer(BaseAnalyzer):
                       "Atomic Structure", 6.0)
         self.add_rule(r"\b(?:dot-and-cross|dot\s+and\s+cross|giant\s+ionic|giant\s+covalent|simple\s+molecular|metallic\s+bond|delocalised\s+electron|diamond\s+and\s+graphite|silicon\s*\(?iv\)?\s*oxide|malleable|electrostatic\s+attraction)\b",
                       "Bonding & Structure", 7.0)
+        self.add_rule(r"\b(?:bonding\s+in\b|metallic\s+(?:element|bonding|bond|structure|lattice)|giant\s+metallic|ionic\s+(?:lattice|structure|compound|bonding|bond)|bond\s+type|bond\s+angle|intermolecular\s+forces?|conducts?\s+electricity\s+when\s+(?:solid|molten|liquid)|free\s+(?:moving\s+)?electrons?|sea\s+of\s+delocalised)\b",
+                      "Bonding & Structure", 6.0)
         self.add_rule(r"\b(?:avogadro|empirical\s+formula|molecular\s+formula|percentage\s+yield|percentage\s+purity|limiting\s+reactant|molar\s+volume|24\s*dm|relative\s+(?:atomic|molecular|formula)\s+mass|m_?r\s+of)\b",
                       "Stoichiometry & the Mole", 7.0)
         self.add_rule(r"\b(?:electrolysis|electrolyte|electroplat|anode|cathode|fuel\s+cell|inert\s+electrode|molten\s+lead|concentrated\s+aqueous\s+sodium\s+chloride|brine)\b",

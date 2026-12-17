@@ -1,7 +1,7 @@
 # <Title of the update>
 
 - **Date:** YYYY-MM-DD
-- **Branch / worktree:** `feature/<name>` → `../Classifier-worktrees/<name>`
+- **Branch / worktree:** `feature/<name>` → `../worktrees/<name>`
 - **Feature in FEATURES.md:** <section name>
 
 ## Linked to

@@ -1,0 +1,15 @@
+{
+  "4ch1_1c_j20_qp_q03":  {"topic": "Reactivity series", "also_topics": ["Energetics"]},
+  "4ch1_1c_j20_qp_q10":  {"topic": "Chemical formulae, equations and calculations", "also_topics": ["Reversible reactions and equilibria", "Acids, bases and salt preparations"]},
+  "4ch1_1c_s21_qp_q01":  {"topic": "The Periodic Table", "also_topics": ["Crude oil", "Chemical tests"]},
+  "4ch1_1c_s22_qp_q02":  {"topic": "Elements, compounds and mixtures", "also_topics": ["States of matter"]},
+  "4ch1_1c_s22_qp_q10":  {"topic": "Chemical formulae, equations and calculations", "also_topics": ["Covalent bonding", "Chemical tests"]},
+  "4ch1_1c_w21_qp_q08":  {"topic": "Acids, bases and salt preparations", "also_topics": ["Chemical tests"]},
+  "4ch1_1c_w21_qp_q10":  {"topic": "Elements, compounds and mixtures", "also_topics": ["States of matter", "Chemical formulae, equations and calculations", "Chemical tests", "Energetics"]},
+  "4ch1_1cr_j23_qp_q07": {"topic": "Chemical formulae, equations and calculations", "also_topics": ["Reactivity series", "Energetics", "Gases in the atmosphere"]},
+  "4ch1_1cr_s22_qp_q10": {"topic": "Acids, alkalis and titrations", "also_topics": ["Ionic bonding", "Covalent bonding", "Elements, compounds and mixtures"]},
+  "4ch1_1cr_s23_qp_q01": {"topic": "States of matter", "also_topics": ["Gases in the atmosphere", "Acids, alkalis and titrations"]},
+  "4ch1_2c_s22_qp_q05":  {"topic": "Carboxylic acids", "also_topics": ["Chemical formulae, equations and calculations", "Esters", "Reversible reactions and equilibria"]},
+  "4ch1_2cr_s24_qp_q03": {"topic": "Metallic bonding", "also_topics": ["Chemical formulae, equations and calculations", "Acids, bases and salt preparations"]},
+  "4ch1_2cr_s25_qp_q06": {"topic": "Acids, alkalis and titrations", "also_topics": ["Acids, bases and salt preparations"]}
+}

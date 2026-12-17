@@ -74,8 +74,9 @@ class SeriesPageNames(unittest.TestCase):
                     self.assertEqual(g, want)
 
     def test_sources_files(self):
+        from core.subjects import SUBJECTS
         for subject in ("chem_edexcel_igcse", "maths", "chem_edexcel"):
-            d = json.loads((ROOT / "subjects" / subject / "sources.json").read_text(encoding="utf-8"))
+            d = json.loads((ROOT / SUBJECTS[subject]["folder"] / "sources.json").read_text(encoding="utf-8"))
             with self.subTest(subject=subject):
                 self.assertIn("britishstudentroom.com", d["series_pages"]["index"])
                 self.assertTrue(d["templates"], "Physics & Maths Tutor fallback must stay")

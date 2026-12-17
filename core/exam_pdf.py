@@ -45,6 +45,14 @@ def _para(page, x, y, text, size, width, font="helv", color=DARK, leading=1.35):
     return y
 
 
+def _shrink_to_fit(text: str, size: int, width: float, minimum: int = 9, font: str = "hebo") -> int:
+    """Largest font size (<= size, >= minimum) at which `text` fits `width`; minimum when it never fits."""
+    fs = size
+    while fs > minimum and pymupdf.get_text_length(text, fontname=font, fontsize=fs) > width:
+        fs -= 1
+    return fs
+
+
 def duration(minutes: int) -> str:
     h, m = divmod(int(minutes), 60)
     parts = ([f"{h} hour{'s' if h != 1 else ''}"] if h else []) + ([f"{m} minutes"] if m else [])
@@ -72,7 +80,7 @@ def front_page(doc, s, ps, picked, total_marks):
     y = 126
     for k in ps:
         n, m = len(picked[k.key]), sum(q["marks"] for q in picked[k.key])
-        _text(p, x, y, k.label, 12, "hebo", BRAND)
+        _text(p, x, y, k.label, _shrink_to_fit(k.label, 12, w - 130, minimum=8), "hebo", BRAND)
         right = f"{n} question{'s' if n != 1 else ''}  •  {marks_word(m)}"
         _text(p, W - 50 - pymupdf.get_text_length(right, "helv", 11), y, right, 11, "helv", GREY)
         y += 18
@@ -134,7 +142,12 @@ def front_page(doc, s, ps, picked, total_marks):
 
 def join_units(units) -> str:
     no = {u["name"]: u["no"] for u in R.units()}
-    return "  •  ".join(f"Unit {no.get(u, '?')} {u}" for u in units)
+
+    def one(u):
+        # Unit names may already start with "Unit 4:" (Edexcel IAL) - don't double the prefix.
+        return u if u.lower().startswith("unit ") else f"Unit {no.get(u, '?')} {u}"
+
+    return "  •  ".join(one(u) for u in units)
 
 
 # ---------------------------------------------------------------- the question paper
@@ -142,7 +155,8 @@ def section_heading(flow, k, n, m):
     flow.new_page()
     pg, x, y = flow.page, flow.ml, flow.y
     _text(pg, x, y + 10, f"{n} QUESTION{'S' if n != 1 else ''}  •  {marks_word(m).upper()}", 9, "hebo", BRAND)
-    _text(pg, x, y + 32, k.label, 20, "hebo", BRAND)
+    _text(pg, x, y + 32, _fit(k.label, _shrink_to_fit(k.label, 20, flow.width, minimum=11), flow.width),
+          _shrink_to_fit(k.label, 20, flow.width, minimum=11), "hebo", BRAND)
     pg.draw_line((x, y + 40), (x + flow.width, y + 40), color=BRAND, width=1.5)
     flow.y += 52
 
@@ -153,7 +167,9 @@ def answer_sheet(doc, k, n, s):
     flow.running = f"{k.name} answer sheet"
     flow.new_page()
     pg, x = flow.page, flow.ml
-    _text(pg, x, flow.y + 22, f"Answer sheet — {k.label}", 16, "hebo", BRAND)
+    _ans = f"Answer sheet — {k.label}"
+    _text(pg, x, flow.y + 22, _fit(_ans, _shrink_to_fit(_ans, 16, flow.width, minimum=10), flow.width),
+          _shrink_to_fit(_ans, 16, flow.width, minimum=10), "hebo", BRAND)
     _text(pg, x, flow.y + 40, "Shade or cross one letter for each question.", 9.5, "helv", GREY)
     _text(pg, x, flow.y + 62, "Name", 10, "hebo", DARK)
     pg.draw_line((x + 40, flow.y + 65), (x + flow.width, flow.y + 65), color=GREY, width=0.6)
@@ -257,7 +273,8 @@ def build_test(s: dict, picked: dict, out_dir: Path = TESTS):
     stats = {"questions": sum(len(picked[k.key]) for k in ps), "marks": total, "ms_missing": missing,
              "per_paper": {k.key: [len(picked[k.key]), sum(q["marks"] for q in picked[k.key])] for k in ps}}
     side = {"qp": qp_path.name, "ms": ms_path.name, "settings": s, **stats,
-            "uids": {k.key: [q["uid"] for q in picked[k.key]] for k in ps}}
+            "uids": {k.key: [q["uid"] for q in picked[k.key]] for k in ps},
+            "parents": {k.key: [q.get("parent_uid") or q["uid"] for q in picked[k.key]] for k in ps}}
     qp_path.with_name(qp_path.stem + ".test.json").write_text(json.dumps(side), encoding="utf-8")
     return qp_path, ms_path, stats
 
@@ -292,7 +309,8 @@ def summary_pages(doc, s, ps, picked, total):
 
     for k in ps:
         flow.ensure(60)
-        _text(flow.page, x, flow.y + 14, k.label, 12, "hebo", BRAND)
+        _text(flow.page, x, flow.y + 14, _fit(k.label, _shrink_to_fit(k.label, 12, W, minimum=9), W),
+              _shrink_to_fit(k.label, 12, W, minimum=9), "hebo", BRAND)
         flow.y += 22
         header()
         for n, q in enumerate(picked[k.key], 1):
@@ -305,6 +323,8 @@ def summary_pages(doc, s, ps, picked, total):
             _text(p, x + 6, y + 11.5, str(n), 9, "hebo", BRAND)
             _text(p, x + 34, y + 11.5, _fit(f"{q.get('unit', '')} — {q['topic']}", 8.2, W - 284), 8.2, "helv", DARK)
             src = f"{SESSION_CODES.get(q['session'], q['session'])} {q['year']} {q.get('component') or ''} Q{q['qnum']}"
+            if q.get("part_label"):
+                src += f" ({q['part_label']})"
             _text(p, x + 6 + W - 244, y + 11.5, _fit(src, 8.2, 106), 8.2, "helv", GREY)
             band = q.get("difficulty_band") or ""
             th = q.get("threshold_label") or ""
@@ -339,8 +359,14 @@ def tests() -> list[dict]:
 
 
 def used_uids() -> set:
-    """Questions that are already in one of your tests."""
-    return {u for d in tests() for us in d.get("uids", {}).values() for u in us}
+    """Questions (and original parent questions of cut parts) already in one of your tests."""
+    out = set()
+    for d in tests():
+        for us in d.get("uids", {}).values():
+            out.update(us)
+        for ps in (d.get("parents") or {}).values():
+            out.update(ps)
+    return out
 
 
 def delete_test(d: dict):
@@ -364,6 +390,7 @@ def run_test(settings: dict, log=print, progress=None):
         threshold_boost=float(settings.get("threshold_boost", 1.0)),
         min_part_marks=int(settings.get("min_part_marks", 0)),
         min_question_marks=int(settings.get("min_question_marks", 0)),
+        max_question_marks=int(settings.get("max_question_marks", 0)),
     )
     if not plan.ok:
         raise ValueError(" ".join(i.title for i in plan.errors()))
@@ -378,6 +405,7 @@ def run_test(settings: dict, log=print, progress=None):
         difficulty=settings.get("difficulty", "any"),
         min_part_marks=int(settings.get("min_part_marks", 0)),
         min_question_marks=int(settings.get("min_question_marks", 0)),
+        max_question_marks=int(settings.get("max_question_marks", 0)),
     )
     sm = R.summary(picked)
     log(f"Picked {sm['questions']} questions, {sm['marks']} marks "

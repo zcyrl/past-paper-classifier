@@ -169,19 +169,19 @@ LIMITS    Formulas built from drawn fraction bars come out on one line. OCR cann
 EDEXCEL MATHS 4MA1  (1H / 2H booklets)
 ================================================================
 START     Subject menu -> "Mathematics A 4MA1" card. Several subjects can be open at the same time.
-FILES     Everything for maths lives in  subjects/maths/  (its own papers, database, topics, output),
+FILES     Everything for maths lives in  subjects/4ma1-maths/  (its own papers, database, topics, output),
           so it never mixes with physics.
 PAPERS    Step 1 downloads 1H + 2H (and the R versions) 2019-2025 from Physics & Maths Tutor.
-          You can also drop PDFs into  subjects/maths/data/papers  with ANY name: each one is
+          You can also drop PDFs into  subjects/4ma1-maths/data/papers  with ANY name: each one is
           recognised from its first page and renamed (e.g. 4ma1_1h_s23_qp.pdf).
 TOPICS    The topic list now follows the 4MA1 specification (6 sections, 39 topics) and builds normal topic booklets.
-          If you have your own 1H / 2H topics.json, put it back in subjects/maths/ and the 1H / 2H booklets below
+          If you have your own 1H / 2H topics.json, put it back in subjects/4ma1-maths/ and the 1H / 2H booklets below
           return automatically.
 BOOKLETS  (with a 1H / 2H topics file) Unit "1H (Pure 1)" = your 1H booklet, unit "2H" = your 2H booklet.
           Questions from BOTH old papers go into both booklets by chapter.
           Chapters that exist in both booklets (Algebra, Areas & Volumes, Numbers) follow the paper:
           a 1H-paper question goes to the 1H booklet, a 2H-paper question to the 2H booklet
-          ("twins" in subjects/maths/topics.json).
+          ("twins" in subjects/4ma1-maths/topics.json).
 QR CODES  Use a separate GitHub repository for maths (e.g. ms_4ma1) so physics links never change.
 
 
@@ -189,7 +189,7 @@ CAMBRIDGE CHEMISTRY  —  IGCSE 0620  and  AS & A Level 9701
 ================================================================
 START     Subject menu -> "Chemistry 0620" or "Chemistry 9701" card.
           (Each subject runs on its own port, so several subjects can be open together.)
-FILES     0620 lives in  subjects/chem_o/ , A Level in  subjects/chem_a/  (own papers, database, topics, output).
+FILES     0620 lives in  subjects/0620-chemistry/ , A Level in  subjects/9701-chemistry/  (own papers, database, topics, output).
 PAPERS    Keep the Cambridge names:  0620_s19_qp_42.pdf   9701_m22_ms_42.pdf
           IGCSE 0620   : same six papers as Physics 0625 (see EVERY PAPER IN THE SYLLABUS above).
           A Level 9701 : Paper 1 = MCQ (AS), Paper 2 = AS theory, Paper 3 = practical, Paper 4 = A Level theory,
@@ -206,7 +206,7 @@ QR CODES  Use separate GitHub repositories (e.g. ms_0620 and ms_9701) so the phy
 
 CAMBRIDGE AS & A LEVEL BIOLOGY 9700
 ================================================================
-START     Subject menu -> "Biology 9700" card.          FILES  subjects/bio_a/
+START     Subject menu -> "Biology 9700" card.          FILES  subjects/9700-biology/
 PAPERS    Same layout as 9701: Paper 1 = MCQ (AS), Paper 2 = AS theory, Paper 3 = practical, Paper 4 = A Level
           theory, Paper 5 = planning (Feb/March variant 2, May/June + Oct/Nov variants 1-3; practical up to 5).
 TOPICS    19 syllabus topics (44 sub-topics): 1-11 AS (Papers 1 and 2), 12-19 A Level (Paper 4).
@@ -214,7 +214,7 @@ TOPICS    19 syllabus topics (44 sub-topics): 1-11 AS (Papers 1 and 2), 12-19 A 
 
 CAMBRIDGE AS & A LEVEL PSYCHOLOGY 9990
 ================================================================
-START     Subject menu -> "Psychology 9990" card.       FILES  subjects/psych_a/
+START     Subject menu -> "Psychology 9990" card.       FILES  subjects/9990-psychology/
 PAPERS    Paper 1 = Approaches, issues & debates (AS), Paper 2 = Research methods (AS),
           Paper 3 = Specialist options: approaches, issues & debates (A Level),
           Paper 4 = Specialist options: application & research methods (A Level).
@@ -229,7 +229,7 @@ REMOVED   Starts with the 5 replaced pre-2024 AS core studies (Canli, Schachter 
 
 CAMBRIDGE IGCSE MATHEMATICS 0580
 ================================================================
-START     Subject menu -> "Mathematics 0580" card.      FILES  subjects/maths_cie/
+START     Subject menu -> "Mathematics 0580" card.      FILES  subjects/0580-maths/
 PAPERS    All four: Paper 1 and 3 (Core), Paper 2 and 4 (Extended), all variants. Names like  0580_w24_qp_22.pdf .
           The "List of formulas" page is never cut into a question.
 TOPICS    9 syllabus topics, 72 Extended sub-topics (E1.1 Types of number ... E9.7 Histograms). Merge any you

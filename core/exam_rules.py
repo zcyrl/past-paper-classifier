@@ -24,14 +24,31 @@ import random
 import re
 import statistics
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from . import cut as C
 from . import db
 from . import difficulty as D
 from . import thresholds as T
 from .classify import load_topics, topic_years
-from .config import CATEGORIES, SUBJECT, is_mcq
+from .config import CATEGORIES, DB_PATH, SUBJECT, TOPICS_FILE, is_mcq
 from .subject_algo import ScopeAnalysis, get_analyzer
+
+# Small in-process caches: a plan preview is recomputed on every option change, and training the
+# hybrid analyzer / decoding every paper / scoring the full paper pool takes seconds. Caches are
+# keyed by DB + topics file mtime so they invalidate automatically after any edit.
+_ANALYZER_CACHE: dict = {}
+_DECODE_CACHE: dict = {}
+_DIFF_CACHE: dict = {}
+
+
+def _cache_sig() -> tuple[int, int]:
+    def mt(p):
+        try:
+            return p.stat().st_mtime_ns
+        except OSError:
+            return 0
+    return (mt(DB_PATH), mt(TOPICS_FILE))
 
 
 # ---------------------------------------------------------------- the papers of each subject
@@ -85,12 +102,19 @@ PAPERS: dict[str, list[Paper]] = {
     "bio_o": _IGCSE_SCIENCE,
     "chem_a": _A_LEVEL_SCIENCE,
     "chem_edexcel": [
-        Paper("U1", "Unit 1 · Structure, Bonding & Intro Organic (WCH11, IAS)", "u1", marks=80, minutes=90),
-        Paper("U2", "Unit 2 · Energetics, Groups 1/2/7 & Organic (WCH12, IAS)", "u2", marks=80, minutes=90),
-        Paper("U3", "Unit 3 · Practical Skills in Chemistry I (WCH13, IAS)", "u3", marks=50, minutes=80),
-        Paper("U4", "Unit 4 · Rates, Equilibria & Further Organic (WCH14, IA2)", "u4", marks=90, minutes=105),
-        Paper("U5", "Unit 5 · Transition Metals & Organic Nitrogen (WCH15, IA2)", "u5", marks=90, minutes=105),
-        Paper("U6", "Unit 6 · Practical Skills in Chemistry II (WCH16, IA2)", "u6", marks=50, minutes=80),
+        # Titles must NOT repeat the "Unit N" that Paper.name adds in the label ("Unit 4 · Unit 4 · ..." bug).
+        Paper("U1", "Structure, Bonding & Intro Organic (WCH11, IAS)", "u1", marks=80, minutes=90),
+        Paper("U2", "Energetics, Groups 1/2/7 & Organic (WCH12, IAS)", "u2", marks=80, minutes=90),
+        Paper("U3", "Practical Skills in Chemistry I (WCH13, IAS)", "u3", marks=50, minutes=80),
+        Paper("U4", "Rates, Equilibria & Further Organic (WCH14, IA2)", "u4", marks=90, minutes=105),
+        Paper("U5", "Transition Metals & Organic Nitrogen (WCH15, IA2)", "u5", marks=90, minutes=105),
+        Paper("U6", "Practical Skills in Chemistry II (WCH16, IA2)", "u6", marks=50, minutes=80),
+    ],
+    "chem_edexcel_igcse_modular": [
+        Paper("U1", "Principles, Inorganic, Physical & Organic - Part 1 (4WCH1/1C)", "u1",
+              first_year=2025, marks=90, minutes=90),
+        Paper("U2", "Principles, Inorganic, Physical & Organic - Part 2 (4WCH2/1C)", "u2",
+              first_year=2025, marks=90, minutes=90),
     ],
     "chem_edexcel_linear": [
         Paper("P1", "Advanced Inorganic & Physical (9CH0/01)", "p1", first_year=2017, marks=90, minutes=105),
@@ -230,8 +254,8 @@ def _usable(q: dict, years, sessions, own_years, require_ms=True) -> bool:
     if q["dup_of"] and not q["dup_keep"]:
         return False                        # a repeat of another question
     removed = json.loads(q.get("removed") or "{}") if isinstance(q.get("removed"), str) else (q.get("removed") or {})
-    if removed.get("all") and not q.get("removed_keep"):
-        return False                        # only content that is no longer in the syllabus
+    if removed and not q.get("removed_keep"):
+        return False                        # content (all or some parts) no longer in the current syllabus
     yr = own_years.get(q["topic"]) or years
     if not (yr[0] <= q["year"] <= yr[1]):
         return False
@@ -251,10 +275,15 @@ def library(ps, years, sessions, require_ms=True) -> dict[str, list[dict]]:
     cats = sorted({p.category for p in ps})
     if not cats:
         return {}
+    # Edexcel IAL / Modular: linear 9CH0/8CH0 or 4CH1 questions borrowed with category "lin"
+    # are valid sources for the modular unit papers too (their topics carry the unit category).
+    uses_lin = (SUBJECT in ("chem_edexcel", "chem_edexcel_igcse_modular")
+                and any(c.startswith("u") and c[1:].isdigit() for c in cats))
+    qcats = sorted(set(cats) | ({"lin"} if uses_lin else set()))
     own_years = {t: y for t, y in topic_years().items() if y}
     with db.conn() as c:
         rows = [dict(r) for r in c.execute(
-            f"SELECT * FROM questions WHERE category IN ({','.join('?' * len(cats))})", cats)]
+            f"SELECT * FROM questions WHERE category IN ({','.join('?' * len(qcats))})", qcats)]
     for r in rows:                          # same shapes as db.all_questions (the PDF code expects them)
         r["segs"] = json.loads(r.get("segs") or "[]")
         r["ms_segs"] = json.loads(r.get("ms_segs") or "[]")
@@ -262,7 +291,10 @@ def library(ps, years, sessions, require_ms=True) -> dict[str, list[dict]]:
         r["removed"] = json.loads(r.get("removed") or "{}")
     out = {}
     for p in ps:
-        out[p.key] = [q for q in rows if q["category"] == p.category
+        allowed_cats = {p.category}
+        if uses_lin and p.category.startswith("u") and p.category[1:].isdigit():
+            allowed_cats.add("lin")
+        out[p.key] = [q for q in rows if q["category"] in allowed_cats
                       and (not p.component or str(q["component"] or "").upper().startswith(p.component))
                       and _usable(q, tuple(years), sessions, own_years, require_ms)]
     return out
@@ -313,7 +345,8 @@ class Plan:
 def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=None, require_ms=True,
              data=None, lib=None, strictness: str = "strict", min_conf: float = 0.22,
              difficulty: str = "any", use_thresholds: bool = True, threshold_boost: float = 1.0,
-             min_part_marks: int = 0, min_question_marks: int = 0, tmap: dict | None = None) -> Plan:
+             min_part_marks: int = 0, min_question_marks: int = 0, max_question_marks: int = 0,
+             tmap: dict | None = None) -> Plan:
     """Check a test before it is built, run per-subject chapter purity verification, and score difficulty."""
     plan = Plan(strictness=strictness, difficulty_level=difficulty)
     add = lambda level, title, detail="": plan.issues.append(Issue(level, title, detail))
@@ -430,12 +463,23 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                 "It is only set on those papers (the same rule as your booklets; set on the Topics step).")
 
     # ---- 5. Per-subject deep scope verification + Cambridge/Edexcel threshold difficulty scoring
+    custom_lib = lib is not None
     lib = lib if lib is not None else library(ps, years, sessions, require_ms)
     examples = _manual_examples_from_db() if lib else []
-    analyzer = get_analyzer(raw_data, examples=examples)
+    sig = _cache_sig()
+    custom_data = data is not None
+    akey = (SUBJECT, sig, len(examples), id(raw_data) if custom_data else None)
+    analyzer = _ANALYZER_CACHE.get(akey)
+    if analyzer is None:
+        analyzer = get_analyzer(raw_data, examples=examples)
+        if len(_ANALYZER_CACHE) > 16:
+            _ANALYZER_CACHE.clear()
+        _ANALYZER_CACHE[akey] = analyzer
     if tmap is None:
         tmap = T.load_hardness_map() if use_thresholds else {}
     chosen_unit_names = {u["name"] for u in chosen}
+    tmap_sig = (len(tmap), round(sum(float(v.get("hardness") or 0) for v in tmap.values()), 4)) if tmap else (0, 0)
+    sess_key = tuple(sorted(sessions))
 
     for p in ps:
         allowed = set(plan.topics[p.key])
@@ -443,12 +487,19 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         raw_paper_qs = lib.get(p.key, [])
 
         # Decode every source paper jointly so monotonic MCQ Viterbi / 9990 P3-P4 block partitioning works!
-        by_file: dict[str, list[dict]] = defaultdict(list)
-        for q in raw_paper_qs:
-            by_file[q.get("file") or q["uid"]].append(q)
-        decoded_map: dict[str, dict] = {}
-        for _, fqs in by_file.items():
-            decoded_map.update(analyzer.decode_paper(fqs, category=p.category))
+        dkey = (SUBJECT, sig, p.key, p.category, y0, y1, sess_key, bool(require_ms),
+                id(raw_data) if custom_data else None, id(lib) if custom_lib else None)
+        decoded_map = _DECODE_CACHE.get(dkey)
+        if decoded_map is None:
+            by_file: dict[str, list[dict]] = defaultdict(list)
+            for q in raw_paper_qs:
+                by_file[q.get("file") or q["uid"]].append(q)
+            decoded_map = {}
+            for _, fqs in by_file.items():
+                decoded_map.update(analyzer.decode_paper(fqs, category=p.category))
+            if len(_DECODE_CACHE) > 24:
+                _DECODE_CACHE.clear()
+            _DECODE_CACHE[dkey] = decoded_map
 
         kept_pool: list[dict] = []
         scope_map: dict[str, ScopeAnalysis] = {}
@@ -485,11 +536,84 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                     elif sc.foreign_units or sc.foreign_topics:
                         blocked_cross_unit += 1
 
-        # Score difficulty across the verified pool (using official thresholds + structural/cognitive depth)
-        diff_map = D.score_pool(
-            kept_pool, subject=SUBJECT, category=p.category,
-            tmap=tmap, use_thresholds=use_thresholds, threshold_boost=threshold_boost,
-        )
+        # Score difficulty over the FULL usable paper-category pool first, so percentiles and
+        # bands stay stable whatever chapters the test picks (then keep only the requested band).
+        fkey = (SUBJECT, sig, p.key, p.category, y0, y1, sess_key, bool(require_ms),
+                bool(use_thresholds), round(float(threshold_boost), 3), tmap_sig,
+                id(lib) if custom_lib else None)
+        all_diff = _DIFF_CACHE.get(fkey)
+        if all_diff is None:
+            all_diff = D.score_pool(
+                raw_paper_qs, subject=SUBJECT, category=p.category,
+                tmap=tmap, use_thresholds=use_thresholds, threshold_boost=threshold_boost,
+            )
+            if len(_DIFF_CACHE) > 24:
+                _DIFF_CACHE.clear()
+            _DIFF_CACHE[fkey] = all_diff
+        allowed_bands = D.band_set(difficulty)
+        minq = max(0, int(min_question_marks or 0))
+        maxq = max(0, int(max_question_marks or 0))
+        bounds_active = minq > 0 or maxq > 0
+        if bounds_active and maxq and minq > maxq:
+            add("error", f"Minimum marks per question ({minq}) is higher than the maximum ({maxq}).",
+                "Set min <= max, or 0 for no limit on that side.")
+            plan.pool[p.key] = []
+            plan.scope[p.key] = scope_map
+            plan.difficulty[p.key] = {}
+            plan.rejected[p.key] = rejected_list
+            plan.threshold_stats[p.key] = T.coverage_stats(raw_paper_qs, tmap)
+            continue
+
+        scope_verified_pool = kept_pool
+        range_lbl = (f"{minq}–{maxq}" if minq and maxq else
+                     (f"at least {minq}" if minq else f"at most {maxq}"))
+        if bounds_active:
+            ref_raw = [pr.raw_score for pr in all_diff.values()]
+            effective = []
+            cut_parents = set()
+            cut_count = 0
+            for q in scope_verified_pool:
+                prof = all_diff.get(q["uid"])
+                mk = prof.total_marks if prof else _marks(q, raw_paper_qs)
+                in_min = (minq <= 0) or (mk >= minq)
+                in_max = (maxq <= 0) or (mk <= maxq)
+                if in_min and in_max:
+                    effective.append((q, prof))
+                    continue
+                if p.mcq or mk < minq:
+                    continue                    # MCQs are fixed at 1 mark and never altered; too-short Qs can't split
+                if maxq and mk > maxq:
+                    for cq in C.part_bundles(q, minq, maxq):
+                        cq["topic"] = q["topic"]
+                        cq["unit"] = q["unit"]
+                        cq["purity"] = q.get("purity", 1.0)
+                        cprof = D.score_cut_question(
+                            cq, ref_raw, subject=SUBJECT, category=p.category, tmap=tmap,
+                            use_thresholds=use_thresholds, threshold_boost=threshold_boost)
+                        parent_sc = scope_map.get(q["uid"])
+                        if parent_sc is not None:
+                            scope_map[cq["uid"]] = replace(parent_sc, uid=cq["uid"])
+                        effective.append((cq, cprof))
+                        cut_parents.add(q["uid"])
+                        cut_count += 1
+            verified_pool = [q for q, _ in effective]
+            prof_map = {q["uid"]: pr for q, pr in effective if pr is not None}
+            if cut_count:
+                add("info", f"{p.name} marks range ({range_lbl}): cut {cut_count} standalone part question(s) from "
+                            f"{len(cut_parents)} original question(s).",
+                    "Only consecutive top-level parts (with the shared question stem) were used; parts that depend "
+                    "on skipped earlier parts were left out.")
+        else:
+            verified_pool = scope_verified_pool
+            prof_map = {q["uid"]: all_diff[q["uid"]] for q in verified_pool if q["uid"] in all_diff}
+            cut_count = 0
+
+        if allowed_bands is not None:
+            kept_pool = [q for q in verified_pool
+                         if q["uid"] in prof_map and prof_map[q["uid"]].band in allowed_bands]
+        else:
+            kept_pool = list(verified_pool)
+        diff_map = {q["uid"]: prof_map[q["uid"]] for q in kept_pool if q["uid"] in prof_map}
         cov = T.coverage_stats(kept_pool or raw_paper_qs, tmap)
 
         plan.pool[p.key] = kept_pool
@@ -513,19 +637,41 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                 msg_parts.append("Blocked " + " and ".join(bits) + f" question(s) in {STRICTNESS_LABELS[strictness].split(' (')[0]} mode.")
             if rescued:
                 msg_parts.append(f"Rescued {rescued} question(s) verified inside your units.")
-            add("info", f"{p.name} chapter filter: {len(kept_pool)} verified questions.", " ".join(msg_parts))
+            add("info", f"{p.name} chapter filter: {len(scope_verified_pool)} verified questions.", " ".join(msg_parts))
+        if allowed_bands is not None and len(verified_pool) != len(kept_pool):
+            add("info", f"{p.name} difficulty filter ({D.DIFFICULTY_LABELS.get(difficulty, difficulty)}): "
+                        f"{len(kept_pool)} of {len(verified_pool)} verified questions are in this band.",
+                "Every picked question will be in the requested difficulty band (not a mix).")
 
         # Threshold availability note when difficulty tuning is active
-        if difficulty != "any" and use_thresholds and cov["total_papers"] > 0 and cov["matched_papers"] == 0:
+        if (difficulty != "any" and use_thresholds and cov["total_papers"] > 0 and cov["matched_papers"] == 0
+                and SUBJECT not in ("chem_edexcel_igcse", "chem_edexcel_igcse_modular")):
             add("warning", f"{p.name}: no Cambridge/Edexcel grade thresholds downloaded yet.",
                 "Click 'Download grade thresholds' to factor low/high exam thresholds into difficulty selection. "
                 "Right now difficulty uses question marks, command words, and complexity only.")
 
         if not kept_pool:
-            if rejected_list and strictness == "strict":
+            if rejected_list and strictness == "strict" and not scope_verified_pool:
                 add("error", f"No pure {p.name} questions on these units in Strict mode ({len(rejected_list)} cross-unit/ambiguous excluded).",
                     "In structured papers, many full questions span two units. Try switching Chapter precision to "
                     "'Balanced (allow minor earlier prerequisites)' or 'Broad', or download more years.")
+            elif bounds_active and not verified_pool:
+                if p.mcq:
+                    add("error", f"No {p.name} questions within {range_lbl} marks on these units.",
+                        "Multiple-choice questions are fixed at 1 mark and cannot be cut. Widen the marks range, "
+                        "or take this multiple-choice paper off the test.")
+                else:
+                    add("error", f"No {p.name} questions within {range_lbl} marks on these units.",
+                        f"{len(scope_verified_pool)} verified question(s) were outside this range, or could not be split "
+                        f"safely into standalone top-level parts (parts that depend on earlier parts are never cut). "
+                        f"Widen the min/max range, add years/sessions/units, or switch Chapter precision.")
+            elif allowed_bands is not None and verified_pool:
+                add("error", f"No {D.DIFFICULTY_LABELS.get(difficulty, difficulty)} {p.name} questions on these units "
+                             f"({len(verified_pool)} verified questions were outside the {difficulty.replace('_', ' ').title()} band).",
+                    "Switch Difficulty to another level (or Any), add years/sessions/units, or switch Chapter precision.")
+            elif bounds_active:
+                add("error", f"No {p.name} questions within {range_lbl} marks on these units.",
+                    "Widen the min/max range, add years/sessions/units, or switch Chapter precision.")
             else:
                 add("error", f"No {p.name} questions on these units in your library ({y0}–{y1}).",
                     f"Download and prepare {p.label} papers on step 1 (Get papers), or change the years / sessions. "
@@ -543,15 +689,22 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         if n <= 0:
             add("error", f"Set how long {p.name} is.", "Give a number of marks or questions above 0.")
             continue
+        marks_by_parent = _marks_by_parent(kept_pool, diff_map)
+        avail_q = len(marks_by_parent)
         if mode == "questions":
-            if n > len(kept_pool):
+            if n > avail_q:
                 tip = (" Switch Chapter precision to 'Balanced' to include questions with minor prerequisites."
                        if strictness == "strict" and blocked_cross_unit else
                        " Add years, sessions or units, or download more papers.")
-                add("warning", f"{p.name}: only {len(kept_pool)} verified questions available, not {n}.",
-                    "The test will use all of them." + tip)
+                if bounds_active:
+                    tip = f" Widen the marks range ({range_lbl}) or" + tip
+                    add("error", f"{p.name}: only {avail_q} standalone question(s) within {range_lbl} marks available, not {n}.",
+                        "This test cannot be built until there are enough questions in the selected range." + tip)
+                else:
+                    add("warning", f"{p.name}: only {avail_q} verified questions available, not {n}.",
+                        "The test will use all of them." + tip)
         else:
-            total = sum(diff_map[q["uid"]].total_marks for q in kept_pool)
+            total = sum(max(ms) for ms in marks_by_parent.values())
             smallest = min(diff_map[q["uid"]].total_marks for q in kept_pool)
             if smallest > n:
                 add("error", f"{p.name}: no question is short enough for {n} marks.",
@@ -561,8 +714,26 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                 tip = (f" ({blocked_cross_unit} cross-unit questions were excluded in Strict mode — try 'Balanced' for more marks.)"
                        if strictness == "strict" and blocked_cross_unit else
                        " Add years, sessions or units, or download more papers.")
-                add("warning", f"{p.name}: only {total} marks of verified questions available, not {n}.",
-                    "The test will use all of them." + tip)
+                if allowed_bands is not None:
+                    tip = " Try another Difficulty level, or" + tip
+                if bounds_active:
+                    tip = f" Widen the marks range ({range_lbl}) or" + tip
+                    add("error", f"{p.name}: only {total} marks of standalone questions within {range_lbl} marks available, not {n}.",
+                        "This test cannot be built until the requested marks can be filled inside the marks range." + tip)
+                else:
+                    add("warning", f"{p.name}: only {total} marks of verified questions available, not {n}.",
+                        "The test will use all of them." + tip)
+            else:
+                best = _achievable_marks_grouped(kept_pool, diff_map, n)
+                if best < n:
+                    if bounds_active:
+                        add("error", f"{p.name}: cannot make exactly {n} marks from standalone questions within {range_lbl} marks.",
+                            f"The closest exact total is {best} marks. Change the length, widen the marks range, "
+                            f"or add years/sessions so every mark can be filled exactly.")
+                    else:
+                        add("warning", f"{p.name}: cannot make exactly {n} marks from the available questions.",
+                            f"The closest exact total is {best} marks. Add a question count, change the length, "
+                            f"or add years/sessions so all marks can be filled exactly.")
         if not p.mcq and min_part_marks >= 3:
             qual = [q for q in kept_pool if diff_map[q["uid"]].max_part_mark >= min_part_marks]
             qual_m = sum(diff_map[q["uid"]].total_marks for q in qual)
@@ -626,9 +797,52 @@ def _marks(q: dict, pool) -> int:
     return int(statistics.median(known)) if known else 8
 
 
+def _achievable_marks(marks, target: int) -> int:
+    """Highest subset total <= target from the given integer marks (0-1 knapsack bitset)."""
+    if target <= 0:
+        return 0
+    mask = (1 << (target + 1)) - 1
+    bits = 1
+    for m in marks:
+        if 0 < m <= target:
+            bits = (bits | (bits << m)) & mask
+    return bits.bit_length() - 1
+
+
+def _marks_by_parent(pool: list[dict], diff_map: dict) -> dict[str, list[int]]:
+    """parent question uid -> marks of each usable candidate unit (at most one per parent may be picked)."""
+    out: dict[str, list[int]] = {}
+    for q in pool:
+        prof = diff_map.get(q["uid"])
+        mk = prof.total_marks if prof else int(q.get("_cut_total") or _marks(q, pool))
+        key = q.get("parent_uid") or q["uid"]
+        out.setdefault(key, []).append(int(mk))
+    return out
+
+
+def _achievable_marks_grouped(pool: list[dict], diff_map: dict, target: int) -> int:
+    """Highest subset total <= target when each original question / parent contributes at most one unit."""
+    if target <= 0:
+        return 0
+    mask = (1 << (target + 1)) - 1
+    bits = 1
+    for marks in _marks_by_parent(pool, diff_map).values():
+        new_bits = bits
+        for m in set(marks):
+            if 0 < m <= target:
+                new_bits |= (bits << m)
+        bits = new_bits & mask
+    return bits.bit_length() - 1
+
+
 # ---------------------------------------------------------------- picking the questions
 def _text_sig(q: dict) -> str:
     """Normalized prefix signature to prevent duplicate/near-identical variants in the same test."""
+    if q.get("_cut_total") is not None:
+        body = q.get("part_text") or q.get("text") or ""
+        t = re.sub(r"\s+", " ", body.lower()).strip()
+        t = re.sub(r"\.{2,}", " ", t)
+        return f"{q.get('parent_uid', '')}|{q.get('part_label', '')}|{t[:120]}"
     t = re.sub(r"\s+", " ", (q.get("text") or "").lower()).strip()
     t = re.sub(r"\.{2,}", " ", t)
     return t[:150]
@@ -636,7 +850,7 @@ def _text_sig(q: dict) -> str:
 
 def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=(), mix=False,
          difficulty: str | None = None, min_part_marks: int = 0,
-         min_question_marks: int = 0) -> dict[str, list[dict]]:
+         min_question_marks: int = 0, max_question_marks: int = 0) -> dict[str, list[dict]]:
     """paper key -> the chosen questions, enriched with marks, unit, purity, difficulty, and threshold metadata.
 
     Balances coverage across selected units while optimizing:
@@ -661,10 +875,8 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
         diff_map = plan.difficulty.get(p.key) or D.score_pool(pool, SUBJECT, p.category)
         scope_map = plan.scope.get(p.key) or {}
         mode, n = lengths.get(p.key, ("questions" if p.mcq else "marks", p.marks))
+        req_bands = D.band_set(diff_level)
 
-        # Enrich copies and group by verified unit (or by topic when all picked topics belong to one broad unit)
-        groups: dict[str, list[dict]] = {}
-        min_mark_global = 999
         all_years = [int(q.get("year") or 2020) for q in pool]
         y_lo, y_hi = min(all_years), max(all_years)
         y_span = max(y_hi - y_lo, 1)
@@ -687,33 +899,51 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
             qc["heavy_3plus"] = dp.heavy_3plus if dp else 0
             qc["heavy_4plus"] = dp.heavy_4plus if dp else 0
             qc["difficulty_tags"] = list(dp.tags) if dp else []
-            min_mark_global = min(min_mark_global, mk)
             enriched.append(qc)
 
+        # Strict difficulty filter: never mix an easier/harder band into the requested level.
+        if req_bands is not None:
+            enriched = [qc for qc in enriched if qc["difficulty_band"] in req_bands]
+        lo_q = max(0, int(min_question_marks or 0))
+        hi_q = max(0, int(max_question_marks or 0))
+        if lo_q or hi_q:
+            enriched = [qc for qc in enriched
+                        if (lo_q <= 0 or qc["marks"] >= lo_q) and (hi_q <= 0 or qc["marks"] <= hi_q)]
+        if not enriched:
+            out[p.key] = []
+            continue
+
+        min_mark_global = min(qc["marks"] for qc in enriched)
+        d_lo = min(qc["difficulty"] for qc in enriched)
+        d_hi = max(qc["difficulty"] for qc in enriched)
+
+        # Group by verified unit (or by topic when all picked topics belong to one broad unit)
         distinct_units = {qc["unit"] for qc in enriched}
         distinct_topics = {qc["topic"] for qc in enriched}
         group_by_topic = len(distinct_units) == 1 and len(distinct_topics) > 1
+        groups: dict[str, list[dict]] = {}
         for qc in enriched:
             groups.setdefault(qc["topic"] if group_by_topic else qc["unit"], []).append(qc)
-
+        for g in groups.values():
+            g.sort(key=lambda q: q["uid"])
         if group_by_topic:
             names = sorted(groups, key=lambda t: topic_order.get(t, 999))
         else:
             names = sorted(groups, key=lambda u: unit_order.get(u, 99))
-        # Estimate target slot count so 'medium' can shape an authentic exam-like difficulty spread
+
         avg_m = statistics.mean(q["marks"] for g in groups.values() for q in g) or 1
         est_slots = n if mode == "questions" else max(1, round(n / avg_m))
 
-        chosen: list[dict] = []
-        left = n if mode == "marks" else None
-        seen_text: set[str] = set()
-        used_in_paper: set[str] = set()
-
         # Temperature controls shuffle diversity vs strict rank adherence
-        temp = {"very_hard": 0.11, "hard": 0.18, "easy": 0.18, "medium": 0.24, "any": 0.60}.get(diff_level, 0.25)
+        temp = {"very_hard": 0.13, "hard": 0.20, "easy": 0.20, "medium": 0.26, "any": 0.60}.get(diff_level, 0.25)
 
         def _candidate_weight(q: dict, slot_frac: float, rem_marks: int | None) -> float:
-            fit = D.target_fit(q["difficulty"], diff_level, slot_frac)
+            if order == "hardest":
+                fit = max(0.01, (q["difficulty"] - d_lo + 0.05) / (d_hi - d_lo + 0.05))
+            elif req_bands is not None:
+                fit = D.target_fit(q["difficulty"], diff_level, slot_frac, lo=d_lo, hi=d_hi)
+            else:
+                fit = D.target_fit(q["difficulty"], diff_level, slot_frac)
             purity_w = 0.65 + 0.35 * q["purity"]
 
             # Sub-part & question mark depth preferences
@@ -722,7 +952,6 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
                 if min_part_marks > 0:
                     mk_w *= 1.0 if q["max_part_mark"] >= min_part_marks else 0.06
                 elif diff_level in ("hard", "very_hard"):
-                    # Automatically favor >=3 and >=4-mark sub-parts on Hard / Very Hard!
                     if q["max_part_mark"] >= 4:
                         mk_w *= 1.30
                     elif q["max_part_mark"] >= 3:
@@ -734,18 +963,18 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
                         mk_w *= 1.20
                     elif q["max_part_mark"] >= 5:
                         mk_w *= 0.55
-                if min_question_marks > 0:
-                    mk_w *= 1.0 if q["marks"] >= min_question_marks else 0.08
 
-            # Avoid already-used questions unless nothing else remains
-            avoid_w = 0.015 if q["uid"] in avoid else 1.0
+            # Avoid already-used questions (and original parents of cut parts) unless nothing else remains
+            used_before = (q["uid"] in avoid
+                           or (q.get("parent_uid") and q["parent_uid"] in avoid))
+            avoid_w = 0.015 if used_before else 1.0
 
             # Recency preference when order == 'newest'
             rec_w = 1.0
             if order == "newest":
                 rec_w = 0.35 + 0.65 * ((int(q.get("year") or y_lo) - y_lo) / y_span)
 
-            # Packing lookahead: reward exact mark hit or leaving enough marks for another question
+            # Packing lookahead (questions mode); marks mode uses exact subset-sum packing below.
             pack_w = 1.0
             if rem_marks is not None and rem_marks <= 24:
                 after = rem_marks - q["marks"]
@@ -756,74 +985,196 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
 
             return max(1e-6, fit * purity_w * mk_w * avoid_w * rec_w * pack_w)
 
-        def _pick_from_group(g: list[dict], slot_frac: float, rem_marks: int | None) -> dict | None:
-            eligible = [
-                (idx, q) for idx, q in enumerate(g)
-                if (rem_marks is None or q["marks"] <= rem_marks)
-                and q["uid"] not in used_in_paper
-                and (_text_sig(q) not in seen_text or not _text_sig(q))
-            ]
-            if not eligible:
-                return None
-            scored = [(idx, q, _candidate_weight(q, slot_frac, rem_marks)) for idx, q in eligible]
-            if order == "hardest":
-                scored.sort(key=lambda x: (-x[1]["difficulty"], -x[2]))
-                pick_idx = scored[0][0]
-            elif order == "newest" and diff_level == "any":
-                scored.sort(key=lambda x: (x[1]["uid"] in avoid, -int(x[1]["year"]), x[1]["session"], x[1]["qnum"]))
-                pick_idx = scored[0][0]
-            else:
-                # Softmax weighted draw using seed rng (consistent with difficulty band, fresh on Shuffle!)
-                if diff_level == "any" and order == "random":
-                    # Prioritize unused & high-purity cleanly with random variety
-                    scored.sort(key=lambda x: -x[2])
-                    # Keep unused tier if any exist
-                    best_w = scored[0][2]
-                    top_band = [x for x in scored if x[2] >= 0.45 * best_w]
-                    pick_idx = rng.choice(top_band)[0]
-                else:
-                    # Log-space temperature softmax so top-fit questions dominate strongly while allowing shuffle variety
-                    mx_log = max(math.log(w) for _, _, w in scored)
-                    weights = [math.exp((math.log(w) - mx_log) / temp) for _, _, w in scored]
-                    tot_w = sum(weights)
-                    r = rng.random() * tot_w
-                    acc = 0.0
+        chosen: list[dict] = []
+
+        if mode == "questions":
+            left = None
+            seen_text: set[str] = set()
+            used_in_paper: set[str] = set()
+            used_parents: set[str] = set()
+
+            def _parent(q: dict) -> str:
+                return q.get("parent_uid") or q["uid"]
+
+            def _pick_from_group(g: list[dict], slot_frac: float) -> dict | None:
+                eligible = [
+                    (idx, q) for idx, q in enumerate(g)
+                    if q["uid"] not in used_in_paper
+                    and _parent(q) not in used_parents
+                    and (_text_sig(q) not in seen_text or not _text_sig(q))
+                ]
+                if not eligible:
+                    return None
+                scored = [(idx, q, _candidate_weight(q, slot_frac, None)) for idx, q in eligible]
+                if order == "hardest":
+                    scored.sort(key=lambda x: (-x[1]["difficulty"], -x[2]))
                     pick_idx = scored[0][0]
-                    for (idx, _, _), w in zip(scored, weights):
-                        acc += w
-                        if acc >= r:
-                            pick_idx = idx
-                            break
-            return g.pop(pick_idx)
+                elif order == "newest" and diff_level == "any":
+                    scored.sort(key=lambda x: (x[1]["uid"] in avoid or bool(x[1].get("parent_uid") in avoid),
+                                               -int(x[1]["year"]), x[1]["session"], x[1]["qnum"]))
+                    pick_idx = scored[0][0]
+                else:
+                    if diff_level == "any" and order == "random":
+                        scored.sort(key=lambda x: -x[2])
+                        best_w = scored[0][2]
+                        top_band = [x for x in scored if x[2] >= 0.45 * best_w]
+                        pick_idx = rng.choice(top_band)[0]
+                    else:
+                        mx_log = max(math.log(w) for _, _, w in scored)
+                        weights = [math.exp((math.log(w) - mx_log) / temp) for _, _, w in scored]
+                        tot_w = sum(weights)
+                        r = rng.random() * tot_w
+                        acc = 0.0
+                        pick_idx = scored[0][0]
+                        for (idx, _, _), w in zip(scored, weights):
+                            acc += w
+                            if acc >= r:
+                                pick_idx = idx
+                                break
+                return g.pop(pick_idx)
 
-        # Round-robin across units (starting from a rotated offset when shuffled so unit 1 isn't always favored on ties)
-        unit_cycle = list(names)
-        if order in ("random", "easy_to_hard") and len(unit_cycle) > 1:
-            shift = seed % len(unit_cycle)
-            unit_cycle = unit_cycle[shift:] + unit_cycle[:shift]
+            unit_cycle = list(names)
+            if order in ("random", "easy_to_hard") and len(unit_cycle) > 1:
+                shift = seed % len(unit_cycle)
+                unit_cycle = unit_cycle[shift:] + unit_cycle[:shift]
 
-        while True:
-            added = False
-            for u in unit_cycle:
-                g = groups[u]
-                if not g:
-                    continue
-                slot_frac = min(1.0, len(chosen) / max(est_slots - 1, 1))
-                q = _pick_from_group(g, slot_frac, left)
-                if q is None:
-                    continue
-                sig = _text_sig(q)
-                if sig:
-                    seen_text.add(sig)
-                used_in_paper.add(q["uid"])
-                chosen.append(q)
-                if left is not None:
-                    left -= q["marks"]
-                added = True
-                if (mode == "questions" and len(chosen) >= n) or (left is not None and left <= 0):
+            while len(chosen) < n:
+                added = False
+                for u in unit_cycle:
+                    if len(chosen) >= n:
+                        break
+                    g = groups[u]
+                    if not g:
+                        continue
+                    slot_frac = min(1.0, len(chosen) / max(est_slots - 1, 1))
+                    q = _pick_from_group(g, slot_frac)
+                    if q is None:
+                        continue
+                    sig = _text_sig(q)
+                    if sig:
+                        seen_text.add(sig)
+                    used_in_paper.add(q["uid"])
+                    used_parents.add(_parent(q))
+                    chosen.append(q)
+                    added = True
+                if not added:
                     break
-            if not added or (mode == "questions" and len(chosen) >= n) or (left is not None and left <= 0):
-                break
+        else:
+            # Marks mode: exact 0/1 subset-sum packing so a 60-mark request really totals 60,
+            # never 59 from an unlucky greedy remainder. Groups are balanced with a coverage bonus.
+            target = max(0, int(n))
+            base_items: list[tuple[dict, float]] = []
+            for g in groups.values():
+                for qc in g:
+                    w = _candidate_weight(qc, 0.5, None) * rng.uniform(0.88, 1.12)
+                    base_items.append((qc, math.log(max(w, 1e-9))))
+
+            # Remove near-duplicate variants (same normalized prefix) before packing.
+            best_by_sig: dict[str, tuple[dict, float]] = {}
+            unique_items: list[tuple[dict, float]] = []
+            for qc, val in base_items:
+                sig = _text_sig(qc)
+                if not sig:
+                    unique_items.append((qc, val))
+                elif sig not in best_by_sig or val > best_by_sig[sig][1]:
+                    best_by_sig[sig] = (qc, val)
+            unique_items.extend(best_by_sig.values())
+
+            # Each parent question is one "block" of alternatives: at most one cut span from a
+            # parent may enter the test (never two parts of the same original question).
+            group_blocks: list[list[list[tuple[dict, float]]]] = []
+            for gname in names:
+                gset = {id(qc) for qc in groups[gname]}
+                items = [(qc, val) for qc, val in unique_items if id(qc) in gset and 0 < qc["marks"] <= target]
+                blocks_map: dict[str, list[tuple[dict, float]]] = {}
+                for qc, val in items:
+                    pk = qc.get("parent_uid") or qc["uid"]
+                    blocks_map.setdefault(pk, []).append((qc, val))
+                group_blocks.append(list(blocks_map.values()))
+
+            NEG = -1e18
+
+            def _local_dp(blocks: list[list[tuple[dict, float]]], cap: int):
+                m = len(blocks)
+                dp = [[NEG] * (cap + 1) for _ in range(m + 1)]
+                dp[0][0] = 0.0
+                for i, alts in enumerate(blocks, 1):
+                    prev, cur = dp[i - 1], dp[i]
+                    cur[:] = prev[:]                  # skip this parent question
+                    for qc, val in alts:
+                        mk = qc["marks"]
+                        if not (0 < mk <= cap):
+                            continue
+                        for s in range(mk, cap + 1):
+                            if prev[s - mk] > NEG / 2:
+                                nv = prev[s - mk] + val
+                                if nv > cur[s]:
+                                    cur[s] = nv
+                return dp
+
+            def _local_reconstruct(blocks: list[list[tuple[dict, float]]], dp, target_s: int) -> list[dict]:
+                res: list[dict] = []
+                s = target_s
+                for i in range(len(blocks), 0, -1):
+                    if s < 0:
+                        break
+                    if abs(dp[i][s] - dp[i - 1][s]) < 1e-12:
+                        continue
+                    for qc, val in blocks[i - 1]:
+                        mk = qc["marks"]
+                        if (mk <= s and dp[i - 1][s - mk] > NEG / 2
+                                and abs(dp[i - 1][s - mk] + val - dp[i][s]) < 1e-8):
+                            res.append(qc)
+                            s -= mk
+                            break
+                return res
+
+            if target <= 0 or not unique_items:
+                chosen = []
+            else:
+                global_dp = [NEG] * (target + 1)
+                global_dp[0] = 0.0
+                back: list[list[tuple[int, int]]] = []
+                local_dps = []
+                for blocks in group_blocks:
+                    ldp = _local_dp(blocks, target)
+                    local_dps.append(ldp)
+                    local_row = ldp[-1] if ldp else [NEG] * (target + 1)
+                    local_opts = [(s, v) for s, v in enumerate(local_row) if v > NEG / 2 and s > 0]
+                    new_dp = [NEG] * (target + 1)
+                    new_back: list[tuple[int, int]] = [(-1, 0)] * (target + 1)
+
+                    def pick_best(dest: int, val: float, prev_s: int, gsum: int):
+                        if val > new_dp[dest]:
+                            new_dp[dest] = val
+                            new_back[dest] = (prev_s, gsum)
+
+                    for ps, pv in enumerate(global_dp):
+                        if pv <= NEG / 2:
+                            continue
+                        pick_best(ps, pv, ps, 0)              # skip this group
+                        room = target - ps
+                        for ls, lv in local_opts:
+                            if ls > room:
+                                break
+                            pick_best(ps + ls, pv + lv + 0.90, ps, ls)   # + coverage bonus
+                    global_dp = new_dp
+                    back.append(new_back)
+
+                if global_dp[target] > NEG / 2:
+                    best_sum = target
+                else:
+                    best_sum = max(s for s in range(target + 1) if global_dp[s] > NEG / 2)
+
+                group_sums = [0] * len(group_blocks)
+                s = best_sum
+                for gi in range(len(group_blocks) - 1, -1, -1):
+                    prev_s, gsum = back[gi][s]
+                    group_sums[gi] = gsum
+                    s = prev_s
+                for gi, gsum in enumerate(group_sums):
+                    if gsum > 0:
+                        chosen.extend(_local_reconstruct(group_blocks[gi], local_dps[gi], gsum))
 
         # Final arrangement of picked questions
         if order == "easy_to_hard":
@@ -832,7 +1183,6 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
             chosen.sort(key=lambda q: (-q["difficulty"], -q["marks"], -q["year"], q["qnum"]))
         elif mix:
             if diff_level == "medium":
-                # Natural exam-like progression: easy warm-ups -> medium core -> stretch at end
                 chosen.sort(key=lambda q: (q["difficulty"] + rng.uniform(-0.08, 0.08)))
             else:
                 rng.shuffle(chosen)
@@ -841,6 +1191,29 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
                                        q["year"], q["session"], q["qnum"]))
         out[p.key] = chosen
     return out
+
+
+def suggested_minutes(chosen, lengths, plan: Plan | None = None) -> int:
+    """Suggested time allowed for the picked paper lengths (marks or question counts)."""
+    chosen = list(chosen)
+    if not chosen:
+        return 60
+    usual = sum(p.minutes for p in chosen)
+    full = sum(p.marks for p in chosen)
+    asked = 0.0
+    for p in chosen:
+        mode, n = (lengths or {}).get(p.key, ("questions" if p.mcq else "marks", p.marks))
+        if p.mcq or mode == "marks":
+            asked += min(float(n), float(p.marks))
+        else:
+            dp = (plan.difficulty or {}).get(p.key) if plan else None
+            pool = (plan.pool.get(p.key) or []) if plan else []
+            marks = [dp[q["uid"]].total_marks for q in pool if dp and q.get("uid") in dp]
+            per_q = statistics.median(marks) if marks else (p.marks / 10.0)
+            asked += min(float(p.marks), float(n) * per_q)
+    if not full or not asked:
+        return usual or 60
+    return max(10, round(usual * min(asked, full) / full / 5) * 5)
 
 
 def summary(picked: dict[str, list[dict]]) -> dict:
@@ -853,12 +1226,21 @@ def summary(picked: dict[str, list[dict]]) -> dict:
     avg_th = round(statistics.mean(th_vals), 3) if th_vals else None
     heavy3 = sum(q.get("heavy_3plus", 0) for q in all_qs)
     heavy4 = sum(q.get("heavy_4plus", 0) for q in all_qs)
+    # Strict level tests pick one band -> report that band (even if its average score sits near a
+    # cutoff). Mixed 'Any' tests report the band of the average score.
+    bands = [q.get("difficulty_band") for q in all_qs if q.get("difficulty_band")]
+    if bands and len(set(bands)) == 1:
+        avg_band = bands[0]
+    elif all_qs:
+        avg_band = D.difficulty_band(avg_diff)
+    else:
+        avg_band = "—"
     return {
         "questions": sum(a for a, _ in per.values()),
         "marks": sum(b for _, b in per.values()),
         "per_paper": per,
         "avg_difficulty": avg_diff,
-        "avg_difficulty_band": D.difficulty_band(avg_diff) if all_qs else "—",
+        "avg_difficulty_band": avg_band,
         "avg_purity": avg_pur,
         "avg_threshold_hardness": avg_th,
         "heavy_3plus": heavy3,

@@ -5,27 +5,18 @@
 .venv/
 __pycache__/
 *.pyc
-data/cache/
-data/clean_v*/
 subjects/*/data/cache/
 subjects/*/data/clean_v*/
+subjects/*/data/clean_*/
 *.db-journal
 *.db-wal
 *.db-shm
 
 # Your working data: downloaded papers, databases, covers, built booklets.
 # Gigabytes, personal, and binary - back these up separately (see docs/ARCHITECTURE.md, "Data").
-data/papers/
-data/papers_original/
-data/thresholds/
-data/covers/
-data/*.db
-data/*.jsonl
-data/build_settings.json
 subjects/*/data/
 subjects/*/output/
 subjects/*/backup_*/
-output/
 
 # Output of tools/edexcel_review.py (page pictures); the report itself is kept
 manual_review/*/
@@ -46,3 +37,7 @@ static/fonts/Anthropic*.ttf
 
 # Backup copies of settings or databases made before a change
 *.bak
+
+# Telegram bot secrets / pairing (never commit a bot token)
+telegram.env
+telegram_allow.json

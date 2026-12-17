@@ -3,14 +3,14 @@
 #
 #   tools/new_feature.sh <name>        e.g.  tools/new_feature.sh topic-search
 #
-# Creates  ../Classifier-worktrees/<name>  on branch  feature/<name>  (from main), and
+# Creates  ../worktrees/<name>  on branch  feature/<name>  (from main), and
 # docs/updates/<today>-<name>.md  from the template inside it. See docs/WORKFLOW.md.
 set -eu
 name="${1:?usage: tools/new_feature.sh <name>   (lowercase words joined with -)}"
 case "$name" in *[!a-z0-9-]*) echo "Use lowercase letters, digits and - only: $name" >&2; exit 2;; esac
 
 root="$(git rev-parse --show-toplevel)"
-dest="$(dirname "$root")/Classifier-worktrees/$name"
+dest="$(dirname "$root")/worktrees/$name"
 branch="feature/$name"
 note="docs/updates/$(date +%Y-%m-%d)-$name.md"
 

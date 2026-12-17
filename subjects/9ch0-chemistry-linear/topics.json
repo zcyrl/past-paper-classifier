@@ -101,7 +101,10 @@
             "graphite": 5.0,
             "diamond": 5.0,
             "graphene": 5.5,
-            "melting temperature": 3.5
+            "melting temperature": 3.5,
+            "linear shape": 5.5,
+            "molecular shape": 5.0,
+            "shape of molecule": 5.0
           }
         },
         {
@@ -245,7 +248,8 @@
           "categories": [
             "p1",
             "p3",
-            "as1"
+            "as1",
+            "as2"
           ],
           "keywords": {
             "dynamic equilibrium": 6.5,
@@ -257,7 +261,12 @@
             "haber": 5.0,
             "closed system": 5.0,
             "dinitrogen tetroxide": 5.5,
-            "⇌": 4.0
+            "⇌": 4.0,
+            "equilibrium": 3.5,
+            "equilibrium constant": 5.0,
+            "kc": 5.0,
+            "chromate": 5.0,
+            "dichromate": 4.5
           }
         }
       ]
@@ -320,7 +329,16 @@
             "pcl5": 5.5,
             "acidified potassium dichromate": 5.5,
             "reflux": 4.0,
-            "distillation": 3.5
+            "distillation": 3.5,
+            "nucleophile": 5.0,
+            "e/z": 5.0,
+            "e / z": 5.0,
+            "cis-trans": 5.0,
+            "waste polymer": 6.0,
+            "recycling": 4.0,
+            "biodegradable polymer": 5.0,
+            "sustainable": 4.0,
+            "polymers": 4.0
           }
         },
         {
@@ -518,10 +536,11 @@
             "dichromate": 4.5,
             "cobalt": 5.0,
             "autocatalys": 6.5,
-            "heterogeneous catalyst": 6.0,
+            "heterogeneous catalyst": 4.5,
             "homogeneous catalyst": 6.0,
             "adsorption": 5.5,
-            "poisoning": 5.0
+            "poisoning": 5.0,
+            "catalytic converter": 5.5
           }
         }
       ]
@@ -603,7 +622,10 @@
             "esterification": 6.0,
             "polyester": 6.5,
             "condensation polymer": 6.5,
-            "ethanal": 5.0
+            "ethanal": 5.0,
+            "systematic name": 4.0,
+            "iupac": 3.5,
+            "tiglic acid": 5.0
           }
         },
         {

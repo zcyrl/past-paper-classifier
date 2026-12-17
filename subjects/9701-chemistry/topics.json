@@ -678,7 +678,15 @@
             "coulomb": 4.5,
             "96500": 6.5,
             "charge on the electron": 4.5,
-            "redox": 1.0
+            "redox": 1.0,
+            "chlorate": 5.0,
+            "chlorine dioxide": 5.0,
+            "clo2": 5.0,
+            "clo3": 5.0,
+            "disproportionation": 4.5,
+            "half-equations": 4.0,
+            "electrochemical cell": 5.0,
+            "lithium-iodine": 6.0
           }
         },
         {
@@ -750,7 +758,11 @@
             "group 2": 4.5,
             "polaris": 3.5,
             "charge density": 4.5,
-            "enthalpy change of solution": 1.5
+            "enthalpy change of solution": 1.5,
+            "barium sulfate": 5.0,
+            "white precipitate with ba": 5.0,
+            "solubility of sulfates": 5.0,
+            "thermal decomposition of nitrates": 5.0
           }
         },
         {

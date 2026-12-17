@@ -67,6 +67,9 @@ EDEXCEL_CHEM_DIVIDER_RE = re.compile(
 MS_LABEL_RE = re.compile(r"^(\d{1,2})\*?\s*(?:\(|$|\s)")
 # also "10ai" / "3bii" written without spaces or brackets (4CH1 June 2019)
 MS_LABEL_EDX_RE = re.compile(r"^\*?(\d{1,2})\*?\s*(?:\(|[a-h](?:[ivx]{1,4})?(?:\(|\)|$|\s)|$|\s)")
+# words that only ever belong to the repeated "Question number | Answer | Notes | Marks" header
+MS_HEADER_WORDS = {"question", "number", "answer", "answers", "notes", "note",
+                   "mark", "marks", "additional", "guidance", "q", "total"}
 MCQ_KEY_RE = re.compile(r"(?<![\d.])(\d{1,2})\s+([ABCD])(?![A-Za-z])")
 
 
@@ -261,7 +264,13 @@ def page_info(page, is_ms=False) -> PageInfo:
                     t = " ".join(x.text.lower() for x in band)
                     if "answer" in t and ("mark" in t or "guidance" in t):
                         y0, y1 = min(x.y0 for x in band), max(x.y1 for x in band)
-                        if not any(abs(a - y0) < 6 for a, _ in info.headers):
+                        for i, (a_, b_) in enumerate(info.headers):
+                            if abs(a_ - y0) < 6:
+                                # the loose row grouping above often misses the second line of the
+                                # stacked "Question / Number" cell; widen the band to cover it
+                                info.headers[i] = (min(a_, y0), max(b_, y1))
+                                break
+                        else:
                             info.headers.append((y0, y1))
         # A header band must stop before the first answer row of its table. Some bands were stretched
         # by a nearby sub-part label ("1(a)(ii)") or answer stem, which then clipped that row when
@@ -729,6 +738,10 @@ def extract_ms_theory(path: str, n_questions: int):
                 continue
             if pg == p:
                 ytop = y - 3
+                for a_, b_ in inf.headers:
+                    # never start a crop inside the repeated table header just above the label
+                    if b_ <= y + 1 and b_ > ytop:
+                        ytop = b_ + 1
             else:
                 # continuation page: never begin inside its repeated table header
                 first_hdr = min(((a_, b_) for a_, b_ in inf.headers if a_ < 0.25 * inf.h),
@@ -746,8 +759,10 @@ def extract_ms_theory(path: str, n_questions: int):
                 r = trim(inf, 0.03 * inf.w, a, 0.97 * inf.w, b)
                 if r is None or r.height < 8:
                     return
-                if pg != p and not seg_text(inf, r).strip():
-                    return                    # header/rule-only sliver on a continuation page
+                txt = seg_text(inf, r)
+                words = set(re.findall(r"[a-z]+", txt.lower()))
+                if not txt.strip() or (words and words <= MS_HEADER_WORDS):
+                    return                    # header/rule-only sliver
                 segs.append([pg, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
 
             # Edexcel repeats the table header between sub-tables on the same page. Cut around every
