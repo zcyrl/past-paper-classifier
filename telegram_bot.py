@@ -788,7 +788,7 @@ async def screen_test_main(ud):
         [("1 · Chapters", cb("tst", "chapters")), ("2 · Papers", cb("tst", "papers"))],
         [("Years", cb("tst", "years")), ("Sessions", cb("tst", "sessions"))],
         [("3 · Lengths", cb("tst", "lengths")), ("Options", cb("tst", "opts"))],
-        [("🔎 Preview plan", cb("tst", "plan"))],
+        [("✅ Preview & create test", cb("tst", "plan"))],
         [("⬅️ Subject", cb("subj"))],
     ]
     return f"📝 <b>Make a test (exam)</b>\n\n{test_recap(info, t)}", kb(rows)
@@ -992,8 +992,8 @@ async def screen_test_plan(ud):
         lines.append("⛔ <b>This test cannot be built yet:</b>")
     for i in errors:
         lines.append(f"• {E(i.get('title'))} — {E(i.get('detail'))}")
-    for i in warns[:5]:
-        lines.append(f"⚠️ {E(i.get('title'))}")
+    for i in warns[:8]:
+        lines.append(f"⚠️ {E(i.get('title'))}" + (f" — {E(trunc(i.get('detail') or '', 120))}" if i.get('detail') else ""))
     lines.append(f"\nQuestions: <b>{sm.get('questions', 0)}</b> · Marks: <b>{sm.get('marks', 0)}</b> · "
                  f"Avg difficulty: {E(sm.get('avg_difficulty_band', '—'))} ({float(sm.get('avg_difficulty') or 0):.2f}) · "
                  f"Chapter purity: {round(float(sm.get('avg_purity') or 0) * 100)}%")
@@ -1005,7 +1005,7 @@ async def screen_test_plan(ud):
         lines.append("\nRejected while checking: " + ", ".join(f"{E(k)}: {v}" for k, v in rej.items() if v))
     rows = []
     if plan.get("ok"):
-        rows.append([("▶️ Build this test", cb("tst", "run"))])
+        rows.append([("✅ Create test now (PDF + mark scheme)", cb("tst", "run"))])
     rows.append([("⬅️ Change settings", cb("tst"))])
     return "\n".join(lines), kb(rows)
 
@@ -1717,6 +1717,9 @@ async def route(ud, context, query, screen, action, arg):
                                kb(back_row("tst", "opts"))))
             return
         if action == "plan":
+            if t.get("units") and t.get("papers"):
+                await edit(query, ("⏳ <b>Checking your test…</b>\nChecking chapters, difficulty, marks and question pool. "
+                                   "This can take 10–20 seconds.", kb([[("⬅️ Back", cb("tst"))]])))
             await render(ud, "tst", query, "plan")
             return
         if action == "run":

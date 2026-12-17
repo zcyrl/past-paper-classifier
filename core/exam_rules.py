@@ -32,7 +32,7 @@ from . import difficulty as D
 from . import thresholds as T
 from .classify import load_topics, topic_years
 from .config import CATEGORIES, DB_PATH, SUBJECT, TOPICS_FILE, is_mcq
-from .subject_algo import ScopeAnalysis, get_analyzer
+from .subject_algo import BaseAnalyzer, ScopeAnalysis, get_analyzer
 
 # Small in-process caches: a plan preview is recomputed on every option change, and training the
 # hybrid analyzer / decoding every paper / scoring the full paper pool takes seconds. Caches are
@@ -486,20 +486,31 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         allowed_units = {plan.unit_of[t] for t in allowed if t in plan.unit_of} & chosen_unit_names
         raw_paper_qs = lib.get(p.key, [])
 
-        # Decode every source paper jointly so monotonic MCQ Viterbi / 9990 P3-P4 block partitioning works!
-        dkey = (SUBJECT, sig, p.key, p.category, y0, y1, sess_key, bool(require_ms),
-                id(raw_data) if custom_data else None, id(lib) if custom_lib else None)
-        decoded_map = _DECODE_CACHE.get(dkey)
-        if decoded_map is None:
-            by_file: dict[str, list[dict]] = defaultdict(list)
-            for q in raw_paper_qs:
-                by_file[q.get("file") or q["uid"]].append(q)
+        # Decode every source paper jointly so monotonic MCQ Viterbi / 9990 P3-P4 block partitioning works.
+        # Structured papers without paper-sequence decoding do not need a full-pool pass: each picked
+        # candidate is verified directly inside analyze_scope (much faster for one-shot bot plan calls).
+        own_decode = type(analyzer).decode_paper is not BaseAnalyzer.decode_paper
+        if own_decode:
+            viterbi_needed = True
+        else:
+            years_in = {int(q.get("year") or 0) for q in raw_paper_qs} or {y0, y1}
+            viterbi_needed = any(analyzer.syllabus_rank_map(yr, p.category) is not None for yr in years_in)
+        if viterbi_needed:
+            dkey = (SUBJECT, sig, p.key, p.category, y0, y1, sess_key, bool(require_ms),
+                    id(raw_data) if custom_data else None, id(lib) if custom_lib else None)
+            decoded_map = _DECODE_CACHE.get(dkey)
+            if decoded_map is None:
+                by_file: dict[str, list[dict]] = defaultdict(list)
+                for q in raw_paper_qs:
+                    by_file[q.get("file") or q["uid"]].append(q)
+                decoded_map = {}
+                for _, fqs in by_file.items():
+                    decoded_map.update(analyzer.decode_paper(fqs, category=p.category))
+                if len(_DECODE_CACHE) > 24:
+                    _DECODE_CACHE.clear()
+                _DECODE_CACHE[dkey] = decoded_map
+        else:
             decoded_map = {}
-            for _, fqs in by_file.items():
-                decoded_map.update(analyzer.decode_paper(fqs, category=p.category))
-            if len(_DECODE_CACHE) > 24:
-                _DECODE_CACHE.clear()
-            _DECODE_CACHE[dkey] = decoded_map
 
         kept_pool: list[dict] = []
         scope_map: dict[str, ScopeAnalysis] = {}
@@ -509,9 +520,9 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         blocked_cross_unit = 0
 
         for q in raw_paper_qs:
-            dec = decoded_map.get(q["uid"])
+            dec = decoded_map.get(q["uid"]) if viterbi_needed else None
             db_in = q.get("topic") in allowed
-            dec_in = bool(dec and dec["topic"] in allowed)
+            dec_in = bool(viterbi_needed and dec and dec["topic"] in allowed)
             if not db_in and not dec_in:
                 continue
             sc = analyzer.analyze_scope(

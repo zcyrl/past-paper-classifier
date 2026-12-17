@@ -813,9 +813,18 @@ class BaseAnalyzer:
             fused = decoded["fused"]
             kw = decoded["kw"]
         else:
-            v_topic, v_conf, _ = self.predict(text, year=yr, category=cat, qnum=q.get("qnum"))
+            # Compute fused scores once (predict() would call fused_scores a second time).
             pos_cons = 1.0
             fused, kw = self.fused_scores(text, year=yr, category=cat, qnum=q.get("qnum"))
+            ranked = sorted(fused.items(), key=lambda kv: -kv[1])
+            if not ranked or ranked[0][1] <= 0.04:
+                v_topic, v_conf = UNCLASSIFIED, 0.0
+            else:
+                v_topic, b = ranked[0]
+                second = ranked[1][1] if len(ranked) > 1 else 0.0
+                margin = (b - second) / b if b > 0 else 0.0
+                strength = min(1.0, (kw.get(v_topic, 0.0) / 10.0) + (0.45 if self.centroids and b > 0.6 else 0.0))
+                v_conf = round(max(0.0, min(1.0, margin * (0.45 + 0.55 * strength))), 2)
 
         # Respect human-verified topic for primary assignment, while still running part-level contamination checks
         if is_manual and q.get("topic") in self.topic_set:
