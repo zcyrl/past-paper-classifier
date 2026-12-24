@@ -330,6 +330,22 @@ class BaseAnalyzer:
         if examples:
             self._train_ml(examples)
 
+    # What the question ASKS, which beats the things it happens to mention. First match wins.
+    # (pattern, topic, where it is looked for: "mcq" = stem of a multiple-choice question, "lead" = opening of any)
+    # topic "A|B" means A before the 2023 syllabus and B from 2023 on. Filled in by subject subclasses.
+    _ASKS: list[tuple[re.Pattern, str, str]] = []
+
+    def apply_asks(self, stem: str, lead: str, scores: dict[str, float], year: int | None, category: str | None):
+        mcq = is_mcq(category)
+        for rx, topic, where in self._ASKS:
+            if (where == "mcq" and not mcq) or not rx.search(stem if mcq else lead):
+                continue
+            old, _, new = topic.partition("|")
+            t = self._resolve_topic(new if new and year and int(year) >= 2023 else old)
+            if t and not self.blocked(t, year, category):
+                scores[t] = max(scores.get(t, 0.0) + 6.0, 1.3 * max(scores.values(), default=0.0))
+            break
+
     def _init_domain_rules(self):
         """Override in subject subclasses to register high-precision domain regex rules."""
         pass
@@ -1479,6 +1495,42 @@ class ChemOAnalyzer(BaseAnalyzer):
         "Tests for Ions & Gases",
     ]
 
+    # see BaseAnalyzer._ASKS. "Reaction at the anode" is electrolysis even when the metal is aluminium.
+    _ASKS = [(re.compile(rx, re.S), topic, where) for rx, topic, where in (
+        (r"(?:reactions?|equations?|changes?|occurs?|happens).{0,60}\b(?:at\s+the\s+)?(?:anode|cathode|electrodes?)\b"
+         r"|\b(?:anode|cathode|electrode)\s+reaction", "Electrochemistry", "mcq"),
+        (r"\belectroplat", "Electrochemistry", "lead"),
+        (r"(?:separat|obtain|fractional\s+distillation).{0,60}\bair\b|\bliquid\s+air\b.{0,60}fractional\s+distillation",
+         "Separation & Purification", "mcq"),
+        (r"(?:liquid|sample\s+of\s+water)\s+is\s+pure|about\s+pure\s+water", "Separation & Purification|Chemistry of the Environment", "mcq"),
+        (r"(?:detect|test\s+for)\s+the\s+presence\s+of\s+water", "Tests for Ions & Gases", "mcq"),
+        (r"\bequilibrium\s+yield|yield\b.{0,50}\bequilibrium|(?:highest|increase|maximum|percentage)\s+(?:the\s+)?yield.{0,60}"
+         r"(?:pressure|temperature)|(?:pressure|temperature)\b.{0,60}\byield\b", "Reversible Reactions & Equilibrium", "mcq"),
+        (r"outer[\s-]+shell\s+electrons?.{0,30}\bmolecule|combine\s+to\s+form\s+an?\s+(?:covalent|ionic)", "Bonding & Structure", "mcq"),
+        (r"element\W+compound\W+(?:or\s+(?:a\s+)?)?mixture|elements,\s+compounds\s+or\s+mixtures", "Atomic Structure", "lead"),
+        (r"what\s+is\s+the\s+formula\s+of\s+\w+(?:\s*\([ivx]+\))?\s+(?:nitride|oxide|sulfide|chloride|sulfate|nitrate|phosphide)"
+         r"|balance\s+the\s+equation|percentage\s+by\s+mass|react\s+exactly"
+         r"|(?:what\s+is\s+the|which\s+chemical)\s+equation\s+for\s+the\s+reaction", "Stoichiometry & the Mole", "mcq"),
+        (r"\bbromine\b.{0,80}\b(?:ethene|propene|butene)\b|\b(?:ethene|propene|butene)\b.{0,80}\bbromine\b", "Alkanes & Alkenes", "mcq"),
+        (r"\bphotochemical\s+reaction\b(?!.*(?:methane|alkane))|affected\s+by\s+(?:the\s+presence\s+of\s+)?light"
+         r"|at\s+regular\s+(?:time\s+)?intervals|every\s+\d+\s+seconds|\bflour\b.{0,80}(?:explo|burn)"
+         r"|rate\s+of\s+the\s+reaction\s+can\s+be", "Rate of Reaction", "mcq"),
+        (r"\b(?:displaces?|displaced)\b(?!.*(?:chlorine|bromine|iodine|halogen|iodide|bromide)).{0,120}\bsolution|relative\s+reactivit",
+         "Metals", "mcq"),
+        (r"\border\s+of\s+reactivity\s+of\s+metals", "Metals", "lead"),
+        (r"\binert\s+atmosphere\b", "Group VII & Noble Gases", "mcq"),
+        (r"\buses\s+of\s+sulfur\s+dioxide", "Ammonia, Sulfuric Acid & Fertilisers", "mcq"),
+        (r"\b(?:type\s+of|a\s+(?:physical|chemical))\s+change\b|describes\s+the\s+changes", "States of Matter", "mcq"),
+        (r"\blime\b.{0,120}\bsoil\b|\bsoil\b.{0,120}\blime\b", "Acids, Bases & Salts", "mcq"),
+        (r"temperature\s+changed?\s+when|change\s+in\s+temperature\s+to\s+test|initial\s+temperature.{0,80}final\s+temperature",
+         "Chemical Energetics", "lead"),
+        (r"\balcohols?\b.{0,80}(?:homologous\s+series|same\s+general\s+formula)|homologous\s+series\s+of\s+alcohols",
+         "Alcohols, Carboxylic Acids & Esters", "lead"),
+        (r"\b(?:weak|strong)\s+acid\s+and\b.{0,40}\b(?:weak|strong)\s+acid|reactions\s+of\s+(?:bases\s+and\s+acids|acids\s+and\s+bases)"
+         r"|crystals\s+(?:are|can\s+be)\s+made\s+by|prepared?s?\s+(?:\w+\W+){1,6}crystals|make\s+a\s+pure,?\s+dry\s+sample",
+         "Acids, Bases & Salts", "lead"),
+    )]
+
     def _init_domain_rules(self):
         self.add_rule(r"\b(?:kinetic\s+particle|brownian|heating\s+curve|cooling\s+curve|sublimat|rate\s+of\s+diffusion|graham|m_?r.*diffus)\b",
                       "States of Matter", 6.0)
@@ -1573,6 +1625,8 @@ class ChemOAnalyzer(BaseAnalyzer):
             t_pol = self._resolve_topic("Polymers")
             if t_pol:
                 scores[t_pol] = scores.get(t_pol, 0.0) + 10.0
+        # 8. What the question asks outweighs what it mentions
+        self.apply_asks(stem, lead, scores, year, category)
 
     def syllabus_rank_map(self, year: int | None, category: str | None) -> dict[str, int] | None:
         if not is_mcq(category):
@@ -1595,6 +1649,18 @@ class ChemOAnalyzer(BaseAnalyzer):
 # ========================================================================
 class PhysicsAnalyzer(BaseAnalyzer):
     subject_key = "physics"
+
+    # see BaseAnalyzer._ASKS. "What is the pressure at the base of the block?" is Pressure even when weight is given.
+    _ASKS = [(re.compile(rx, re.S), topic, where) for rx, topic, where in (
+        (r"\binduced\s+(?:current|e\.?m\.?f|voltage)", "Electromagnetic effects", "mcq"),
+        (r"what\s+is\s+the\s+(?:\w+\s+){0,2}pressure\b(?!.{0,60}\bgas\b)|pressure\s+(?:does|exerted)"
+         r"|force\s+exerted\s+on\s+the\s+base\b.{0,40}\b(?:oil|water|liquid)", "Pressure", "mcq"),
+        (r"\bdefines?\s+(?:speed|velocity|acceleration)\b|\b(?:speed|velocity|distance|displacement)-time\s+graph", "Motion", "lead"),
+        (r"\btruth\s+table|\blogic\s+gate", "Electric circuits", "lead"),
+        (r"\bleft\s+to\s+cool\b|\bcools?\s+(?:down\s+)?(?:more\s+)?(?:quickest|quickly|fastest|faster)\b"
+         r"|\b(?:copper|metal|wooden)\s+(?:rod|spoon|bar)\b.{0,200}\b(?:colder|hotter|warmer|cold)\b", "Transfer of thermal energy", "mcq"),
+        (r"\bliquids?\b.{0,120}\bseparate\s+layers?\b|\b(?:floats?|sinks?)\s+in\b", "Density", "mcq"),
+    )]
 
     def _init_domain_rules(self):
         self.add_rule(r"\b(?:micrometer|vernier|measuring\s+cylinder|scalar\s+quantit|vector\s+quantit|resultant\s+of\s+two\s+vectors)\b",
@@ -1669,6 +1735,8 @@ class PhysicsAnalyzer(BaseAnalyzer):
                 scores[t_wave] = scores.get(t_wave, 0.0) + 8.0
             if t_light:
                 scores[t_light] *= 0.30
+        # 4. What the question asks outweighs what it mentions
+        self.apply_asks(stem, stem[:260], scores, year, category)
 
     def syllabus_rank_map(self, year: int | None, category: str | None) -> dict[str, int] | None:
         if not is_mcq(category):
@@ -2248,6 +2316,49 @@ class MathsCIEAnalyzer(BaseAnalyzer):
 class MathsEdexcelAnalyzer(BaseAnalyzer):
     subject_key = "maths"
 
+    # "Give your answer correct to 3 significant figures" is an instruction, not the topic
+    _ROUNDING = re.compile(r"\bgive\s+(?:your|each|the)\s+(?:answers?|values?|solutions?)\b[^.]{0,60}?\bcorrect\s+to\s+(?:the\s+nearest\s+\w+"
+                           r"|(?:\d+|one|two|three)\s+(?:significant\s+figures?|decimal\s+places?))", re.I)
+
+    # see BaseAnalyzer._ASKS. Many maths questions name no topic at all ("Show that 3 5/7 / 1 5/8 = 2 2/7"),
+    # so these go by the shape of the question.
+    _ASKS = [(re.compile(rx, re.S | re.I), topic, "lead") for rx, topic in (
+        (r"\b(?:upper|lower)\s+bound", "Degree of accuracy"),
+        (r"\bdifferentiate\b|\bd\s*y\s*/?\s*d\s*x\b|\bd\s+d\s+y\s+x\b|\b(?:turning|stationary)\s+point", "Calculus"),
+        (r"\bdisplacement\b.{0,600}\b(?:velocity|acceleration|speed)\b", "Calculus"),
+        (r"->\s*=|\bmagnitude\s+of\b.{0,20}->", "Vectors"),
+        (r"\bvenn\s+diagram\b", "Set language and notation"),
+        (r"\bhistogram|\bcumulative\s+frequency|\bbox\s+plot", "Graphical representation of data"),
+        (r"\bfrequency\b.{0,500}\bestimate\b.{0,30}\bmean\b", "Statistical measures"),
+        (r"\bprobability\b", "Probability"),
+        (r"\b(?:directly|inversely)\s+proportional\b", "Proportion"),
+        (r"\bmathematically\s+similar|\btwo\s+similar\b|\bsimilar\s+(?:triangles?|shapes?|solids?|cylinders?|cones?|vases?|bottles?)\b"
+         r"|\btriangles?\b.{0,60}\b(?:is|are)\s+similar\b", "Similarity"),
+        (r"\bcongruent\b", "Geometrical reasoning"),
+        (r"\b(?:rotate|reflect|enlarge|translate)\s+(?:the\s+)?(?:triangle|shape|quadrilateral|trapezium)"
+         r"|\bsingle\s+transformation\b", "Transformation geometry"),
+        (r"\b(?:cylinder|prism|cone|sphere|hemisphere|pyramid|cuboid)\b(?=.{0,400}\b(?:volume|surface\s+area|mass|density)\b)", "3D shapes and volume"),
+        (r"\bcompound\s+interest|\bdepreciat|\bpercentage\s+(?:profit|loss|increase|decrease|change)"
+         r"|\b(?:increase[sd]?|decrease[sd]?|reduced)\b[^.]{0,60}\bby\s+\d+(?:\.\d+)?\s*%|\d\s*%\s+(?:more|less|per\s+(?:year|annum))\b"
+         r"|\bthis\s+(?:was|is)\s+\d+(?:\.\d+)?\s*%\s+of", "Percentages"),
+        (r"\buse\s+algebra\s+to\s+show\s+that\s+(?:the\s+recurring\s+decimal\s+)?\d", "Decimals"),
+        (r"\bx\s*2\b.{0,60}\b(?:in\s+the\s+form|written\s+as)\s+[a-z]\b.{0,16}\bx\s*[+\-]\s*[a-z]\s*\)?\s*2\b", "Algebraic manipulation"),
+        (r"\b(?:in\s+the\s+form|written\s+as)\s+[a-e]\s*(?:[a-e]\s*)?[+\-\u2013\u2212]?\s*[a-e]?\b.{0,30}\bwhere\b.{0,25}\bintegers?\b", "Powers and roots"),
+        (r"^\s*show\s+that\s+(?:\d+\s+){2,}", "Fractions"),
+        (r"\b(?:find|work\s+out|write\s+down)\s+the\s+values?\s+of\s+([nmkp])\b.{0,60}\b\1\s*=\s*\(\d\)", "Powers and roots"),
+        (r"\bcommon\s+to\s+both\s+circles|\bsector\b|\barc\s+(?:length|[a-z]{2,3})\b", "Mensuration of 2D shapes"),
+        (r"\bin\s+terms\s+of\s+a\s+and\s+b\b.{0,200}\b(?:straight\s+lines?|simplest\s+form)\b|\boa\b.{0,20}=\s*\d*\s*a\b.{0,60}=\s*\d*\s*b\b", "Vectors"),
+        (r"\baverage\s+speed\b|\bkilomet(?:re|er)s\s+per\s+hour\b.{0,60}\bmet(?:re|er)s\s+per\s+second\b", "Measures"),
+        (r"\bpoints\s+on\s+(?:a|the)\s+circle\b(?=.{0,300}\bangle\b)(?!.{0,300}\b(?:cm|m)\b)|\btangents?\s+to\s+the\s+circle", "Circle properties"),
+        (r"\btriangles?\b(?=.{0,300}(?:\bcm\b|\bm\b|°))(?=.{0,400}\b(?:length|size|perimeter|area|value)\s+of\b)"
+         r"|\b(?:bearing|quadrilateral|cuboid)\b(?=.{0,300}(?:°|\bcm\b|\bm\b))(?=.{0,400}\b(?:length|size|value|bearing)\s+of\b)", "Trigonometry and Pythagoras"),
+        (r"^\s*(?:\(a\)\s*)?solve\b[^=]{0,40}\bx\s*2\b[^=]{0,30}=\s*0", "Quadratic equations"),
+        (r"^\s*solve\s+(?!the\s+(?:simultaneous|inequalit))[^<>\u2264\u2265]{0,60}=.{0,60}\bx\s*=", "Linear equations"),
+    )]
+
+    def normalize(self, text: str) -> str:
+        return super().normalize(self._ROUNDING.sub(" ", re.sub(r"\.{3,}", " ", text)))
+
     def _init_domain_rules(self):
         # Unit 1: Numbers
         self.add_rule(r"\b(?:highest\s+common\s+factor|\bhcf\b|lowest\s+common\s+multiple|\blcm\b|product\s+of\s+(?:its\s+)?prime\s+factors?)\b", "Integers", 7.0)
@@ -2298,6 +2409,8 @@ class MathsEdexcelAnalyzer(BaseAnalyzer):
             t_calc = self._resolve_topic("Calculus")
             if t_calc:
                 scores[t_calc] = scores.get(t_calc, 0.0) + 8.0
+        # What the question asks outweighs what it mentions
+        self.apply_asks(stem, normed, scores, year, category)
 
 
 # ========================================================================

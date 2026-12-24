@@ -874,7 +874,10 @@ class WorkerHandler(BaseHTTPRequestHandler):
                 sel.sort(key=lambda r: (r["year"], SESSION_ORDER.get(r["session"], 0), r["variant"], r["qnum"]))
                 why = {}
                 if show.startswith("Suspicious"):
-                    clf, tw = Classifier(), twin_groups()
+                    # judge with what your corrections taught it, like the sorting itself
+                    clf = Classifier(examples=[(r["text"], r["topic"]) for r in rows
+                                               if r["topic_manual"] and r["topic"]])
+                    tw = twin_groups()
                     scored = []
                     for r in sel:
                         if r["topic_manual"]:

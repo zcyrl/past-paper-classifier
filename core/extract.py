@@ -70,6 +70,15 @@ MS_LABEL_EDX_RE = re.compile(r"^\*?(\d{1,2})\*?\s*(?:\(|[a-h](?:[ivx]{1,4})?(?:\
 # words that only ever belong to the repeated "Question number | Answer | Notes | Marks" header
 MS_HEADER_WORDS = {"question", "number", "answer", "answers", "notes", "note",
                    "mark", "marks", "additional", "guidance", "q", "total"}
+# the reference pages at the back of Cambridge practical papers (0620 Paper 6, 9701 Paper 3). Only the start of the
+# page counts: real questions also say "see the Qualitative Analysis Notes".
+QA_NOTES_RE = re.compile(
+    r"^\W*(?:notes\s+for\s+use\s+in\s+)?qualitative\s+analysis(?:\s+notes)?\s+(?:key|\[|1\b|tests?\s+for|reactions?\s+of)"
+    r"|^\W*(?:\d\s+)?(?:reactions\s+of\s+(?:aqueous\s+)?(?:cations|anions)\s+(?:ion|cation|anion)\b"
+    r"|tests?\s+for\s+(?:aqueous\s+)?(?:cations|anions|gases)\s+(?:ion|cation|anion|gas)\b)", re.I)
+# a results-table row: nothing but numbers after the first one ("3 25.0 12.50 12.50 5.00")
+TABLE_ROW_RE = re.compile(r"^\d{1,2}(?:\s+[\d.]+){2,}\s*$")
+CONTROL = "".join(map(chr, range(33)))                  # control characters and the space
 MCQ_KEY_RE = re.compile(r"(?<![\d.])(\d{1,2})\s+([ABCD])(?![A-Za-z])")
 
 
@@ -199,8 +208,10 @@ def page_info(page, is_ms=False) -> PageInfo:
                 continue
             text = " ".join(s["text"].strip() for s in spans)
             x0, y0, x1, y1 = ln["bbox"]
-            raw.append(Line(x0, y0, x1, y1, text, spans[0]["text"].strip(), _is_bold(spans[0]),
-                            spans[0]["size"]))
+            # some papers print an invisible control character before the question number ("\x07 2")
+            head = next((s for s in spans if s["text"].strip(CONTROL)), spans[0])
+            raw.append(Line(x0, y0, x1, y1, text, head["text"].strip(CONTROL) or head["text"].strip(),
+                            _is_bold(head), head["size"]))
     top, bottom = 0.035 * h, 0.955 * h
     content = []
     for L in raw:
@@ -313,6 +324,8 @@ def page_info(page, is_ms=False) -> PageInfo:
     if CHEMISTRY and not is_ms and not info.blank:
         if PERIODIC_RE.search(txt) and ("LANTHANOID" in txt or "ACTINOID" in txt or "LANTHANIDE" in txt or "ACTINIDE" in txt):
             info.formulae = True
+        elif QA_NOTES_RE.search(txt[:300]) and SUBJECT in ("chem_o", "chem_a"):
+            info.formulae = True
         elif DATA_PAGE_RE.search(txt[:300]) or (EXTRA_PAGE_RE.search(txt[:300]) and len(info.lines) <= 6):
             info.formulae = True
     for d in page.get_drawings():
@@ -390,9 +403,10 @@ def ahash(doc, seg, n=16) -> str:
 
 
 # ---------------------------------------------------------------- question papers
-def _qp_candidates(infos, strict: bool, letters: bool = False):
+def _qp_candidates(infos, strict: bool, letters: bool = False, skip_rows: bool = False):
     """Question starts in order. A number that can't be read is skipped (the next one is accepted
-    when it sits exactly in the question-number column), so one miss doesn't lose the rest."""
+    when it sits exactly in the question-number column), so one miss doesn't lose the rest.
+    skip_rows: a number followed only by more numbers on the same printed line is a table row, not a question."""
     expected, starts, xs, sizes = 1, [], [], []
     last_p = 0
     for p, info in enumerate(infos):
@@ -422,6 +436,10 @@ def _qp_candidates(infos, strict: bool, letters: bool = False):
                 continue
             if L.size < 8:
                 continue
+            if skip_rows:
+                row = " ".join(o.text for o in sorted(info.lines, key=lambda o: o.x0) if abs(o.y0 - L.y0) < 4)
+                if TABLE_ROW_RE.match(row):
+                    continue
             if len(xs) >= 2 and L.x0 > max(xs[:2]) + 10.0:
                 continue                  # indented table/column number (e.g. "experiment 3, 4, 5" in ATP)
             scanned_between = sum(1 for q in range(last_p + 1, p) if infos[q].scanned)
@@ -474,8 +492,11 @@ def _fill_from_scanned(starts, infos):
     return out, added
 
 
-def extract_qp(path: str, category: str):
-    """Return list of dicts {qnum, segs, text, ahash} for one question paper."""
+def extract_qp(path: str, category: str, n_expected: int | None = None):
+    """Return list of dicts {qnum, segs, text, ahash} for one question paper.
+
+    n_expected: how many questions the mark scheme has. When the bold question numbers, without the rows of
+    results tables, give exactly that many, they are used."""
     src = clean_copy(path)
     doc = pymupdf.open(src)
     infos = [page_info(pg) for pg in doc]
@@ -492,7 +513,10 @@ def extract_qp(path: str, category: str):
         # bold starts with non-bold scale/table entries (e.g. experiment rows 3, 4, 5, 6 in Paper 6 ATP)
         loose_set = {(p, round(y, 1), n) for p, y, n in loose}
         strict_hijacked = any((p, round(y, 1), n) not in loose_set for p, y, n in strict)
-        if len(strict) >= 3 and _gapless(strict) and (not _gapless(loose) or strict_hijacked):
+        no_rows = _qp_candidates(infos, True, letters, skip_rows=True) if n_expected else []
+        if no_rows and len(no_rows) == n_expected and _gapless(no_rows):
+            starts = no_rows
+        elif len(strict) >= 3 and _gapless(strict) and (not _gapless(loose) or strict_hijacked):
             starts = strict
         else:
             starts = strict if len(strict) >= 3 and len(strict) >= len(loose) - 1 else loose
@@ -657,7 +681,7 @@ def extract_ms_theory(path: str, n_questions: int):
     # 1, 2, 3 ... must never be taken for answers, so the loose word test is only a fallback.
     start_page = 1 if len(doc) > 1 else 0
     texts = [pg.get_text().lower() for pg in doc]
-    exact = [p for p in range(1, len(doc)) if re.search(r"question\s+answer\s+marks?", texts[p])]
+    exact = [p for p in range(1, len(doc)) if re.search(r"question\s+(?:answer|indicative\s+material)\s+marks?", texts[p])]
     loose = [p for p in range(1, len(doc)) if "question" in texts[p] and "answer" in texts[p] and "marks" in texts[p]
              and "marking principle" not in texts[p]]
     if exact or loose:

@@ -57,6 +57,15 @@ def process(force=False, categories=tuple(CATEGORIES), log=print, progress=None,
                     else:
                         ms_src, ms_map = extract_ms_theory(ms_meta["path"], max((q["qnum"] for q in qs), default=12))
                         miss = [q["qnum"] for q in qs if q["qnum"] not in ms_map]
+                        n_ms = max(ms_map, default=0)
+                        if miss and n_ms and min(miss) > n_ms:
+                            # The paper seems to have more questions than its mark scheme: numbers in a results
+                            # table were probably taken for question numbers. Cut again, keep it only if it fits.
+                            src2, qs2, w2 = extract_qp(meta["path"], meta["category"], n_expected=n_ms)
+                            if [q["qnum"] for q in qs2] == list(range(1, n_ms + 1)):
+                                src, qs = src2, qs2
+                                warnings = [x for x in warnings if x not in w] + w2
+                                miss = []
                         if miss:
                             warnings.append(f"mark scheme: no match for Q{', Q'.join(map(str, miss))}")
                 except Exception as e:

@@ -10,7 +10,7 @@ Evidence levels used below:
 - **Real use**: has produced real output in this folder (papers, booklets or tests on disk). Not re-checked automatically.
 - **Not tested**: nobody has run it on real data yet, or there is no output on disk to prove it.
 
-_Last reviewed: 2026-12-09._
+_Last reviewed: 2026-12-24 (sections 1, 2 and 4 only)._
 
 ---
 
@@ -40,7 +40,8 @@ _Last reviewed: 2026-12-09._
 | Files | `studio_worker.py` (papers routes), `core/papers.py`, `core/maths_papers.py`, `core/edexcel_chem_*_papers.py`, `core/pipeline.py`, `core/extract.py` |
 | Works | Real use: 0620 (200 papers), 0610 (70), 9700 (130), 9990 (184), 4CH1 (44), YCH11 (101), 9CH0/8CH0 (47). |
 | Auto | Compiles. `sources.json` valid for every subject. |
-| Not tested | **0625, 9701, 0580, 4MA1: no papers in this folder**, so cutting has not been run on them in this version. Download sites can change their links at any time. |
+| Last change | [2026-12-24 cleaner cutting](updates/2026-12-24-classifier-accuracy.md): analysis notes and results-table rows are no longer cut as questions; 0625 run for the first time (58 papers, 1,445 questions), and 4MA1 (32 papers, 777 questions). |
+| Not tested | 0580: cutting has not been run on a full set in this version. Download sites can change their links at any time. |
 | Known issues | 14 of 17 flagged Edexcel papers still need a manual fix: see `manual_review/report.md` (missing mark-scheme matches for YCH11, questions with no topic for 9CH0/8CH0). |
 
 ## Edexcel Chemistry: linear and modular routes
@@ -61,7 +62,9 @@ _Last reviewed: 2026-12-09._
 | Works | Real use: every subject with papers has topics in booklets. |
 | Auto | Every `topics.json` loads and has units. |
 | Not tested | Merge/rename topics, then re-sort, on a large library. Custom grouping save. |
-| Known issues | Questions still needing a topic: 9990 68, 9CH0 9, 9700 2, 4CH1 2. Shown in red on the home screen. |
+| Known issues | 4MA1: 15 of 777 questions have no topic. All other libraries: none (checked 2026-12-24). |
+| 0620 accuracy | 89.8 % on exam sessions it never saw (`tools/cv_topics.py`), was 87.6 % · [update note](updates/2026-12-24-classifier-accuracy.md) |
+| 0625 accuracy | About 83 % of 130 topics judged by hand. No label file yet. |
 | 4CH1 accuracy | 94.9 % against hand labels of all 393 questions (`tools/eval_topics.py`), was 83.7 % · [update note](updates/2026-12-09-4ch1-booklets.md) |
 
 ## 3. Build booklet
@@ -117,6 +120,6 @@ _Last reviewed: 2026-12-09._
 ## Tools
 | | |
 |---|---|
-| Files | `tools/edexcel_review.py`, `tools/apply_topic_fixes.py`, `tools/new_feature.sh` |
+| Files | `tools/edexcel_review.py`, `tools/apply_topic_fixes.py`, `tools/new_feature.sh`, `tools/cv_topics.py` (topic accuracy on unseen sessions, read-only) |
 | Works | `edexcel_review.py --help` runs from its new place in `tools/`. |
 | Not tested | A full `--fix` run since moving to `tools/` (paths were updated to the app folder). |
