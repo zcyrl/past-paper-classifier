@@ -70,7 +70,27 @@ def remove_cover(category: str):
 def run_build(settings: dict, log=print, progress=None):
     """settings: what the Build step shows (see app_pages/build.py). Runs in a background job."""
     from .booklet import build
+    from .sizing import grouping_of
     s = dict(settings)
+    if (s.get("sizing") or {}).get("mode", "all") != "all" and not s.get("only"):
+        from .sizing import plan
+        if progress:
+            progress(0.02, "choosing the questions")
+        p = plan(s)
+        if not p["uids"]:
+            raise ValueError("No questions match these settings.")
+        for c in p["chapters"]:
+            if c["questions"]:
+                log(f"{c['name']}: {c['pages']} pages, {c['questions']} questions")
+        for n in p["notes"]:
+            log(n)
+        # kept with the booklet: "rebuild with the same settings" prints the same questions again
+        s["only"], s["merged_chapters"] = p["uids"], p["merged_chapters"]
+    if s.get("only"):
+        s["newpage"] = True                         # page counts are per chapter, so each starts on its own page
+        if s.get("merged_chapters"):
+            s["topics"] = [ch for _, ch, _ in s["merged_chapters"]]
+    settings = {**settings, **{k: s[k] for k in ("only", "merged_chapters") if s.get(k)}}
     if progress:
         progress(0.1, f"{len(s['topics'])} topics")
     qp, ms, stats = build(
@@ -80,8 +100,9 @@ def run_build(settings: dict, log=print, progress=None):
         require_ms=s["require_ms"], drop_removed=s["drop_removed"], name_suffix=s["name_suffix"],
         cover_image=cover_bytes(s.get("cover_category") or s["category"]) if s.get("use_cover_image") else None,
         ms_cover_image=cover_bytes(s["ms_cover_category"]) if s.get("ms_cover_category") else None,
-        grouping=s.get("grouping") or "topics",       # booklets from before groupings: every topic a chapter
+        grouping=grouping_of(s),                      # booklets from before groupings: every topic a chapter
         chapter_years=s.get("chapter_years"),
+        periodic=bool(s.get("periodic")),
         only=s.get("only"))                           # hand-picked short booklet: just these questions         # chapters with their own years (e.g. Electrolysis 2016-2026)
     side = {"qp": qp.name, "ms": ms.name, "settings": settings,
             "pages": stats["pages"], "ms_pages": stats["ms_pages"],

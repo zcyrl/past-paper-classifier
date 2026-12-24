@@ -378,6 +378,8 @@ def find_duplicates(c, theory_threshold=0.80, mcq_threshold=0.85):
         qs = sorted([r for r in rows if r["category"] == cat], key=sort_key)
         sh = [_shingles(r["text"]) for r in qs]
         nums = [_numbers(r["text"]) for r in qs]
+        # the same letters in the same order, however the PDF spaced them ("0 0" and "00" on the axes of a graph)
+        plain = [re.sub(r"\W+", "", _norm(r["text"])) for r in qs]
         index = defaultdict(list)
         for i, s in enumerate(sh):
             for g in s:
@@ -407,6 +409,9 @@ def find_duplicates(c, theory_threshold=0.80, mcq_threshold=0.85):
                 # whole text, else the more papers there are, the more real repeats would be missed
                 k = len(s & sh[j])
                 jac = k / (len(s) + len(sh[j]) - k)
+                if len(plain[i]) > 60 and plain[i] == plain[j] and qs[i]["ms_answer"] == qs[j]["ms_answer"]:
+                    parent[find(j)] = find(i)
+                    continue
                 if jac < thr:
                     continue
                 if is_mcq(cat) and nums[i] != nums[j]:

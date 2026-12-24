@@ -10,7 +10,7 @@ Evidence levels used below:
 - **Real use**: has produced real output in this folder (papers, booklets or tests on disk). Not re-checked automatically.
 - **Not tested**: nobody has run it on real data yet, or there is no output on disk to prove it.
 
-_Last reviewed: 2026-12-24 (sections 1, 2, 4 and Create a test only)._
+_Last reviewed: 2026-12-25 (sections 1, 3 and Create a test only)._
 
 ---
 
@@ -36,7 +36,7 @@ _Last reviewed: 2026-12-24 (sections 1, 2, 4 and Create a test only)._
 | | |
 |---|---|
 | QR links | [2026-12-09 QR codes follow the real source](updates/2026-12-09-sync-sources-qr.md): `data/download_sources.json`; `tools/find_sources.py` for older papers |
-| Last change | [2026-12-09 British Student Room source](updates/2026-12-09-edexcel-bsr-source.md): read first for 4CH1, 4MA1, IAL; PMT fallback. BSR's file server is unreliable. |
+| Last change | [2026-12-25 "Turn over" pages, scrambled papers, repeats](updates/2026-12-25-chapter-balance.md): 2026 pages that only say "Turn over" are skipped; an unreadable paper keeps its questions. [2026-12-09 British Student Room source](updates/2026-12-09-edexcel-bsr-source.md): read first for 4CH1, 4MA1, IAL; PMT fallback. BSR's file server is unreliable. |
 | Files | `studio_worker.py` (papers routes), `core/papers.py`, `core/maths_papers.py`, `core/edexcel_chem_*_papers.py`, `core/pipeline.py`, `core/extract.py` |
 | Works | Real use: 0620 (200 papers), 0610 (70), 9700 (130), 9990 (184), 4CH1 (44), YCH11 (101), 9CH0/8CH0 (47). |
 | Auto | Compiles. `sources.json` valid for every subject. |
@@ -70,11 +70,11 @@ _Last reviewed: 2026-12-24 (sections 1, 2, 4 and Create a test only)._
 ## 3. Build booklet
 | | |
 |---|---|
-| Files | `core/booklet.py`, `core/preview.py`, `core/qr.py`, `core/cmyk.py`, `studio_worker.py` (build routes), `studio.js` (`renderBuild`, `renderA4SheetHtml`) |
-| Works | Real use: booklets on disk for 0620, 9700, 9990, YCH11, 9CH0. Live A4 proof on the Build screen. |
-| Auto | Compiles. |
-| Not tested | Building is not automated (needs real papers and takes minutes). QR "link" mode upload. Custom cover with a CMYK PDF source. |
-| Last change | [2026-12-09 empty name/watermark defaults](updates/2026-12-09-empty-name-defaults.md). A build with both boxes empty hasn't been run yet. |
+| Files | `core/booklet.py`, `core/sizing.py`, `core/preview.py`, `core/qr.py`, `core/cmyk.py`, `studio_worker.py` (build routes), `studio.js` (`renderBuild`, `renderA4SheetHtml`) |
+| Works | Real use: booklets on disk for 0620, 9700, 9990, YCH11, 9CH0. Live A4 proof on the Build screen. Chapter sizes (Balance by exam frequency, Equalize all, own pages) and exact total pages, checked on 9701 and 7 other builds. |
+| Auto | `tests/test_sizing.py`: page counts match the real PDF, shares, floors, merging, picking. |
+| Not tested | Building is not automated (needs real papers and takes minutes). QR "link" mode upload. Custom cover with a CMYK PDF source. Chapter sizes in light theme; Telegram bot and Streamlit still print everything. |
+| Last change | [2026-12-25 chapter sizes](updates/2026-12-25-chapter-balance.md). [2026-12-09 empty name/watermark defaults](updates/2026-12-09-empty-name-defaults.md). A build with both boxes empty hasn't been run yet. |
 
 ## 4. Review & fix
 | | |
@@ -91,7 +91,7 @@ _Last reviewed: 2026-12-24 (sections 1, 2, 4 and Create a test only)._
 | Works | Real use: tests on disk for 9700 (10), 0620 (4), 9990 (2), 0610 (2), 9701. Chemistry tests end with the board's own Periodic Table; one test built and looked at in each chemistry subject (2026-12-24). |
 | Auto | `tests/test_chem_periodic_table.py`: every chemistry subject gets a table page, other subjects don't. |
 | Not tested | Every paper of the Edexcel subjects. Grade-threshold download for every series. |
-| Last change | [2026-12-24 Periodic Table and cut-off questions](updates/2026-12-24-chem-periodic-table.md) |
+| Last change | [2026-12-25 even marks per unit](updates/2026-12-25-chapter-balance.md). [2026-12-24 Periodic Table and cut-off questions](updates/2026-12-24-chem-periodic-table.md) |
 
 ## History & storage
 | | |

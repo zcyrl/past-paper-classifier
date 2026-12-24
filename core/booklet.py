@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pymupdf
 
-from .config import is_mcq, OUTPUT, BRAND_RGB, SESSION_ORDER, PROFILE, SESSION_NAMES, SUBJECT
+from .config import is_mcq, OUTPUT, BRAND_RGB, SESSION_ORDER, PROFILE, SESSION_NAMES, SUBJECT, ROOT
 from .classify import topic_list, topic_years, sort_key, load_topics, is_included
 from . import grouping as grp
 from . import db
@@ -23,6 +23,13 @@ BRAND = BRAND_RGB
 LIGHT = (0.90, 0.96, 0.985)
 GREY = (0.40, 0.40, 0.40)
 DARK = (0.12, 0.12, 0.12)
+MARGIN = (40, 52, 40, 48)                   # question booklet: left, top, right, bottom
+HEADING_H = 52                              # chapter heading at the top of its first page
+# The Periodic Table each board prints in its papers (made by tools/make_periodic_tables.py)
+PERIODIC = {"chem_o": "0620", "chem_a": "9701", "chem_edexcel_igcse": "edexcel_igcse",
+            "chem_edexcel_igcse_modular": "edexcel_igcse", "chem_edexcel": "edexcel_a_level",
+            "chem_edexcel_linear": "edexcel_a_level"}
+PERIODIC_FILE = ROOT / "static" / "periodic" / f"{PERIODIC[SUBJECT]}.pdf" if SUBJECT in PERIODIC else None
 
 CHROME_PATTERNS = (
     r"Some questions must be answered with a cross in a box",
@@ -128,7 +135,7 @@ def select(category, topics=None, years=None, sessions=None, include_dups=False,
 
 # ---------------------------------------------------------------- layout engine
 class Flow:
-    def __init__(self, doc, rect, margin=(40, 52, 40, 48)):
+    def __init__(self, doc, rect, margin=MARGIN):
         self.doc, self.rect = doc, rect
         self.ml, self.mt, self.mr, self.mb = margin
         self.page = None
@@ -204,10 +211,10 @@ def topic_heading(flow, unit, topic, new_page=True):
     p, x, y = flow.page, flow.ml, flow.y
     if unit:
         _text(p, x, y + 10, unit.upper(), 9, "hebo", BRAND)
-    fs = _fit_size(topic, flow.width, 20)
+    fs = _fit_size(topic, flow.width, 20, minimum=7)            # merged chapters have long names
     _text(p, x, y + 32, topic, fs, "hebo", BRAND)
     p.draw_line((x, y + 40), (x + flow.width, y + 40), color=BRAND, width=1.5)
-    flow.y += 52
+    flow.y += HEADING_H
 
 
 ACCENT = (0.85, 0.40, 0.05)
@@ -291,11 +298,14 @@ def question_label(flow, number, code, qnum, extra="", ms=False, also=None, qr=N
     p, x = flow.page, flow.ml
     if also:
         t = "Also needs:  " + also_title(also)
-        t = _fit(t, 9, flow.width - 20, "hebo")
-        tw = pymupdf.get_text_length(t, "hebo", 9)
+        ts = 9.0
+        while ts > 6.0 and pymupdf.get_text_length(t, "hebo", ts) > flow.width - 20:
+            ts -= 0.5
+        t = _fit(t, ts, flow.width - 20, "hebo")
+        tw = pymupdf.get_text_length(t, "hebo", ts)
         p.draw_rect(pymupdf.Rect(x, flow.y, x + tw + 16, flow.y + 15), color=None, fill=(1, 0.93, 0.85), radius=0.4)
         p.draw_rect(pymupdf.Rect(x, flow.y, x + 3, flow.y + 15), color=None, fill=ACCENT)
-        _text(p, x + 9, flow.y + 10.8, t, 9, "hebo", ACCENT)
+        _text(p, x + 9, flow.y + 10.8, t, ts, "hebo", ACCENT)
         flow.y += 18
     y = flow.y
     QR = 58
@@ -426,6 +436,30 @@ def scrub_qp(docs, src, doc, pnos):
     return fresh
 
 
+def label_heights(also=False, qr=False, extra=False, skip=False):
+    """(room place_segments keeps free for a question's label, height question_label really uses)."""
+    reserve = 36 + (18 if also else 0) + (38 if qr else 0) + 13
+    real = 22 + (11 if extra else 0) + (13 if skip else 0)
+    return reserve, (18 if also else 0) + (max(real, 60) if qr else real)
+
+
+def seg_fit(room, on_page, max_h, width, w, h, need_extra=0, min_scale=0.55):
+    """Where one clipped region (w x h) goes: (starts a new page?, scale, printed height).
+    The one place that decides page breaks: place_segments draws with it, core/sizing.py counts pages with it."""
+    scale = min(1.0, width / w)
+    d = h * scale
+    if d + need_extra > max_h:                          # very tall region: shrink to a page
+        scale = (max_h - need_extra) / h
+        d = h * scale
+    if room < d + need_extra:
+        # if a large part of the page is left and the region is tall, allow a little shrink
+        avail = room - need_extra
+        if on_page and avail > 0 and d > 0 and avail / d >= 0.88 and scale * avail / d >= min_scale:
+            return False, scale * avail / d, avail
+        return True, scale, d
+    return False, scale, d
+
+
 def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, scrub=False,
                    keep=False):
     """Place clipped regions; label_fn draws the question label above the first one.
@@ -441,20 +475,10 @@ def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, 
             flow.new_page()
     for i, (pno, x0, y0, x1, y1) in enumerate(segs):
         clip = pymupdf.Rect(x0, y0, x1, y1)
-        scale = min(1.0, flow.width / clip.width)
-        need_extra = label_h if i == 0 else 0
-        h = clip.height * scale
-        if h + need_extra > flow.max_h:                     # very tall region: shrink to a page
-            scale = (flow.max_h - need_extra) / clip.height
-            h = clip.height * scale
-        if flow.room() < h + need_extra:
-            # if a large part of the page is left and the region is tall, allow a little shrink
-            avail = flow.room() - need_extra
-            if flow.page is not None and avail > 0 and h > 0 and avail / h >= 0.88 and scale * avail / h >= min_scale:
-                scale *= avail / h
-                h = avail
-            else:
-                flow.new_page()
+        new, scale, h = seg_fit(flow.room(), flow.page is not None, flow.max_h, flow.width, clip.width,
+                                clip.height, label_h if i == 0 else 0, min_scale)
+        if new:
+            flow.new_page()
         if i == 0:
             label_fn()
         w = clip.width * scale
@@ -497,27 +521,36 @@ def cover(doc, rect, title, subtitle, author, kind_line, n_q, years, image=None)
     return p
 
 
-def contents(doc, rect, entries, with_cover, heading, sub, author):
-    """Insert the contents page(s) at the front. entries: [unit, topic, body_page_index, count].
-    Returns the number of front pages (contents + cover)."""
-    heading = heading.replace(" — ", " · ")          # base-14 fonts render an em dash as a middle dot; keep metrics truthful
-    sub = sub.replace(" — ", " · ")
+CONTENTS_TOP = 150
+
+
+def contents_chunks(entries, height):
+    """The lines of each contents page."""
     lines, last_unit = [], None
     for unit, topic, pidx, cnt in entries:
         if unit != last_unit and unit:
             lines.append(("unit", unit, None, None))
             last_unit = unit
         lines.append(("topic", topic, pidx, cnt))
-    first_top = 150
-    chunks, cur, y = [], [], first_top
+    chunks, cur, y = [], [], CONTENTS_TOP
     for ln in lines:
         h = 26 if ln[0] == "unit" else 18
-        if y + h > rect.height - 75 or (ln[0] == "unit" and y + h + 18 > rect.height - 75):
+        if y + h > height - 75 or (ln[0] == "unit" and y + h + 18 > height - 75):
             chunks.append(cur)
             cur, y = [], 60
         cur.append(ln)
         y += h
     chunks.append(cur)
+    return chunks
+
+
+def contents(doc, rect, entries, with_cover, heading, sub, author):
+    """Insert the contents page(s) at the front. entries: [unit, topic, body_page_index, count].
+    Returns the number of front pages (contents + cover)."""
+    heading = heading.replace(" — ", " · ")          # base-14 fonts render an em dash as a middle dot; keep metrics truthful
+    sub = sub.replace(" — ", " · ")
+    first_top = CONTENTS_TOP
+    chunks = contents_chunks(entries, rect.height)
     offset = len(chunks) + (1 if with_cover else 0)
     W = rect.width
     for ci, chunk in enumerate(chunks):
@@ -547,7 +580,7 @@ def contents(doc, rect, entries, with_cover, heading, sub, author):
                 y += 20
             else:
                 ts = 11.0
-                while ts > 8.0 and pymupdf.get_text_length(name, "hebo", ts) > W - 160 - x - 32:
+                while ts > 6.0 and pymupdf.get_text_length(name, "hebo", ts) > W - 160 - x - 32:
                     ts -= 0.5
                 _text(p, x + 12, y + 11, _fit(name, ts, W - 160 - x - 32), ts, "hebo", BRAND)
                 num = str(pidx + offset + 1)
@@ -559,8 +592,11 @@ def contents(doc, rect, entries, with_cover, heading, sub, author):
     return offset
 
 
-def decorate(doc, author, footer_mid, wm_text, wm_opacity, skip_first=True):
+def decorate(doc, author, footer_mid, wm_text, wm_opacity, skip_first=True, plain_first=False):
+    """plain_first: the first page is a finished cover picture, nothing is printed on it (not even the watermark)."""
     for p in doc:
+        if plain_first and p.number == 0:
+            continue
         W, H = p.rect.width, p.rect.height
         if wm_text:
             fs, angle = watermark_size(wm_text, W, H)
@@ -607,8 +643,8 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
           name_suffix="", with_cover=False, per_topic_numbers=True, show_also=True,
           divider_pages=True, qr_mode="off", qr_base_url="", require_ms=True, drop_removed=True,
           cover_image: bytes | None = None, ms_cover_image: bytes | None = None,
-          grouping: str | None = None, chapter_years: dict | None = None,
-          only: list | None = None):
+          grouping=None, chapter_years: dict | None = None,
+          only: list | None = None, periodic: bool = False):
     """Returns (questions pdf, mark scheme pdf, stats). stats["pages"] / stats["ms_pages"]: question id ->
     [first page, last page] (0-based, in the finished files), used by the Review step's booklet preview."""
     _SCRUBBED.clear()                                 # docs are re-opened per build; ids are not stable
@@ -620,7 +656,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
         ms_cover_image = to_cmyk_jpeg(ms_cover_image)
     with_cover = with_cover or bool(cover_image)
     author, wm_text = (author or "").strip(), (wm_text or "").strip()
-    g = grp.get(grouping or "topics")
+    g = grouping if isinstance(grouping, grp.Grouping) else grp.get(grouping or "topics")
     qs = select(category, topics, years, sessions, include_dups, require_ms=require_ms,
                 drop_removed=drop_removed, grouping=g, chapter_years=chapter_years,
                 only=set(only) if only else None)
@@ -708,18 +744,20 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
             question_label(flow, n, source_line(q), q["qnum"], extra, also=also, qr=qr,
                            skip=skip_note(q) if drop_removed else "")
         place_segments(flow, docs, q["src"], q["segs"], lab,
-                       label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13,
+                       label_h=label_heights(also, qr)[0],
                        scrub=(SUBJECT in ("chem_edexcel", "chem_edexcel_igcse_modular")), keep=is_mcq(category))
         qpages.setdefault(q["uid"], [flow.page.number]).append(flow.page.number)
         flow.y += 8
+    if periodic:
+        periodic_table_page(doc)
     running = dict(_RUNNING)
     offset = contents(doc, A4, entries, with_cover, heading, sub, author)
     qpages = {u: [a + offset, b + offset] for u, (a, b, *_) in qpages.items()}
     if with_cover:
         cover(doc, A4, title, "Classified Past Paper Questions", author, kind_line, len(qs), yrs, cover_image)
-    _set_toc_and_running(doc, entries, offset, running, with_cover)
+    _set_toc_and_running(doc, entries, offset, running, with_cover, periodic and bool(PERIODIC_FILE))
     foot_mid = _al_header(qs[0], "Classified") or f"{title} • Classified {paper_word}"
-    decorate(doc, author, foot_mid, wm_text, wm_opacity, skip_first=with_cover)
+    decorate(doc, author, foot_mid, wm_text, wm_opacity, skip_first=with_cover, plain_first=bool(cover_image))
     if SUBJECT == "chem_edexcel_igcse_modular":
         audit_qp_chrome(doc)
     doc.save(str(qp_path), garbage=3, deflate=True)
@@ -778,7 +816,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
               ms_cover_image or cover_image)
     _set_toc_and_running(doc, entries, offset, running, with_cover)
     foot_mid = _al_header(qs[0], "Mark Scheme") or f"{title} • Mark Scheme"
-    decorate(doc, author, foot_mid, wm_text, wm_opacity, skip_first=with_cover)
+    decorate(doc, author, foot_mid, wm_text, wm_opacity, skip_first=with_cover, plain_first=bool(cover_image))
     doc.save(str(ms_path), garbage=3, deflate=True)
     doc.close()
     for d in docs.values():
@@ -788,7 +826,21 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
                               "qr_folder": qr_folder, "qr_zip": qr_zip, "pages": qpages, "ms_pages": mpages}
 
 
-def _set_toc_and_running(doc, entries, offset, running, with_cover=False):
+def periodic_table_page(doc):
+    """The last page of a chemistry booklet or test: the Periodic Table, sideways on a portrait page as in the
+    real exam. Subjects without one: nothing."""
+    if not PERIODIC_FILE:
+        return False
+    flow = Flow(doc, A4)
+    flow.running = "Periodic Table"
+    flow.new_page()
+    with pymupdf.open(PERIODIC_FILE) as src:
+        area = pymupdf.Rect(flow.ml, flow.mt, flow.rect.width - flow.mr, flow.rect.height - flow.mb)
+        flow.page.show_pdf_page(area, src, 0)              # keeps its shape, centred
+    return True
+
+
+def _set_toc_and_running(doc, entries, offset, running, with_cover=False, periodic=False):
     _RUNNING_FINAL.clear()
     for pno, run in running.items():
         _RUNNING_FINAL[pno + offset] = run
@@ -799,6 +851,8 @@ def _set_toc_and_running(doc, entries, offset, running, with_cover=False):
         last_unit = unit
         toc.append([2 if unit else 1, f"{topic} ({cnt})", pidx + offset + 1])
     toc.insert(0, [1, "Contents", 2 if with_cover else 1])
+    if periodic:
+        toc.append([1, "Periodic Table", len(doc)])
     doc.set_toc(toc)
 
 

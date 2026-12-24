@@ -41,6 +41,11 @@ def process(force=False, categories=tuple(CATEGORIES), log=print, progress=None,
                 db.upsert_paper(c, meta, "error", 0, f"could not read: {e}", "")
                 report["warnings"].append(f"{meta['file']}: could not read ({e})")
                 continue
+            if not qs and c.execute("SELECT 1 FROM questions WHERE file=? LIMIT 1", (meta["file"],)).fetchone():
+                # some downloads look right but their text is scrambled: never swap good questions for nothing
+                report["warnings"].append(f"{meta['file']}: nothing could be read this time, kept the questions "
+                                          "already in the library")
+                continue
             ms_meta = by_file.get(ms_name_for(meta["file"]))
             ms_src, ms_map, answers = "", {}, {}
             if not ms_meta:

@@ -30,7 +30,7 @@ if str(HERE) not in sys.path:
 import pymupdf
 from PIL import Image
 
-from core import db
+from core import booklet, db, sizing
 from core import difficulty as D
 from core import exam_pdf, exam_rules as R
 from core import grouping as grp
@@ -383,12 +383,12 @@ def _build_check_info(settings: dict, persist: bool = False) -> dict:
         ex = c.execute("SELECT * FROM questions WHERE category=? AND ms_file IS NOT NULL ORDER BY year DESC, qnum LIMIT 1",
                        (cat,)).fetchone()
 
-    tset = G.topics_in(chosen) & set(included_topics(tdata))
-    n_match = sum(
-        1 for q in qs
-        if q["topic"] in tset and q["session"] in sessions
-        and (own.get(q["topic"]) or years)[0] <= q["year"] <= (own.get(q["topic"]) or years)[1]
-    )
+    # the questions a build would really print (repeats, missing mark schemes and removed content already left out)
+    rows = booklet.select(
+        cat, chosen, tuple(years), sessions, bool(settings.get("dups", False)),
+        require_ms=bool(settings.get("require_ms", True)), drop_removed=bool(settings.get("drop_removed", True)),
+        grouping=G) if chosen and sessions else []
+    n_match = len(rows)
     yrs_lib = sorted({q["year"] for q in qs})
     why_not = (
         f"No {CATEGORY_LABELS.get(cat, cat)} questions yet: download them and build below." if not n_cat
@@ -441,9 +441,16 @@ def _build_check_info(settings: dict, persist: bool = False) -> dict:
         "drop_removed": bool(settings.get("drop_removed", True)),
         "name_suffix": f"_{unit_sel.split(' ')[0]}" if by_unit and unit_sel else "",
         "grouping": G.key,
+        "periodic": bool(settings.get("periodic", False)) and bool(booklet.PERIODIC_FILE),
+        "sizing": sizing.normalize(settings.get("sizing")),
     }
+    size_plan = sizing.plan(normalized, rows=rows) if rows else None
+    if size_plan:
+        size_plan.pop("uids")
+        size_plan.pop("merged_chapters")
     if persist:
-        preview.save_prefs({**normalized, "picked_topics": list(picked)})
+        keep = {} if "sizing" in settings else {k: v for k, v in (preview.load_prefs() or {}).items() if k == "sizing"}
+        preview.save_prefs({**normalized, **keep, "picked_topics": list(picked)})
 
     return {
         "n_match": n_match,
@@ -453,6 +460,7 @@ def _build_check_info(settings: dict, persist: bool = False) -> dict:
         "why_not": why_not,
         "lib_years": [yrs_lib[0], yrs_lib[-1]] if yrs_lib else None,
         "chapters": chapters_detail,
+        "size_plan": size_plan,
         "chapters_off": off,
         "own_years_notes": own_notes,
         "missing_todo": todo,
@@ -711,6 +719,9 @@ class WorkerHandler(BaseHTTPRequestHandler):
                     "cover_style": cover_style,
                     "qr_mode": prefs.get("qr_mode", "online"),
                     "qr_url": prefs.get("qr_url", ""),
+                    "periodic": bool(prefs.get("periodic", True)),
+                    # nobody has chosen a size yet: balance, so no booklet comes out lopsided by accident
+                    "sizing": sizing.normalize(prefs.get("sizing") or {"mode": "balance", "thin": "keep"}),
                 }
                 check = _build_check_info(init_settings, persist=False)
                 check.pop("want_files", None)
@@ -721,6 +732,7 @@ class WorkerHandler(BaseHTTPRequestHandler):
                     "schemes": schemes,
                     "cat_counts": cat_counts,
                     "check": check,
+                    "has_periodic": bool(booklet.PERIODIC_FILE),
                     "site": "Physics & Maths Tutor" if SUBJECT in ("maths", "chem_edexcel", "chem_edexcel_linear", "chem_edexcel_igcse") else "PapaCambridge",
                 })
 
@@ -751,6 +763,7 @@ class WorkerHandler(BaseHTTPRequestHandler):
                     "dividers": "topic pages", "qr_mode": "QR codes", "qr_url": "QR address",
                     "require_ms": "missing mark schemes", "drop_removed": "removed content",
                     "name_suffix": "booklet", "grouping": "chapter grouping",
+                    "sizing": "chapter sizes", "periodic": "Periodic Table",
                 }
                 changed = []
                 if not is_older and now:
@@ -765,7 +778,7 @@ class WorkerHandler(BaseHTTPRequestHandler):
                 with db.conn() as c:
                     qrows = {r["uid"]: r for r in db.all_questions(c) if r["uid"] in pmap}
 
-                _cof = grp.get((used or {}).get("grouping") or "topics").chapter_of
+                _cof = sizing.grouping_of(used or {}).chapter_of
                 first_page = {}
                 for uid, (a, _b) in sorted(pmap.items(), key=lambda kv: kv[1][0]):
                     t = _cof.get(qrows[uid]["topic"]) if uid in qrows else None

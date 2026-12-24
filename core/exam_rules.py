@@ -847,6 +847,28 @@ def _achievable_marks_grouped(pool: list[dict], diff_map: dict, target: int) -> 
 
 
 # ---------------------------------------------------------------- picking the questions
+BALANCE_WEIGHT = 6.0        # marks mode: cost of a unit getting double (or none) of its fair share of the marks
+
+
+def _fair_shares(supply, target: int) -> list[float]:
+    """Equal shares of `target`, except that nobody is asked for more than they have."""
+    share = [0.0] * len(supply)
+    open_ = [i for i, s in enumerate(supply) if s > 0]
+    left = float(target)
+    while open_:
+        each = left / len(open_)
+        small = [i for i in open_ if supply[i] <= each]
+        if not small:
+            for i in open_:
+                share[i] = each
+            break
+        for i in small:
+            share[i] = float(supply[i])
+            left -= supply[i]
+        open_ = [i for i in open_ if i not in small]
+    return share
+
+
 def _text_sig(q: dict) -> str:
     """Normalized prefix signature to prevent duplicate/near-identical variants in the same test."""
     if q.get("_cut_total") is not None:
@@ -1143,11 +1165,19 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
             if target <= 0 or not unique_items:
                 chosen = []
             else:
+                # Each unit's fair part of the marks (a unit without that many gives what it has, the others share
+                # the rest). Straying from it costs score, so no unit swallows the test just to reach the total.
+                supply = [sum(max(qc["marks"] for qc, _ in alts) for alts in blocks) for blocks in group_blocks]
+                quota = _fair_shares(supply, target)
+
+                def _uneven(gi: int, marks: int) -> float:
+                    return BALANCE_WEIGHT * ((marks - quota[gi]) / quota[gi]) ** 2 if quota[gi] else 0.0
+
                 global_dp = [NEG] * (target + 1)
                 global_dp[0] = 0.0
                 back: list[list[tuple[int, int]]] = []
                 local_dps = []
-                for blocks in group_blocks:
+                for gi, blocks in enumerate(group_blocks):
                     ldp = _local_dp(blocks, target)
                     local_dps.append(ldp)
                     local_row = ldp[-1] if ldp else [NEG] * (target + 1)
@@ -1163,12 +1193,12 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
                     for ps, pv in enumerate(global_dp):
                         if pv <= NEG / 2:
                             continue
-                        pick_best(ps, pv, ps, 0)              # skip this group
+                        pick_best(ps, pv - _uneven(gi, 0), ps, 0)              # skip this group
                         room = target - ps
                         for ls, lv in local_opts:
                             if ls > room:
                                 break
-                            pick_best(ps + ls, pv + lv + 0.90, ps, ls)   # + coverage bonus
+                            pick_best(ps + ls, pv + lv + 0.90 - _uneven(gi, ls), ps, ls)   # + coverage bonus
                     global_dp = new_dp
                     back.append(new_back)
 

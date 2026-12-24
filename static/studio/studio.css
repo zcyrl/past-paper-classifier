@@ -860,3 +860,13 @@ details.fold > .fold-body { padding: 18px; }
 }
 .xp-md a { color: var(--accent); }
 .paper-group-head.xp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Build: chapter sizes */
+.size-controls { align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+.size-table { max-height: 460px; overflow: auto; }
+.size-table td { vertical-align: top; }
+.size-table .num { text-align: right; white-space: nowrap; }
+.size-table td .muted { font-size: 12px; }
+.size-bar { height: 6px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 5px 0 4px; min-width: 110px; }
+.size-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.size-input { width: 76px; padding: 4px 8px; text-align: right; }

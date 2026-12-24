@@ -1343,7 +1343,17 @@ function renderA4SheetHtml() {
   const accent = "#8a6242";
   const wmOp = Math.max(0, Math.min(0.35, Number(s.op || 0))).toFixed(2);
   const pg = S.build.previewPage;
-  const chapters = (ck.chapters || []).slice(0, 6);
+  // the plan's chapters (sized, merged) with the page each one starts on
+  const plan = ck.size_plan;
+  let nextPage = plan ? plan.total_pages - plan.question_pages + 1 : 1;
+  if (plan && s.dividers) nextPage -= plan.chapters.filter((c) => c.questions).length;
+  if (plan && s.periodic && S.build.data.has_periodic) nextPage -= 1;
+  const planned = (plan?.chapters || []).filter((c) => c.questions).map((c) => {
+    const at = nextPage;
+    nextPage += c.pages + (s.dividers ? 1 : 0);
+    return { name: c.name, page: at };
+  });
+  const chapters = (planned.length ? planned : ck.chapters || []).slice(0, 6);
   const paperWord = ov.profile.paper_word?.[s.category] || s.category;
   const coverUrl = `/api/s/${S.subject}/build/cover_img?category=${encodeURIComponent(s.category)}&v=${S.build.coverVersion}`;
 
@@ -1374,8 +1384,8 @@ function renderA4SheetHtml() {
           <div style="font-size:12px;color:#64748b;margin-bottom:6px">${esc(paperWord)} Classified Booklet</div>
           <div class="serif" style="font-size:23px;font-weight:600;color:#0f172a;line-height:1.25">${esc(s.title)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;font-size:12px">
-            <span style="padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#334155">${ck.n_match ?? 0} questions</span>
-            <span style="padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#334155">${(ck.chapters || []).length} chapters</span>
+            <span style="padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#334155">${plan?.questions ?? ck.n_match ?? 0} questions</span>
+            <span style="padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#334155">${planned.length || (ck.chapters || []).length} chapters</span>
             ${s.qr_mode !== "off" ? `<span style="padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#334155">Mark scheme QR</span>` : ""}
           </div>
         </div>
@@ -1400,7 +1410,7 @@ function renderA4SheetHtml() {
               <div style="display:flex;align-items:baseline;gap:8px">
                 <span style="font-weight:500;color:#0f172a">${idx + 1}. ${esc(ch.name)}</span>
                 <span style="flex:1;border-bottom:1px dotted #cbd5e1"></span>
-                <span class="mono" style="color:#64748b">p. ${4 + idx * 14}</span>
+                <span class="mono" style="color:#64748b">${ch.page ? `p. ${ch.page}` : ""}</span>
               </div>`).join("")}
           </div>
           <div style="margin-top:18px;padding:8px 11px;border-radius:7px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#475569">
@@ -1466,11 +1476,138 @@ function updateLiveA4Dom() {
   if (opEl) opEl.textContent = `${Math.round(Number(S.build.settings.op) * 100)}%`;
 }
 
+// ---- Chapter sizes: how many pages each chapter gets, and what the installed papers ask
+const SIZE_MODES = [
+  ["balance", "Balance", "Chapters the exams ask more get more pages. Worked out from every installed paper of this type."],
+  ["equal", "Equalize all", "Every chapter gets the same number of pages."],
+  ["custom", "My own pages", "Type the pages you want for each chapter. 0 leaves a chapter out."],
+  ["all", "Everything", "Every matching question. Chapters are as long as your library happens to be, so sizes can be very uneven."],
+];
+
+function setSizing(patch) {
+  const s = S.build.settings;
+  s.sizing = { ...s.sizing, ...patch };
+  setTimeout(updateSizeDom, 0);       // after Tab has moved on, so the redraw can put the cursor back
+  scheduleBuildCheck(false);
+}
+function setSizeMode(mode) {
+  const s = S.build.settings;
+  const patch = { mode };
+  if (mode === "custom" && !Object.keys(s.sizing.pages || {}).length) patch.pages = planPages();
+  setSizing(patch);
+}
+function planPages() {
+  const out = {};
+  for (const c of S.build.check?.size_plan?.chapters || []) out[c.name] = c.pages;
+  return out;
+}
+function setChapterPages(name, val) {
+  const pages = { ...S.build.settings.sizing.pages };
+  if (String(val).trim() === "") delete pages[name]; else pages[name] = Math.max(0, parseInt(val, 10) || 0);
+  setSizing({ pages });
+}
+
+function updateSizeDom() {
+  const el = $("size-card");
+  if (!el) return;
+  const key = el.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  el.innerHTML = renderSizeCardHtml();
+  if (!key) return;
+  const again = [...el.querySelectorAll("[data-key]")].find((x) => x.dataset.key === key);
+  again?.focus();
+  if (again?.type === "number") again.select();
+}
+
+function renderSizeCardHtml() {
+  const z = S.build.settings.sizing;
+  const p = S.build.check?.size_plan;
+  const chapters = p?.chapters || [];
+  const top = Math.max(0.0001, ...chapters.map((c) => c.share));
+  const pct = (x) => (x > 0 && x < 0.01 ? "<1%" : `${Math.round(x * 100)}%`);
+  const num = (key, label, value, on, attrs = "") => `
+    <div class="field">
+      <label class="field-label" for="size-${key}">${label}</label>
+      <input id="size-${key}" data-key="${key}" class="input mono" style="width:120px" type="number" ${attrs} value="${value}" onchange="${on}" />
+    </div>`;
+  const pick = (key, label, value, options, on) => `
+    <div class="field">
+      <label class="field-label" for="size-${key}">${label}</label>
+      <select id="size-${key}" data-key="${key}" class="select" onchange="${on}">
+        ${options.map(([v, l]) => `<option value="${v}" ${value === v ? "selected" : ""}>${l}</option>`).join("")}
+      </select>
+    </div>`;
+  const thin = pick("thin", "If a chapter can't reach that", z.thin,
+    [["keep", "Keep it short"], ["merge", "Merge it with its neighbour"], ["drop", "Leave it out"]], "setSizing({thin:this.value})");
+
+  return `
+    <div class="row-between">
+      <h3 class="card-title">Chapter sizes</h3>
+      ${p ? `<span class="tag tag-accent tabular">${p.total_pages} pages · ${p.questions} questions</span>` : ""}
+    </div>
+    <div class="seg" role="group" aria-label="Chapter sizes">
+      ${SIZE_MODES.map(([m, l]) => `<button data-key="mode-${m}" aria-pressed="${z.mode === m}" class="${z.mode === m ? "active" : ""}" onclick="setSizeMode('${m}')">${l}</button>`).join("")}
+    </div>
+    <div class="muted" style="font-size:12.5px">${SIZE_MODES.find(([m]) => m === z.mode)[2]}</div>
+
+    ${z.mode === "balance" ? `
+      <div class="row size-controls">
+        ${num("total", "Whole booklet, pages", z.total || "", "setSizing({total:parseInt(this.value,10)||0})", 'min="0" max="3000" placeholder="Automatic"')}
+        ${num("min", "Minimum per chapter", z.min_pages, "setSizing({min_pages:parseInt(this.value,10)||1})", 'min="1" max="200"')}
+        ${thin}
+      </div>` : ""}
+    ${z.mode === "equal" ? `
+      <div class="row size-controls">
+        ${num("each", "Pages per chapter", z.per_chapter, "setSizing({per_chapter:parseInt(this.value,10)||1})", 'min="1" max="500"')}
+        ${thin}
+        ${p && z.thin === "keep" && p.smallest < z.per_chapter ? `<button class="btn btn-sm" onclick="setSizing({per_chapter:${p.smallest}})">Use ${p.smallest}, the most every chapter can reach</button>` : ""}
+      </div>` : ""}
+    ${z.mode === "custom" ? `
+      <div class="row">
+        <button class="btn btn-sm" onclick="setSizing({pages:{}})">Fill in from exam balance</button>
+      </div>` : ""}
+
+    ${z.mode !== "all" ? `
+      <div class="row size-controls">
+        ${pick("prefer", "Which questions first", z.prefer, [["mix", "Even mix of years"], ["newest", "Newest papers"], ["hardest", "Hardest questions"]], "setSizing({prefer:this.value})")}
+        <button class="btn btn-sm" data-key="shuffle" onclick="setSizing({seed:${z.seed + 1}})">${icon("shuffle", 13)} Pick different questions</button>
+      </div>
+      <label class="check-row"><input data-key="avoid" type="checkbox" ${z.avoid_used ? "checked" : ""} onchange="setSizing({avoid_used:this.checked})" /> Use questions from my earlier sized booklets last</label>` : ""}
+
+    ${chapters.length ? `
+      <div class="table-wrap size-table">
+        <table class="data-table">
+          <thead><tr><th>Chapter</th><th>Asked in the exams</th><th class="num">Installed</th><th class="num">This booklet</th></tr></thead>
+          <tbody>
+            ${chapters.map((c) => {
+              const trend = c.share > 0.01 && c.recent / c.share >= 1.35 ? "more lately" : c.share > 0.02 && c.recent / c.share <= 0.65 ? "less lately" : "";
+              return `
+              <tr>
+                <td>${esc(c.name)}</td>
+                <td title="${pct(c.share)} of the marks; in ${c.asked_in} of ${c.papers} papers">
+                  <div class="size-bar"><span style="width:${Math.max(2, Math.round((c.share / top) * 100))}%"></span></div>
+                  <span class="mono">${pct(c.share)}</span> <span class="muted">${c.asked_in} of ${c.papers} papers${trend ? `, ${trend}` : ""}</span>
+                </td>
+                <td class="num mono muted">${c.library_pages} p</td>
+                <td class="num mono">
+                  ${z.mode === "custom"
+                    ? `<input class="input mono size-input" data-key="ch-${esc(c.name)}" aria-label="Pages for ${esc(c.name)}" type="number" min="0" max="500" value="${z.pages[c.name] ?? c.pages}" onchange="setChapterPages(${jsArg(c.name)},this.value)" /><div class="muted">${c.pages} p, ${c.questions} Q</div>`
+                    : `<strong>${c.pages} p</strong> <span class="muted">${c.questions} Q</span>`}
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      ${p.notes.map((n) => `<div style="font-size:12.5px;color:var(--warn)">${esc(n)}</div>`).join("")}
+      <div class="muted" style="font-size:12px">Read ${p.exam.papers} installed papers from ${p.exam.sessions} exam sessions${p.exam.years ? ` (${p.exam.years[0]}–${p.exam.years[1]})` : ""}. The percentage is the chapter's part of the marks.</div>` : ""}`;
+}
+
 function updateBuildSummaryDom() {
   const ck = S.build.check;
   if (!ck) return;
   const el = $("build-action-bar");
   if (el) el.innerHTML = renderBuildActionBarHtml();
+  updateSizeDom();
   updateLiveA4Dom();
 }
 
@@ -1601,6 +1738,8 @@ function renderBuild() {
             </div>
           </section>
 
+          <section id="size-card" class="card stack">${renderSizeCardHtml()}</section>
+
           <!-- Look, Cover & QR -->
           <section class="card stack">
             <h3 class="card-title">How the booklet looks</h3>
@@ -1630,6 +1769,7 @@ function renderBuild() {
               <label class="check-row"><input type="checkbox" ${s.dividers ? "checked" : ""} onchange="setBuild('dividers',this.checked,false)" /> Topic divider pages</label>
               <label class="check-row"><input type="checkbox" ${s.per_topic ? "checked" : ""} onchange="setBuild('per_topic',this.checked,false)" /> Restart numbering per topic</label>
               <label class="check-row"><input type="checkbox" ${s.show_also ? "checked" : ""} onchange="setBuild('show_also',this.checked,false)" /> Show "Also needs" titles</label>
+              ${bd.has_periodic ? `<label class="check-row"><input type="checkbox" ${s.periodic ? "checked" : ""} onchange="setBuild('periodic',this.checked,false)" /> Periodic Table on the last page</label>` : ""}
             </div>
 
             <div class="field" style="padding-top:8px;border-top:1px solid var(--border)">

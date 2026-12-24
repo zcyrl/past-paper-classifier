@@ -17,14 +17,10 @@ import pymupdf
 from . import booklet as B
 from . import exam_rules as R
 from .booklet import Flow, place_segments, question_label, decorate, source_line, skip_note, note, _text, _fit
-from .booklet import BRAND, DARK, GREY, LIGHT, A4, A4L
-from .config import OUTPUT, PROFILE, INFO, SESSION_CODES, SUBJECT, ROOT
+from .booklet import BRAND, DARK, GREY, LIGHT, A4, A4L, PERIODIC, periodic_table_page
+from .config import OUTPUT, PROFILE, INFO, SESSION_CODES, SUBJECT
 
 TESTS = OUTPUT / "tests"
-# The Periodic Table each board prints in its papers (made by tools/make_periodic_tables.py)
-PERIODIC = {"chem_o": "0620", "chem_a": "9701", "chem_edexcel_igcse": "edexcel_igcse",
-            "chem_edexcel_igcse_modular": "edexcel_igcse", "chem_edexcel": "edexcel_a_level",
-            "chem_edexcel_linear": "edexcel_a_level"}
 
 
 # ---------------------------------------------------------------- small drawing helpers
@@ -192,18 +188,6 @@ def answer_sheet(doc, k, n, s):
             bx = cx + 28 + j * 30
             pg.draw_rect(pymupdf.Rect(bx, cy, bx + 20, cy + 14), color=GREY, width=0.6, radius=0.3)
             _text(pg, bx + 10 - pymupdf.get_text_length(L, "helv", 8) / 2, cy + 10, L, 8, "helv", GREY)
-
-
-def periodic_table_page(doc):
-    """The last page of a chemistry test: the Periodic Table, sideways on a portrait page as in the real exam."""
-    if SUBJECT not in PERIODIC:
-        return
-    flow = Flow(doc, A4)
-    flow.running = "Periodic Table"
-    flow.new_page()
-    with pymupdf.open(ROOT / "static" / "periodic" / f"{PERIODIC[SUBJECT]}.pdf") as src:
-        area = pymupdf.Rect(flow.ml, flow.mt, flow.rect.width - flow.mr, flow.rect.height - flow.mb)
-        flow.page.show_pdf_page(area, src, 0)              # keeps its shape, centred
 
 
 def build_test(s: dict, picked: dict, out_dir: Path = TESTS):

@@ -52,6 +52,7 @@ SECTION_QNUM_RE = re.compile(r"^[AB]\s?(\d{1,2})(?:\s+\S|\s*$|\s*\()")
 SECTION_MS_RE = re.compile(r"^[AB]\s?(\d{1,2})\*?\s*(?:\(|$|\s)")
 QNUM_RE = re.compile(r"^(\d{1,2})(?:\s+\S|\s*$|\s*\()")
 QNUM_EDX_RE = re.compile(r"^\*?(\d{1,2})(?:\s+\S|\s*$|\s*\()")
+TURN_OVER_RE = re.compile(r"^\[?turn over\]?$", re.I)
 ANSWER_LINE_RE = re.compile(r"^\d{1,2}\s*\.{3,}")       # numbered blank answer line: "2  ..........."
 PSYCH_DIVIDER_RE = re.compile(
     r"^(?:section\s+[a-d](?:\s*:\s*.*)?|"
@@ -332,6 +333,8 @@ def page_info(page, is_ms=False) -> PageInfo:
         info.dividers = sorted(L.y0 for L in info.lines if EDEXCEL_CHEM_DIVIDER_RE.match(L.text.strip()))
     txt = " ".join(L.text for L in info.lines).upper()
     info.blank = ("BLANK PAGE" in txt and len(info.lines) <= 3) or not info.lines
+    if not is_ms and not EDEXCEL and info.lines and all(TURN_OVER_RE.match(L.text.strip()) for L in info.lines):
+        info.blank = True                             # Cambridge 2026: an empty page that only says "Turn over"
     if not info.lines and SUBJECT in ("maths", "chem_edexcel_igcse", "chem_edexcel_igcse_modular"):
         # a page that is one big picture (scanned page in some downloaded PDFs) is not blank
         area = sum(pymupdf.Rect(im["bbox"]).get_area() for im in page.get_image_info())

@@ -1788,6 +1788,9 @@ class ChemAAnalyzer(BaseAnalyzer):
                       "Group 2", 7.5, ("mcq", "as", "prac", "pae"))
         self.add_rule(r"\b(?:group\s+17|halogen|halide\s+ion|hydrogen\s+halide|sodium\s+chlorate|cold\s+(?:dilute\s+|aqueous\s+)?(?:naoh|sodium\s+hydroxide).*chlorine|chlorine.*cold\s+(?:dilute\s+|aqueous\s+)?(?:naoh|sodium\s+hydroxide)|hot\s+concentrated.*(?:naoh|sodium\s+hydroxide).*cl2|treat\s+contaminated\s+water|silver\s+nitrate.*ammonia.*halide)\b",
                       "Group 17", 8.0, ("mcq", "as", "prac", "pae"))
+        # halide + concentrated sulfuric acid is Group 17, even when a part asks why it is a Brønsted-Lowry reaction
+        self.add_rule(r"\b(?:na|k)\s?(?:cl|br|i)\b.{0,60}\band\s+(?:na|k)\s?(?:br|i)\b.{0,40}\breact(?:ed)?\s+with\s+conc(?:entrated|\.)?\s+(?:h2so4|sulfuric)",
+                      "Group 17", 12.0, ("mcq", "as"))
         self.add_rule(r"\b(?:peroxyacetyl|\bpan\b|photochemical\s+smog|catalytic\s+converter.*(?:no|exhaust|acid\s+rain)|oxides\s+of\s+nitrogen|ammonium\s+ion.*(?:alkali|property|base)|nitrate\s+fertiliser|acid\s+rain.*so2)\b",
                       "Nitrogen & Sulfur", 7.5, ("mcq", "as", "prac", "pae"))
         # AS Organic
