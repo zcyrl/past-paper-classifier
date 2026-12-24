@@ -2,7 +2,7 @@
 
 The test looks like an exam paper: a front page (candidate name, class, date, time allowed, total marks,
 instructions), then each paper as its own section with questions numbered 1, 2, 3 ... and their marks, an answer
-sheet for multiple choice, and a matching mark scheme that starts with a one-page summary for the teacher
+sheet for multiple choice, the board's own Periodic Table as the last page (chemistry), and a matching mark scheme that starts with a one-page summary for the teacher
 (question, unit, topic, past paper it came from, marks).
 Saved in output/tests/ with a .test.json beside it (the settings and the questions), listed on the test page.
 """
@@ -18,9 +18,13 @@ from . import booklet as B
 from . import exam_rules as R
 from .booklet import Flow, place_segments, question_label, decorate, source_line, skip_note, note, _text, _fit
 from .booklet import BRAND, DARK, GREY, LIGHT, A4, A4L
-from .config import OUTPUT, PROFILE, INFO, SESSION_CODES
+from .config import OUTPUT, PROFILE, INFO, SESSION_CODES, SUBJECT, ROOT
 
 TESTS = OUTPUT / "tests"
+# The Periodic Table each board prints in its papers (made by tools/make_periodic_tables.py)
+PERIODIC = {"chem_o": "0620", "chem_a": "9701", "chem_edexcel_igcse": "edexcel_igcse",
+            "chem_edexcel_igcse_modular": "edexcel_igcse", "chem_edexcel": "edexcel_a_level",
+            "chem_edexcel_linear": "edexcel_a_level"}
 
 
 # ---------------------------------------------------------------- small drawing helpers
@@ -126,7 +130,8 @@ def front_page(doc, s, ps, picked, total_marks):
     _text(p, x, y, "INFORMATION", 10, "hebo", BRAND)
     y += 18
     for ln in [f"The total mark for this test is {total_marks}.",
-               "The number of marks for each question or part question is shown in brackets [ ]."]:
+               "The number of marks for each question or part question is shown in brackets [ ]."] + (
+               ["The Periodic Table is printed on the last page."] if SUBJECT in PERIODIC else []):
         p.draw_circle(pymupdf.Point(x + 4, y - 3.5), 1.8, color=None, fill=BRAND)
         y = _para(p, x + 14, y, ln, 10.5, w - 14) + 5
 
@@ -189,6 +194,18 @@ def answer_sheet(doc, k, n, s):
             _text(pg, bx + 10 - pymupdf.get_text_length(L, "helv", 8) / 2, cy + 10, L, 8, "helv", GREY)
 
 
+def periodic_table_page(doc):
+    """The last page of a chemistry test: the Periodic Table, sideways on a portrait page as in the real exam."""
+    if SUBJECT not in PERIODIC:
+        return
+    flow = Flow(doc, A4)
+    flow.running = "Periodic Table"
+    flow.new_page()
+    with pymupdf.open(ROOT / "static" / "periodic" / f"{PERIODIC[SUBJECT]}.pdf") as src:
+        area = pymupdf.Rect(flow.ml, flow.mt, flow.rect.width - flow.mr, flow.rect.height - flow.mb)
+        flow.page.show_pdf_page(area, src, 0)              # keeps its shape, centred
+
+
 def build_test(s: dict, picked: dict, out_dir: Path = TESTS):
     """s: the test page's settings (title, author, wm, op, minutes, show_source, answer_sheet, papers ...).
     picked: exam_rules.pick() result. Returns (test pdf, mark scheme pdf, stats)."""
@@ -216,16 +233,18 @@ def build_test(s: dict, picked: dict, out_dir: Path = TESTS):
 
             def lab(q=q, n=n, right=right):
                 question_label(flow, n, right, q["qnum"], skip=skip_note(q))
-            place_segments(flow, docs, q["src"], q["segs"], lab, label_h=36 + 13)
+            place_segments(flow, docs, q["src"], q["segs"], lab, label_h=36 + 13, keep=k.mcq)
             flow.y += 10
         if k.mcq and s.get("answer_sheet", True):
             answer_sheet(doc, k, len(qs), s)
+    periodic_table_page(doc)
     running = dict(B._RUNNING)
     front_page(doc, s, ps, picked, total)
     B._RUNNING_FINAL.clear()
     B._RUNNING_FINAL.update({pno + 1: run for pno, run in running.items()})
     decorate(doc, author, f"{s['title']}  •  {marks_word(total)}", wm, s.get("op", 0.08), skip_first=True)
-    doc.set_toc([[1, "Front page", 1]] + [[1, k.label, 2 + _first_page(running, k.label)] for k in ps])
+    doc.set_toc([[1, "Front page", 1]] + [[1, k.label, 2 + _first_page(running, k.label)] for k in ps]
+                + ([[1, "Periodic Table", len(doc)]] if SUBJECT in PERIODIC else []))
     doc.save(str(qp_path), garbage=3, deflate=True)
     doc.close()
 

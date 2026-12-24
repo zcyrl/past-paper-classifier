@@ -21,6 +21,8 @@ import json, os, sys, tempfile
 sys.path.insert(0, os.getcwd())
 import pymupdf
 from core import extract as E
+from pathlib import Path
+E.CLEAN = Path(tempfile.mkdtemp())      # never write a made-up paper into the real library's clean copies
 from core.classify import Classifier
 A = Classifier(examples=[]).analyzer
 opts = "\nA one\nB two\nC three\nD four"

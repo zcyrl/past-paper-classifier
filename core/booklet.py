@@ -426,13 +426,19 @@ def scrub_qp(docs, src, doc, pnos):
     return fresh
 
 
-def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, scrub=False):
-    """Place clipped regions; label_fn draws the question label above the first one."""
+def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, scrub=False,
+                   keep=False):
+    """Place clipped regions; label_fn draws the question label above the first one.
+    keep: start a new page rather than split the regions over two pages (when they fit on one)."""
     if src not in docs:
         docs[src] = pymupdf.open(local_path(src))
     sdoc = docs[src]
     if scrub:
         sdoc = scrub_qp(docs, src, sdoc, [s[0] for s in segs])
+    if keep and len(segs) > 1:
+        total = label_h + sum((y1 - y0) * min(1.0, flow.width / (x1 - x0)) + 4 for _, x0, y0, x1, y1 in segs)
+        if flow.room() < total <= flow.max_h:
+            flow.new_page()
     for i, (pno, x0, y0, x1, y1) in enumerate(segs):
         clip = pymupdf.Rect(x0, y0, x1, y1)
         scale = min(1.0, flow.width / clip.width)
@@ -703,7 +709,7 @@ def build(category, topics=None, years=(2010, 2020), sessions=None, include_dups
                            skip=skip_note(q) if drop_removed else "")
         place_segments(flow, docs, q["src"], q["segs"], lab,
                        label_h=36 + (18 if also else 0) + (38 if qr else 0) + 13,
-                       scrub=(SUBJECT in ("chem_edexcel", "chem_edexcel_igcse_modular")))
+                       scrub=(SUBJECT in ("chem_edexcel", "chem_edexcel_igcse_modular")), keep=is_mcq(category))
         qpages.setdefault(q["uid"], [flow.page.number]).append(flow.page.number)
         flow.y += 8
     running = dict(_RUNNING)

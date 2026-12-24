@@ -78,6 +78,13 @@ QA_NOTES_RE = re.compile(
     r"|tests?\s+for\s+(?:aqueous\s+)?(?:cations|anions|gases)\s+(?:ion|cation|anion|gas)\b)", re.I)
 # a results-table row: nothing but numbers after the first one ("3 25.0 12.50 12.50 5.00")
 TABLE_ROW_RE = re.compile(r"^\d{1,2}(?:\s+[\d.]+){2,}\s*$")
+# 9701 Paper 1 up to 2021, Section B: "which of 1, 2 and 3 are correct?". The table saying what A, B, C and D mean is
+# printed once at the top of each page, above the questions it belongs to (not after the question before it).
+SECTION_B_RE = re.compile(r"^section\s+b$", re.I)
+KEY_START_RE = re.compile(r"^the\s+responses\s+a\s+to\s+d\s+should\s+be\s+selected", re.I)
+KEY_END_RE = re.compile(r"^no\s+other\s+combination\s+of\s+statements", re.I)
+KEY_NOTE_RE = re.compile(r"^use\s+of\s+the\s+data\s+booklet\s+may\s+be\s+appropriate", re.I)
+PAGE_NO_RE = re.compile(r"^page\s|page\s+\d+\s+of\s+\d+")
 CONTROL = "".join(map(chr, range(33)))                  # control characters and the space
 MCQ_KEY_RE = re.compile(r"(?<![\d.])(\d{1,2})\s+([ABCD])(?![A-Za-z])")
 
@@ -104,6 +111,7 @@ class PageInfo:
     bottom: float = 0
     blank: bool = False
     rects: list = field(default_factory=list)      # drawing / image rects
+    faint: list = field(default_factory=list)      # the ones that are see-through (download-site watermarks)
     headers: list = field(default_factory=list)    # table header rows (mark schemes)
     dividers: list = field(default_factory=list)   # section / specialist option heading y0s (9990 Psychology)
     formulae: bool = False                         # Edexcel formulae sheet (never part of a question)
@@ -228,7 +236,9 @@ def page_info(page, is_ms=False) -> PageInfo:
         if any(m in tl for m in FOOTER_ALWAYS):
             bottom = min(bottom, L.y0 - 1)
             continue
-        if L.y0 > 0.80 * h and (any(m in tl for m in FOOTER_MARKS) or
+        # "plot the rate on the grid on page 5" near the bottom is part of a question, not a footer
+        says_page = not is_ms and not EDEXCEL and not PAGE_NO_RE.search(tl)
+        if L.y0 > 0.80 * h and (any(m in tl for m in FOOTER_MARKS if not (says_page and m == "page ")) or
                                 any(m in tl.replace(" ", "") for m in SITE_MARKS) or
                                 BARCODE_RE.match(L.text) or
                                 (EDEXCEL and all(ord(c) >= 0xe000 or c.isspace() for c in L.text)) or
@@ -306,6 +316,13 @@ def page_info(page, is_ms=False) -> PageInfo:
             top = max(top, first_hdr[1] + 1)
         hdr = info.headers
         content = [L for L in content if not any(a - 1 <= L.y0 and L.y1 <= b + 1 for a, b in hdr)]
+    if not is_ms and not EDEXCEL:
+        # Text boxes are taller than the letters, so a last answer line or "[3]" printed right above the footer
+        # overlaps the footer's box by a few points. It still belongs to the question.
+        low = [L.y1 for L in content if L.y0 < bottom - 6 and bottom + 1 < L.y1 < bottom + 6
+               and any(c.isalnum() or c == "." for c in L.text)]
+        if low:
+            bottom = max(low) - 0.9
     info.top, info.bottom = top, bottom
     tol = 5 if EDEXCEL else 1      # Edexcel's first answer row can touch the header row
     info.lines = [L for L in content if L.y0 >= top - tol and L.y1 <= bottom + 1]
@@ -322,6 +339,8 @@ def page_info(page, is_ms=False) -> PageInfo:
             info.blank, info.scanned = False, True
     info.formulae = "FORMULAE SHEET" in txt[:400] or (SUBJECT == "maths_cie" and "LIST OF FORMULAS" in txt[:400])
     if CHEMISTRY and not is_ms and not info.blank:
+        if len(info.lines) <= 4 and not EDEXCEL:     # the table is printed sideways: its text is not among the (level) lines
+            txt = page.get_text().upper()
         if PERIODIC_RE.search(txt) and ("LANTHANOID" in txt or "ACTINOID" in txt or "LANTHANIDE" in txt or "ACTINIDE" in txt):
             info.formulae = True
         elif QA_NOTES_RE.search(txt[:300]) and SUBJECT in ("chem_o", "chem_a"):
@@ -338,6 +357,8 @@ def page_info(page, is_ms=False) -> PageInfo:
         if r.height > 0.7 * h or r.width > 0.97 * w:   # page frames
             continue
         info.rects.append(pymupdf.Rect(r))
+        if (d.get("fill_opacity") or 1) < 0.5:
+            info.faint.append(info.rects[-1])
     for im in page.get_image_info():
         r = pymupdf.Rect(im["bbox"])
         if r.height < 0.85 * h:
@@ -345,8 +366,33 @@ def page_info(page, is_ms=False) -> PageInfo:
     return info
 
 
-def trim(info: PageInfo, x0, y0, x1, y1, pad=3.0):
-    """Shrink a region to the content actually inside it. None if empty."""
+def _with_strokes(info: PageInfo, u, region):
+    """Grow u by the perfectly vertical / horizontal strokes touching it (chemical bonds, table borders). They have
+    no area, so they are "empty" rectangles. The long rule above the copyright note is not part of a question."""
+    strokes = sorted((r for r in info.rects if (r.width < 0.01 or r.height < 0.01) and r.width < 0.75 * info.w
+                      and r.y0 >= region.y0 and r.y1 <= region.y1), key=lambda r: r.y0)
+    u = pymupdf.Rect(u)
+    for r in strokes:
+        if r.y0 <= u.y1 + 4:
+            u.y1 = max(u.y1, r.y1)
+    for r in reversed(strokes):
+        if r.y1 >= u.y0 - 4:
+            u.y0 = min(u.y0, r.y0)
+    return u
+
+
+def _widen(info: PageInfo, r):
+    """Widen a crop for graphs that reach into the page margins, with their axis labels."""
+    lo, hi = 0.03 * info.w, 0.97 * info.w
+    solid = [o for o in info.rects if not any(o is f for f in info.faint)]
+    inside = [o for o in [*info.lines, *solid] if o.y0 >= r.y0 - 1 and o.y1 <= r.y1 + 1
+              and o.x0 >= lo and o.x1 <= hi]
+    return pymupdf.Rect(max(lo, min([r.x0, *(o.x0 - 2 for o in inside)])), r.y0,
+                        min(hi, max([r.x1, *(o.x1 + 2 for o in inside)])), r.y1)
+
+
+def trim(info: PageInfo, x0, y0, x1, y1, pad=3.0, strokes=False):
+    """Shrink a region to the content actually inside it. None if empty. strokes: see _with_strokes."""
     region = pymupdf.Rect(x0, max(y0, info.top - 2), x1, min(y1, info.bottom + 1))
     if region.height < 4:
         return None
@@ -363,6 +409,8 @@ def trim(info: PageInfo, x0, y0, x1, y1, pad=3.0):
             u |= rr
     if u.is_empty or (u.height < 6 and not has_text):
         return None
+    if strokes:
+        u = _with_strokes(info, u, region)
     u = pymupdf.Rect(region.x0, u.y0 - pad, region.x1, u.y1 + pad) & region
     return u if u.height >= 4 else None
 
@@ -492,6 +540,18 @@ def _fill_from_scanned(starts, infos):
     return out, added
 
 
+def _response_key(info):
+    """The Section B answer key on this page: (block top, key top, key bottom, block bottom), or None. The block is
+    the key plus the section's heading and instructions around it."""
+    start = next((L for L in info.lines if KEY_START_RE.match(L.text)), None)
+    end = next((L for L in info.lines if start and L.y0 > start.y0 and KEY_END_RE.match(L.text)), None)
+    if not end:
+        return None
+    head = [L.y0 for L in info.lines if L.y0 < start.y0 and SECTION_B_RE.match(L.text.strip())]
+    foot = [L.y1 for L in info.lines if 0 < L.y0 - end.y0 < 45 and KEY_NOTE_RE.match(L.text)]
+    return max(head, default=start.y0), start.y0, end.y1, max(foot, default=end.y1)
+
+
 def extract_qp(path: str, category: str, n_expected: int | None = None):
     """Return list of dicts {qnum, segs, text, ahash} for one question paper.
 
@@ -516,6 +576,8 @@ def extract_qp(path: str, category: str, n_expected: int | None = None):
         no_rows = _qp_candidates(infos, True, letters, skip_rows=True) if n_expected else []
         if no_rows and len(no_rows) == n_expected and _gapless(no_rows):
             starts = no_rows
+        elif not EDEXCEL and len(strict) == len(loose) and _gapless(strict):
+            starts = strict                   # a line starting "2 mol dm-3 NaOH" is not Question 2
         elif len(strict) >= 3 and _gapless(strict) and (not _gapless(loose) or strict_hijacked):
             starts = strict
         else:
@@ -537,6 +599,7 @@ def extract_qp(path: str, category: str, n_expected: int | None = None):
     from collections import Counter
     frames = Counter(tuple(round(v) for v in i.frame) for i in infos if i.frame is not None)
     doc_frame = pymupdf.Rect(frames.most_common(1)[0][0]) if frames else None
+    keys = {i: k for i, inf in enumerate(infos) if (k := _response_key(inf))} if is_mcq(category) else {}
     out = []
     for i, (p, y, n) in enumerate(starts):
         if i + 1 < len(starts):
@@ -554,6 +617,12 @@ def extract_qp(path: str, category: str, n_expected: int | None = None):
                 if ytop < d_ < ybot:
                     ybot = d_ - 3
                     break
+            if pg in keys:                    # the answer key belongs to the questions below it, not to this one
+                k_top, _, _, k_bottom = keys[pg]
+                if ytop < k_top - 3 and pg == p:
+                    ybot = min(ybot, k_top - 3)
+                elif ytop < k_bottom:
+                    ytop = k_bottom + 2
             if ybot - ytop < 6:
                 continue
             # Edexcel pages have a frame around the writing area: crop just inside it
@@ -569,13 +638,20 @@ def extract_qp(path: str, category: str, n_expected: int | None = None):
                 else:
                     r = pymupdf.Rect(X0, 0.045 * inf.h, X1, 0.93 * inf.h)
             else:
-                r = trim(inf, X0, ytop, X1, ybot)
+                r = trim(inf, X0, ytop, X1, ybot, strokes=not EDEXCEL)
+                if r is not None and not EDEXCEL:
+                    r = _widen(inf, r)
             if r is None:
                 continue
             segs.append([pg, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
             texts.append(seg_text(inf, r))
         if not segs:
             continue
+        own = max((pg for pg in keys if (pg, keys[pg][1]) < (p, y)), default=None)
+        if own is not None:                   # Section B: every question gets the key (left out of its text)
+            inf = infos[own]
+            r = trim(inf, 0.055 * inf.w, keys[own][1] - 3, 0.945 * inf.w, keys[own][2] + 3)
+            segs.append([own, round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)])
         text = re.sub(r"^\s*(?:[AB]\s?)?%d\b\s*" % n if letters else r"^\s*%d\b\s*" % n, "", "\n".join(texts))
         out.append({"qnum": n, "segs": segs, "text": text,
                     "ahash": ahash(doc, segs[0]) if segs else ""})
