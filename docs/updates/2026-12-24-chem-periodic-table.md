@@ -26,7 +26,7 @@ taken for a page footer. "2 mol dm-3 NaOH" at the start of a line is no longer Q
 Periodic Table is no longer glued to 0620/21 June 2026 Q40.
 
 ## Works
-- The 9701 test of 17 December rebuilt: every Section B question has its key, the 9701 table is the last page.
+- The 9701 test of 17 December rebuilt with the same 42 questions (same answers): every Section B question has its key, the 9701 table is the last page.
 - One test built in each of the six chemistry subjects; first and last page looked at.
 
 ## Tested
@@ -44,6 +44,10 @@ Periodic Table is no longer glued to 0620/21 June 2026 Q40.
 ## Known limits
 - 9701 tests don't include the "Important values, constants and standards" page.
 - Two Paper 3 crops can show part of the examiner's I-VIII mark boxes.
+- Difficulty: `core/difficulty.py` spots "which of 1, 2 and 3" questions by the words of the A-D key, which is no longer
+  in their text. So the few Section B questions that had the key glued on lose that credit (P1 2019-2022: 66 -> 53 rated
+  Hard or Very Hard, 5 of those now count as repeats). Giving the credit to all of Section B would make it 107 of 168, so
+  that was left as a decision.
 - Booklets made earlier keep the old cuts until they are built again.
 
 ## Existing libraries
