@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from dataclasses import dataclass
 
 import pymupdf
@@ -133,6 +134,8 @@ def _extract_text_parts(q: dict) -> tuple[str, list[dict]] | None:
 
 
 # ---------------------------------------------------------------- PDF geometry (cached, read-only)
+# PyMuPDF is not thread-safe and the Studio answers previews in parallel: one cut at a time.
+_LOCK = threading.RLock()
 _DOC_CACHE: dict[str, pymupdf.Document] = {}
 _LINES_CACHE: dict[tuple[str, int], list[tuple[float, float, float, float, str]]] = {}
 _ANALYSIS_CACHE: dict[str, dict | None] = {}
@@ -371,6 +374,11 @@ def _dependency_ok(header: str, parts: list[PartInfo], start_i: int, end_i: int)
 def part_bundles(q: dict, min_marks: int = 0, max_marks: int = 0) -> list[dict]:
     """Return standalone cut questions for q, with consecutive top-level parts whose marks fit
     [min_marks, max_marks]. Empty list when the question cannot be cut safely."""
+    with _LOCK:
+        return _part_bundles(q, min_marks, max_marks)
+
+
+def _part_bundles(q: dict, min_marks: int, max_marks: int) -> list[dict]:
     info = _analyze_question(q)
     if not info:
         return []

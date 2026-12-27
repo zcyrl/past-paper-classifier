@@ -10,7 +10,7 @@ Evidence levels used below:
 - **Real use**: has produced real output in this folder (papers, booklets or tests on disk). Not re-checked automatically.
 - **Not tested**: nobody has run it on real data yet, or there is no output on disk to prove it.
 
-_Last reviewed: 2026-12-25 (sections 1, 3 and Create a test only)._
+_Last reviewed: 2026-12-27 (sections 1, 3 and Create a test only)._
 
 ---
 
@@ -89,9 +89,9 @@ _Last reviewed: 2026-12-25 (sections 1, 3 and Create a test only)._
 |---|---|
 | Files | `core/exam_rules.py`, `core/exam_pdf.py`, `core/difficulty.py`, `core/thresholds.py`, `studio.js` (`renderTest`), `static/periodic/` + `tools/make_periodic_tables.py` |
 | Works | Real use: tests on disk for 9700 (10), 0620 (4), 9990 (2), 0610 (2), 9701. Chemistry tests end with the board's own Periodic Table; one test built and looked at in each chemistry subject (2026-12-24). |
-| Auto | `tests/test_chem_periodic_table.py`: every chemistry subject gets a table page, other subjects don't. |
-| Not tested | Every paper of the Edexcel subjects. Grade-threshold download for every series. |
-| Last change | [2026-12-25 even marks per unit](updates/2026-12-25-chapter-balance.md). [2026-12-24 Periodic Table and cut-off questions](updates/2026-12-24-chem-periodic-table.md) |
+| Auto | `tests/test_chem_periodic_table.py`: every chemistry subject gets a table page, other subjects don't. `tests/test_on_topic_parts.py`: Strict keeps the opening on-topic parts of mixed questions, warnings name the real reason. |
+| Not tested | Every paper of the Edexcel subjects. Grade-threshold download for every series. Trimmed mixed questions looked at on paper for 0610 only. |
+| Last change | [2026-12-27 on-topic parts and honest warnings](updates/2026-12-27-strict-on-topic-parts.md). [2026-12-25 even marks per unit](updates/2026-12-25-chapter-balance.md). [2026-12-24 Periodic Table and cut-off questions](updates/2026-12-24-chem-periodic-table.md) |
 
 ## History & storage
 | | |

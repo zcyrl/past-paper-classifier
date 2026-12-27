@@ -40,6 +40,7 @@ from .subject_algo import BaseAnalyzer, ScopeAnalysis, get_analyzer
 _ANALYZER_CACHE: dict = {}
 _DECODE_CACHE: dict = {}
 _DIFF_CACHE: dict = {}
+_TRIM_CACHE: dict = {}
 
 
 def _cache_sig() -> tuple[int, int]:
@@ -518,6 +519,10 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         rescued = 0
         blocked_misclassified = 0
         blocked_cross_unit = 0
+        minq = max(0, int(min_question_marks or 0))
+        maxq = max(0, int(max_question_marks or 0))
+        trimmed: list[tuple[dict, ScopeAnalysis]] = []       # mixed questions used without their off-topic end
+        trim_cuts: list[dict] = []
 
         for q in raw_paper_qs:
             dec = decoded_map.get(q["uid"]) if viterbi_needed else None
@@ -541,6 +546,24 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                     rescued += 1
             else:
                 if db_in:
+                    cuts = []
+                    if not p.mcq and strictness in ("strict", "balanced"):
+                        tkey = None if (custom_lib or custom_data) else (
+                            SUBJECT, sig, len(examples), q["uid"], frozenset(allowed), bool(narrowed), min_conf, minq, maxq)
+                        cuts = _TRIM_CACHE.get(tkey) if tkey else None
+                        if cuts is None:
+                            cuts = _on_topic_cuts(q, sc, analyzer, allowed, allowed_units, min_conf,
+                                                  bool(narrowed), minq, maxq)
+                            if tkey:
+                                if len(_TRIM_CACHE) > 4000:
+                                    _TRIM_CACHE.clear()
+                                _TRIM_CACHE[tkey] = cuts
+                    if cuts:
+                        trimmed.append((q, sc))
+                        for cq, csc in cuts:
+                            trim_cuts.append(cq)
+                            scope_map[cq["uid"]] = csc
+                        continue
                     rejected_list.append((q, sc))
                     if sc.verified_unit not in allowed_units:
                         blocked_misclassified += 1
@@ -562,8 +585,6 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                 _DIFF_CACHE.clear()
             _DIFF_CACHE[fkey] = all_diff
         allowed_bands = D.band_set(difficulty)
-        minq = max(0, int(min_question_marks or 0))
-        maxq = max(0, int(max_question_marks or 0))
         bounds_active = minq > 0 or maxq > 0
         if bounds_active and maxq and minq > maxq:
             add("error", f"Minimum marks per question ({minq}) is higher than the maximum ({maxq}).",
@@ -578,8 +599,8 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         scope_verified_pool = kept_pool
         range_lbl = (f"{minq}–{maxq}" if minq and maxq else
                      (f"at least {minq}" if minq else f"at most {maxq}"))
+        ref_raw = [pr.raw_score for pr in all_diff.values()]
         if bounds_active:
-            ref_raw = [pr.raw_score for pr in all_diff.values()]
             effective = []
             cut_parents = set()
             cut_count = 0
@@ -619,6 +640,13 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
             prof_map = {q["uid"]: all_diff[q["uid"]] for q in verified_pool if q["uid"] in all_diff}
             cut_count = 0
 
+        for cq in trim_cuts:                # already on topic, and inside the marks range
+            verified_pool = verified_pool + [cq]
+            prof_map[cq["uid"]] = D.score_cut_question(
+                cq, ref_raw, subject=SUBJECT, category=p.category, tmap=tmap,
+                use_thresholds=use_thresholds, threshold_boost=threshold_boost)
+        scope_verified_pool = scope_verified_pool + trim_cuts
+
         if allowed_bands is not None:
             kept_pool = [q for q in verified_pool
                          if q["uid"] in prof_map and prof_map[q["uid"]].band in allowed_bands]
@@ -636,8 +664,60 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         if not allowed or p.key in too_early:
             continue
 
+        mode, n = (lengths or {}).get(p.key, ("questions" if p.mcq else "marks", p.marks))
+        band_lbl = D.DIFFICULTY_LABELS.get(difficulty, difficulty)
+        prec_lbl = STRICTNESS_LABELS[strictness].split(" (")[0]
+
+        # What another setting would really give, so the messages below never suggest one that changes nothing.
+        def supply(pool, profs) -> dict[str, tuple[str, int]]:
+            """original question -> (unit, most marks it can give)"""
+            got: dict[str, tuple[str, int]] = {}
+            for q in pool:
+                key = q.get("parent_uid") or q["uid"]
+                mk = int(profs[q["uid"]].total_marks) if q["uid"] in profs else _marks(q, raw_paper_qs)
+                if mk > got.get(key, ("", 0))[1]:
+                    got[key] = (q["unit"], mk)
+            return got
+
+        def at_precision(level: str) -> dict[str, tuple[str, int]]:
+            """The supply at a wider chapter precision, same difficulty and marks range."""
+            # A question let in whole replaces its trimmed version (and may be of another difficulty). Broad never trims.
+            whole = {q["uid"] for q, sc in trimmed if level == "broad" or analyzer.gate(sc, level, min_conf)[0]}
+            cut_uids = {cq["uid"] for cq in trim_cuts if cq["parent_uid"] in whole}
+            got = supply([q for q in kept_pool if q["uid"] not in cut_uids], diff_map)
+            for q, sc in rejected_list + trimmed:
+                prof = all_diff.get(q["uid"])
+                if prof is None or not analyzer.gate(sc, level, min_conf)[0]:
+                    continue
+                mk = int(prof.total_marks)
+                if (allowed_bands is None or prof.band in allowed_bands) and mk >= minq and (not maxq or mk <= maxq):
+                    if mk > got.get(q["uid"], ("", 0))[1]:
+                        got[q["uid"]] = (sc.verified_unit, mk)
+            return got
+
+        def size(got: dict) -> int:
+            return len(got) if mode == "questions" else sum(m for _, m in got.values())
+
+        now = supply(kept_pool, diff_map)
+        wider = {lvl: at_precision(lvl) for lvl in STRICTNESS_MODES[STRICTNESS_MODES.index(strictness) + 1:]}
+        any_level = supply(verified_pool, prof_map) if allowed_bands is not None else {}
+
+        def ways_out() -> str:
+            word = "questions" if mode == "questions" else "marks"
+            opts = []
+            if size(any_level) > size(now):
+                opts.append(f"Difficulty 'Any' ({size(any_level)} {word})")
+            best = size(now)
+            for lvl, got in wider.items():
+                if size(got) > best:
+                    best = size(got)
+                    opts.append(f"Chapter precision '{STRICTNESS_LABELS[lvl].split(' (')[0]}' ({best} {word})")
+            if not opts:
+                return "Add units, years or sessions, or download more papers."
+            return f"What would give more: {'; '.join(opts)}. Or add units, years or sessions."
+
         # Report how our per-subject precision filter protected the test
-        if blocked_misclassified or blocked_cross_unit or rescued:
+        if blocked_misclassified or blocked_cross_unit or rescued or trimmed:
             bits = []
             if blocked_misclassified:
                 bits.append(f"{blocked_misclassified} misclassified out-of-chapter")
@@ -645,12 +725,14 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                 bits.append(f"{blocked_cross_unit} cross-unit multi-chapter")
             msg_parts = []
             if bits:
-                msg_parts.append("Blocked " + " and ".join(bits) + f" question(s) in {STRICTNESS_LABELS[strictness].split(' (')[0]} mode.")
+                msg_parts.append("Blocked " + " and ".join(bits) + f" question(s) in {prec_lbl} mode.")
+            if trimmed:
+                msg_parts.append(f"Kept only the on-topic opening parts of {len(trimmed)} mixed question(s).")
             if rescued:
                 msg_parts.append(f"Rescued {rescued} question(s) verified inside your units.")
             add("info", f"{p.name} chapter filter: {len(scope_verified_pool)} verified questions.", " ".join(msg_parts))
         if allowed_bands is not None and len(verified_pool) != len(kept_pool):
-            add("info", f"{p.name} difficulty filter ({D.DIFFICULTY_LABELS.get(difficulty, difficulty)}): "
+            add("info", f"{p.name} difficulty filter ({band_lbl}): "
                         f"{len(kept_pool)} of {len(verified_pool)} verified questions are in this band.",
                 "Every picked question will be in the requested difficulty band (not a mix).")
 
@@ -664,8 +746,7 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         if not kept_pool:
             if rejected_list and strictness == "strict" and not scope_verified_pool:
                 add("error", f"No pure {p.name} questions on these units in Strict mode ({len(rejected_list)} cross-unit/ambiguous excluded).",
-                    "In structured papers, many full questions span two units. Try switching Chapter precision to "
-                    "'Balanced (allow minor earlier prerequisites)' or 'Broad', or download more years.")
+                    ("Many full questions span two units. " if not p.mcq else "") + ways_out())
             elif bounds_active and not verified_pool:
                 if p.mcq:
                     add("error", f"No {p.name} questions within {range_lbl} marks on these units.",
@@ -677,9 +758,9 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                         f"safely into standalone top-level parts (parts that depend on earlier parts are never cut). "
                         f"Widen the min/max range, add years/sessions/units, or switch Chapter precision.")
             elif allowed_bands is not None and verified_pool:
-                add("error", f"No {D.DIFFICULTY_LABELS.get(difficulty, difficulty)} {p.name} questions on these units "
+                add("error", f"No {band_lbl} {p.name} questions on these units "
                              f"({len(verified_pool)} verified questions were outside the {difficulty.replace('_', ' ').title()} band).",
-                    "Switch Difficulty to another level (or Any), add years/sessions/units, or switch Chapter precision.")
+                    ways_out())
             elif bounds_active:
                 add("error", f"No {p.name} questions within {range_lbl} marks on these units.",
                     "Widen the min/max range, add years/sessions/units, or switch Chapter precision.")
@@ -689,14 +770,60 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                     f"Questions with no mark scheme and repeated questions are not used.")
             continue
 
+        # Units that will have no question, one message per real reason.
         have = {q["unit"] for q in kept_pool}
-        empty = [u for u in chosen if any(t in allowed for t in (x["name"] for x in u["topics"]))
-                 and u["name"] not in have]
-        for u in empty:
-            add("warning", f"No verified {p.name} questions on Unit {u['no']} ({u['name']}) in your library.",
-                "The test is made from the other units. Try 'Balanced' precision or download more papers.")
+        in_range = defaultdict(list)
+        for q in verified_pool:
+            in_range[q["unit"]].append(q)
+        on_topic = {q["unit"] for q in scope_verified_pool}
+        left_out = defaultdict(int)
+        for _, sc in rejected_list:
+            left_out[sc.verified_unit] += 1
+        why_empty: dict[str, list[dict]] = defaultdict(list)
+        for u in chosen:
+            if u["name"] in have or not any(t["name"] in allowed for t in u["topics"]):
+                continue
+            why_empty["level" if u["name"] in in_range else "range" if u["name"] in on_topic else
+                      "mixed" if left_out[u["name"]] else "none"].append(u)
 
-        mode, n = (lengths or {}).get(p.key, ("questions" if p.mcq else "marks", p.marks))
+        def unit_list(us) -> str:
+            return join(f"Unit {u['no']} ({u['name']})" for u in us)
+
+        def precision_tip(us) -> str:
+            """The first wider precision that brings a question back for some of these units."""
+            for lvl, got in wider.items():
+                back = [u for u in us if any(name == u["name"] for name, _ in got.values())]
+                if back:
+                    return (f" Chapter precision '{STRICTNESS_LABELS[lvl].split(' (')[0]}' would bring back "
+                            f"{join('Unit ' + str(u['no']) for u in back)}.")
+            return ""
+
+        rest = "The test is made from the other units."
+        for reason, us in why_empty.items():
+            if reason == "level":
+                counts = []
+                for u in us:
+                    bands = defaultdict(int)
+                    for q in in_range[u["name"]]:
+                        if q["uid"] in prof_map:
+                            bands[prof_map[q["uid"]].band] += 1
+                    counts.append(f"Unit {u['no']}: " + ", ".join(
+                        f"{bands[b]} {b}" for b in ("Easy", "Medium", "Hard", "Very Hard") if bands[b]))
+                add("warning", f"No {band_lbl} {p.name} questions on {unit_list(us)}.",
+                    f"Your library has them at other levels ({'; '.join(counts)}). {rest} "
+                    f"Pick another Difficulty to include {'it' if len(us) == 1 else 'them'}." + precision_tip(us))
+            elif reason == "range":
+                add("warning", f"No {p.name} questions within {range_lbl} marks on {unit_list(us)}.",
+                    f"{rest} Widen the marks range to include {'it' if len(us) == 1 else 'them'}.")
+            elif reason == "mixed":
+                k = sum(left_out[u["name"]] for u in us)
+                add("warning", f"No {p.name} questions only on {unit_list(us)}.",
+                    f"{k} question(s) were left out in {prec_lbl} mode: they also test units you didn't pick, or their "
+                    f"topic is not certain. {rest}" + precision_tip(us))
+            else:
+                add("warning", f"No {p.name} questions on {unit_list(us)} in your library ({y0}–{y1}).",
+                    f"{rest} Add years or sessions, or download more papers.")
+
         if n <= 0:
             add("error", f"Set how long {p.name} is.", "Give a number of marks or questions above 0.")
             continue
@@ -704,16 +831,14 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         avail_q = len(marks_by_parent)
         if mode == "questions":
             if n > avail_q:
-                tip = (" Switch Chapter precision to 'Balanced' to include questions with minor prerequisites."
-                       if strictness == "strict" and blocked_cross_unit else
-                       " Add years, sessions or units, or download more papers.")
+                tip = " " + ways_out()
                 if bounds_active:
-                    tip = f" Widen the marks range ({range_lbl}) or" + tip
+                    tip = f" Widen the marks range ({range_lbl})." + tip
                     add("error", f"{p.name}: only {avail_q} standalone question(s) within {range_lbl} marks available, not {n}.",
                         "This test cannot be built until there are enough questions in the selected range." + tip)
                 else:
                     add("warning", f"{p.name}: only {avail_q} verified questions available, not {n}.",
-                        "The test will use all of them." + tip)
+                        tip.strip() + " As it is, the test will use all of them.")
         else:
             total = sum(max(ms) for ms in marks_by_parent.values())
             smallest = min(diff_map[q["uid"]].total_marks for q in kept_pool)
@@ -722,18 +847,14 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                     f"The shortest verified {p.name} question on these units is worth {smallest} marks. "
                     f"Set at least {smallest} marks, or count questions instead.")
             elif total < n:
-                tip = (f" ({blocked_cross_unit} cross-unit questions were excluded in Strict mode — try 'Balanced' for more marks.)"
-                       if strictness == "strict" and blocked_cross_unit else
-                       " Add years, sessions or units, or download more papers.")
-                if allowed_bands is not None:
-                    tip = " Try another Difficulty level, or" + tip
+                tip = " " + ways_out()
                 if bounds_active:
-                    tip = f" Widen the marks range ({range_lbl}) or" + tip
+                    tip = f" Widen the marks range ({range_lbl})." + tip
                     add("error", f"{p.name}: only {total} marks of standalone questions within {range_lbl} marks available, not {n}.",
                         "This test cannot be built until the requested marks can be filled inside the marks range." + tip)
                 else:
                     add("warning", f"{p.name}: only {total} marks of verified questions available, not {n}.",
-                        "The test will use all of them." + tip)
+                        tip.strip() + " As it is, the test will use all of them.")
             else:
                 best = _achievable_marks_grouped(kept_pool, diff_map, n)
                 if best < n:
@@ -758,6 +879,45 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
             add("warning", f"{p.name}: {n} question(s) can't cover {len(have)} units.",
                 "Some units will have no question in this test.")
     return plan
+
+
+MIN_TRIM_MARKS = 3          # a shorter leftover ("name part A [1]") is not worth a place in a test
+
+
+def _on_topic_cuts(q: dict, sc: ScopeAnalysis, analyzer, allowed: set, allowed_units: set, min_conf: float,
+                   narrowed: bool, minq: int = 0, maxq: int = 0) -> list[tuple[dict, ScopeAnalysis]]:
+    """The opening parts (a), (b) ... of a mixed question that stay inside the picked units.
+
+    Only the parts before the first off-topic one, so nothing they rely on is missing (the rule of core/cut.py).
+    Each cut is verified again on its own, always as in Strict. Without a marks range: the longest one only."""
+    if not sc.primary_ok or sc.merged_multi_q:
+        return []
+    lead = 0
+    for i, (label, _, _, _, ok) in enumerate(sc.part_breakdown):
+        if not ok or label != chr(ord("a") + i):
+            break
+        lead += 1
+    if not lead:
+        return []
+    try:
+        cuts = C.part_bundles(q, minq or MIN_TRIM_MARKS, maxq)
+    except (OSError, RuntimeError, ValueError):        # the PDF is not on this computer, or cannot be read
+        return []
+    out = []
+    for cq in sorted(cuts, key=lambda c: -c["_cut_total"]):
+        if len(cq["_cut_parts"]) > lead:
+            continue
+        # The tags of the whole question also describe the parts that were cut off.
+        own = {**cq, "topic_manual": 0, "also_manual": 0, "also_topics": []}
+        csc = analyzer.analyze_scope(own, allowed_topics=allowed, allowed_units=allowed_units,
+                                     strictness="strict", min_conf=min_conf, narrowed_topics=narrowed)
+        if not csc.in_scope:
+            continue
+        cq.update(topic=csc.verified_topic, unit=csc.verified_unit, purity=csc.purity)
+        out.append((cq, csc))
+        if not (minq or maxq):
+            break
+    return out
 
 
 def _upper(ps) -> str:

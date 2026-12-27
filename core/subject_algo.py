@@ -240,6 +240,10 @@ class ScopeAnalysis:
     part_breakdown: list[tuple[str, str, str, int, bool]] = field(default_factory=list)
     merged_multi_q: bool = False
     reasons: list[str] = field(default_factory=list)
+    primary_ok: bool = True                       # the main topic is one of the picked ones
+    heavy_foreign_part: bool = False              # a part of 3+ marks tests something else
+    is_manual: bool = False
+    narrowed_topics: bool = False
 
 
 # ---------------------------------------------------------------- Base Analyzer
@@ -979,45 +983,12 @@ class BaseAnalyzer:
             if future_units:
                 purity = min(purity, 0.50)
 
-        # 4. Strictness gating
-        in_scope = primary_ok
-        if merged_multi and strictness in ("strict", "balanced"):
-            in_scope = False
-            reasons.append("multiple questions merged in PDF extraction")
-        if in_scope and strictness == "strict":
-            if foreign_units:
-                in_scope = False
-                reasons.append(f"also tests unselected unit(s): {', '.join(foreign_units)}")
-            elif narrowed_topics and foreign_topics:
-                in_scope = False
-                reasons.append(f"also tests unselected topic(s): {', '.join(foreign_topics)}")
-            elif eff_conf < min_conf and not is_manual and pos_cons < 0.85:
-                in_scope = False
-                reasons.append(f"low classification confidence ({eff_conf:.2f})")
-        elif in_scope and strictness == "balanced":
-            if future_units:
-                in_scope = False
-                reasons.append(f"tests later untaught unit(s): {', '.join(future_units)}")
-            elif heavy_foreign_part:
-                in_scope = False
-                reasons.append(f"contains a >=3-mark part from {', '.join(foreign_units)}")
-            elif purity < 0.70:
-                in_scope = False
-                reasons.append(f"low chapter purity ({int(purity * 100)}%)")
-            elif eff_conf < max(0.12, min_conf - 0.08) and not is_manual and pos_cons < 0.80:
-                in_scope = False
-                reasons.append(f"ambiguous topic ({eff_conf:.2f})")
-        elif in_scope and strictness == "broad":
-            if eff_conf < 0.10 and not is_manual and pos_cons < 0.70:
-                in_scope = False
-                reasons.append("unverified ambiguous classification")
-
-        return ScopeAnalysis(
+        sc = ScopeAnalysis(
             uid=uid,
             verified_topic=eff_topic,
             verified_unit=eff_unit,
             verified_conf=eff_conf,
-            in_scope=in_scope,
+            in_scope=False,
             purity=purity,
             position_ok=(pos_cons >= 0.70),
             position_consistency=pos_cons,
@@ -1026,8 +997,46 @@ class BaseAnalyzer:
             future_units=future_units,
             part_breakdown=part_breakdown,
             merged_multi_q=merged_multi,
-            reasons=reasons,
+            primary_ok=primary_ok,
+            heavy_foreign_part=heavy_foreign_part,
+            is_manual=is_manual,
+            narrowed_topics=narrowed_topics,
         )
+        # 4. Strictness gating
+        sc.in_scope, why = self.gate(sc, strictness, min_conf)
+        sc.reasons = reasons + why
+        return sc
+
+    @staticmethod
+    def gate(sc: ScopeAnalysis, strictness: str, min_conf: float = 0.22) -> tuple[bool, list[str]]:
+        """(in scope?, reasons) for a chapter precision. Uses only the finished analysis, so asking what
+        another precision would allow costs nothing."""
+        if sc.merged_multi_q and strictness in ("strict", "balanced"):
+            return False, ["multiple questions merged in PDF extraction"]
+        if not sc.primary_ok:
+            return False, []
+        conf, pos = sc.verified_conf, sc.position_consistency
+        why = ""
+        if strictness == "strict":
+            if sc.foreign_units:
+                why = f"also tests unselected unit(s): {', '.join(sc.foreign_units)}"
+            elif sc.narrowed_topics and sc.foreign_topics:
+                why = f"also tests unselected topic(s): {', '.join(sc.foreign_topics)}"
+            elif conf < min_conf and not sc.is_manual and pos < 0.85:
+                why = f"low classification confidence ({conf:.2f})"
+        elif strictness == "balanced":
+            if sc.future_units:
+                why = f"tests later untaught unit(s): {', '.join(sc.future_units)}"
+            elif sc.heavy_foreign_part:
+                why = f"contains a >=3-mark part from {', '.join(sc.foreign_units)}"
+            elif sc.purity < 0.70:
+                why = f"low chapter purity ({int(sc.purity * 100)}%)"
+            elif conf < max(0.12, min_conf - 0.08) and not sc.is_manual and pos < 0.80:
+                why = f"ambiguous topic ({conf:.2f})"
+        elif strictness == "broad":
+            if conf < 0.10 and not sc.is_manual and pos < 0.70:
+                why = "unverified ambiguous classification"
+        return (not why), ([why] if why else [])
 
 
 # ========================================================================
