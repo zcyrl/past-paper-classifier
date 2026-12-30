@@ -46,13 +46,13 @@ _TRIM_CACHE: dict = {}
 _REMOVED_CACHE: dict = {}
 
 
-def _cache_sig() -> tuple[int, int]:
+def _cache_sig() -> tuple[int, int, int]:
     def mt(p):
         try:
             return p.stat().st_mtime_ns
         except OSError:
             return 0
-    return (mt(DB_PATH), mt(TOPICS_FILE))
+    return (mt(DB_PATH), mt(TOPICS_FILE), mt(D.RATINGS_FILE))
 
 
 # ---------------------------------------------------------------- the papers of each subject
@@ -1097,6 +1097,31 @@ def _text_sig(q: dict) -> str:
     return t[:150]
 
 
+def _spread_answers(chosen: list[dict]) -> None:
+    """Never the same letter three times in a row on a multiple-choice answer key (or as rarely as the letters allow):
+    a question that would make three swaps places with the nearest later one that does not."""
+    letter = [(q.get("ms_answer") or "").strip() for q in chosen]
+
+    def run(i):
+        return i >= 2 and bool(letter[i]) and letter[i] == letter[i - 1] == letter[i - 2]
+
+    for _ in range(3):
+        for i in range(len(chosen)):
+            if not run(i):
+                continue
+            for j in [*range(i + 1, len(chosen)), *range(i - 3, -1, -1)]:
+                if letter[j] == letter[i]:
+                    continue
+                before = sum(map(run, range(len(chosen))))
+                letter[i], letter[j] = letter[j], letter[i]
+                if sum(map(run, range(len(chosen)))) < before:
+                    chosen[i], chosen[j] = chosen[j], chosen[i]
+                    break
+                letter[i], letter[j] = letter[j], letter[i]
+        if not any(map(run, range(len(chosen)))):
+            return
+
+
 def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=(), mix=False,
          difficulty: str | None = None, min_part_marks: int = 0,
          min_question_marks: int = 0, max_question_marks: int = 0) -> dict[str, list[dict]]:
@@ -1462,6 +1487,8 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
         else:
             chosen.sort(key=lambda q: (unit_order.get(q["unit"], 99), topic_order.get(q["topic"], 999),
                                        q["year"], q["session"], q["qnum"]))
+        if order not in ("easy_to_hard", "hardest") and mix and is_mcq(p.category):
+            _spread_answers(chosen)
         out[p.key] = chosen
     return {p.key: out[p.key] for p in plan.papers if p.key in out}
 

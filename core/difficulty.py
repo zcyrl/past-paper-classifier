@@ -2,7 +2,10 @@
 
 Combines official Cambridge / Edexcel grade thresholds (core/thresholds.py) with deep structural and
 cognitive analysis of each question:
-  1. Threshold hardness     : low-threshold components -> historically harder papers; high -> easier.
+  0. Ratings                : a question somebody read and rated (subjects/<subject>/difficulty_ratings.json) gets the
+                              level of its rating. The formula below is only for the others.
+  1. Threshold hardness     : low-threshold components -> historically harder papers; high -> easier. Next to nothing in
+                              the sciences: a threshold belongs to a paper, not to one of its questions.
   2. Mark depth             : total marks, maximum individual sub-part mark (e.g. >=3 / >=4 / >=6 marks),
                               and share of marks coming from extended sub-parts vs 1-mark recall blanks.
   3. Cognitive demand       : Cambridge/Edexcel command words (AO3 evaluate/deduce/prove/design/suggest vs
@@ -12,7 +15,9 @@ cognitive analysis of each question:
        - Cambridge MCQs (0625, 0620, 9701, 9700): multi-statement combinations ('1, 2 and 3'), matrix
          tables, multi-step calculations, negative logic ('NOT' / 'incorrect'), data/graph interpretation.
        - Structured Theory (P3/P4/P2/AS/A2): prompt length (excluding dotted answer lines), sub-part depth,
-         data/graph/calculation density, chained reasoning ('hence', 'use your answer').
+         data/graph/calculation density, chained reasoning ('hence', 'use your answer'). In the subjects of
+         scored_by_demand also, and mostly, what each part asks for, weighted by its marks (theory_demand), so a long
+         question full of "state the name" is not hard.
        - Practical / ATP / PAE (P3/P5/P6): investigation planning/design, experimental error/uncertainty,
          statistical tests (t-test, chi-squared, SD, error bars), validity/reliability evaluation.
        - Mathematics (0580, 4MA1): progressive exam paper position (Q1 easiest -> last Q hardest!),
@@ -22,19 +27,21 @@ cognitive analysis of each question:
 
 Presets for test generation:
   - 'any'       : no difficulty bias (standard random/newest pick)
-  - 'easy'      : high-threshold papers, short recall/scaffolded questions (target ~0.18)
+  - 'easy'      : short recall/scaffolded questions (target ~0.18)
   - 'medium'    : realistic exam-like bell curve (easy warm-ups + core medium + stretch, target ~0.50)
-  - 'hard'      : low-threshold papers, longer questions with >=3/4-mark parts, AO2/AO3 demand (target ~0.82)
-  - 'very_hard' : A* / Grade 9 challenge — lowest-threshold papers + hardest extended questions (target ~0.95)
+  - 'hard'      : questions that ask to explain, work out and reason, AO2/AO3 demand (target ~0.82)
+  - 'very_hard' : A* / Grade 9 challenge — the hardest extended questions (target ~0.95)
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 import statistics
 from dataclasses import dataclass, field
+from functools import lru_cache
 
-from .config import SUBJECT, is_mcq
+from .config import BASE, SUBJECT, is_mcq
 from . import thresholds as T
 
 DIFFICULTY_LEVELS = ("any", "easy", "medium", "hard", "very_hard")
@@ -47,10 +54,10 @@ DIFFICULTY_LABELS = {
 }
 DIFFICULTY_HELP = {
     "any": "No difficulty preference — picks purely by unit balance and order.",
-    "easy": "Only picks Easy-band questions (the easiest ~30% of this subject's paper pool): high-threshold papers, short recall parts and accessible MCQs.",
+    "easy": "Only picks Easy-band questions (the easiest ~30% of this subject's paper pool): short recall parts and accessible MCQs.",
     "medium": "Only picks Medium-band questions (the middle ~40% of this subject's paper pool): core exam-level questions.",
-    "hard": "Only picks Hard-band questions (the harder ~20% of this subject's paper pool): low-threshold papers, extended parts and demanding MCQs.",
-    "very_hard": "Only picks Very Hard questions (the toughest ~10% of this subject's paper pool): lowest-threshold papers and highest-demand extended questions.",
+    "hard": "Only picks Hard-band questions (the harder ~20% of this subject's paper pool): parts to explain, work out or reason through, and demanding MCQs.",
+    "very_hard": "Only picks Very Hard questions (the toughest ~10% of this subject's paper pool): the highest-demand questions.",
 }
 
 # A chosen difficulty is a strict filter, not a soft hint: every picked question must be in the
@@ -392,6 +399,93 @@ def mcq_complexity(text: str) -> tuple[float, list[str]]:
     return round(max(0.0, min(1.0, score)), 4), tags
 
 
+# Ideas that need a chain of steps, whatever the wording around them. Only counted in the sciences.
+_HARD_IDEAS = [
+    (re.compile(r"\b(?:oxidation\s+(?:state|number)|oxidis\w+\s+agent|reduc\w+\s+agent|redox|half-equations?|"
+                r"\w*\s*(?:is|are)\s+(?:oxidised|reduced))\b|\be\s?[–−-](?=\s|$)", re.I), 0.16),
+    (re.compile(r"\b(?:equilibrium|reversible|yield)\b", re.I), 0.18),
+    (re.compile(r"\b(?:moles?|limiting\s+reactant|empirical|molecular\s+formula|concentration\s+of\s+\d)\b|mol\s*/\s*dm", re.I), 0.14),
+    (re.compile(r"\b(?:electrolys\w+|electrolyte|electrodes?|anode|cathode)\b", re.I), 0.12),
+    (re.compile(r"\b(?:dissociat\w+|strong\w*\s+acid|weak\w*\s+acid|proton\s+(?:donor|acceptor)|acting\s+as\s+an?\s+(?:acid|base)|precipitate)\b", re.I), 0.14),
+    (re.compile(r"\b(?:monomers?|repeat\s+unit|condensation\s+polymer\w*|isomers?)\b", re.I), 0.14),
+    (re.compile(r"\b(?:rate\s+of\s+(?:the\s+)?reaction|activation\s+energy|bond\s+energ\w+|enthalpy|endothermic|exothermic)\b", re.I), 0.10),
+    (re.compile(r"\b(?:hydrogencarbonate|limiting\s+factor|water\s+potential|negative\s+feedback|homeostasis|eutrophication|"
+                r"radioactive|soda\s+lime|respirometer|potometer)\b", re.I), 0.18),
+    (re.compile(r"\b(?:genotypes?|heterozygous|homozygous|pedigree|probability|sex-linked|codominan\w+|diploid\s+number)\b", re.I), 0.14),
+]
+
+
+def hard_ideas(text: str) -> float:
+    """How many many-step ideas a science question rests on, [0, 1]."""
+    return min(1.0, sum(w for rx, w in _HARD_IDEAS if rx.search(text or "")) / 0.34)
+
+
+# ---- What each part of a theory question asks for, 0 (remember one word) .. 1 (weigh evidence)
+_PART_DEMAND = [
+    (re.compile(r"\b(?:evaluate|to\s+what\s+extent|discuss|assess|justify|for\s+and\s+against|plan\s+an?|design\s+an?)\b", re.I), 1.00),
+    (re.compile(r"\b(?:deduce|suggest\s+(?:why|how|an?\s+(?:reason|explanation)|reasons?)|predict|account\s+for|show\s+that|prove)\b", re.I), 0.80),
+    (re.compile(r"\b(?:explain|calculate|determine)\b", re.I), 0.72),
+    (re.compile(r"\b(?:in\s+terms\s+of|give\s+a\s+reason|why)\b", re.I), 0.70),
+    (re.compile(r"\b(?:(?:chemical|symbol|ionic|balanced|half-?)[\s-]*(?:half-?)?equations?|balance\s+the|write\s+an?\s+(?:\w+\s+)?equation)\b", re.I), 0.66),
+    (re.compile(r"\b(?:compare|suggest|sketch|complete\s+the\s+genetic|punnett|estimate|draw\s+the\s+(?:graph|structures?)|"
+                r"structures?\s+of|displayed\s+formula|repeat\s+units?)\b", re.I), 0.58),
+    (re.compile(r"\b(?:describe|outline|draw|dot-and-cross|convert|plot|how)\b", re.I), 0.42),
+    (re.compile(r"\b(?:complete|identify|give\s+the\s+formula|write\s+the\s+formula)\b", re.I), 0.28),
+    (re.compile(r"\b(?:state|name|define|list|label|tick|circle|what\s+is\s+meant|give|which|what)\b", re.I), 0.14),
+]
+_PART_END = re.compile(r"\[\s*(\d{1,2})\s*\]")
+_PART_END_EDX = re.compile(r"\(\s*(\d{1,2})\s*\)[ \t]*(?=\n|$)")
+_SENTENCE = re.compile(r"(?<=[.?!:])\s+|\n(?=\s*\([a-z]{1,4}\))")
+
+
+def part_demands(text: str) -> list[tuple[int, float]]:
+    """[(marks, demand)] of every part with its marks printed. The strongest thing asked for in the last sentences
+    before the marks decides, so the introduction to a part does not count."""
+    text = _DOTTED.sub(" ", text or "")
+    ends = list(_PART_END.finditer(text)) or list(_PART_END_EDX.finditer(text))
+    out, at = [], 0
+    for m in ends:
+        chunk, at, marks = text[at:m.start()], m.end(), int(m.group(1))
+        if not 1 <= marks <= 25:
+            continue
+        # only the innermost part: "(a) ... (ii) ..." starts again at the last bracketed letter
+        starts = list(re.finditer(r"\((?:[a-h]|[ivx]{1,4})\)\s", chunk))
+        if starts:
+            chunk = chunk[starts[-1].end():]
+        chunk = re.sub(r"\s+", " ", " ".join(_SENTENCE.split(chunk)))[-900:]
+        demand = next((v for rx, v in _PART_DEMAND if rx.search(chunk)), 0.30)
+        if marks >= 4 and demand >= 0.42:                 # a chain of points to find, not one
+            demand += 0.10
+        elif marks == 1 and demand >= 0.58:               # one point, however it is worded
+            demand -= 0.12
+        elif marks >= 3 and demand <= 0.28:               # a list or table: more to remember, still remembering
+            demand += 0.08
+        out.append((marks, min(1.0, demand)))
+    return out
+
+
+def theory_demand(text: str) -> tuple[float, list[str]]:
+    """What a mark of this theory question asks for on average, [0, 1]."""
+    parts = part_demands(text)
+    if not parts:
+        return 0.45, []
+    total = sum(m for m, _ in parts)
+    mean = sum(m * d for m, d in parts) / total
+    tags = []
+    recall = sum(m for m, d in parts if d <= 0.36) / total
+    if recall >= 0.5:
+        tags.append("Mostly recall")
+    elif mean >= 0.60:
+        tags.append("Explain and reason")
+    return round(min(1.0, mean), 4), tags
+
+
+def theory_score(demand: float, ideas: float, complexity: float) -> float:
+    """One score for a written science question, [0, 1]. The weights were fitted (ridge regression) to 78 questions of
+    0610 and 0620 that were read and rated 1-5: docs/updates/2026-12-30-difficulty-by-demand.md."""
+    return round(max(0.0, min(1.0, 0.72 * demand + 0.13 * ideas + 0.70 * complexity - 0.23)), 4)
+
+
 def structured_complexity(text: str, marks_info: dict, subject: str, category: str,
                           qnum: int, paper_max_q: int) -> tuple[float, list[str]]:
     """Complexity score [0, 1] for structured / theory / practical / maths / psychology questions."""
@@ -476,14 +570,22 @@ def _weights_for(subject: str, category: str) -> dict[str, float]:
     if is_mcq(category):
         # A grade threshold belongs to a whole 40-question paper: it says little about one question of it.
         return {"threshold": 0.10, "marks": 0.0, "cognitive": 0.10, "complexity": 0.80}
+    if scored_by_demand(subject, category):
+        # The same goes for a written paper. The rest is one fitted score (theory_score): nothing left to weigh here.
+        return {"threshold": 0.05, "marks": 0.0, "cognitive": 0.0, "complexity": 0.95}
     if subject in ("maths_cie", "maths"):
         return {"threshold": 0.26, "marks": 0.26, "cognitive": 0.20, "complexity": 0.28}
     if subject == "psych_a":
         return {"threshold": 0.25, "marks": 0.30, "cognitive": 0.28, "complexity": 0.17}
     if category in ("atp", "practical", "prac", "pae", "u3", "u6"):
         return {"threshold": 0.28, "marks": 0.28, "cognitive": 0.28, "complexity": 0.16}
-    # Science structured theory (0625 P3/P4, 0620 P3/P4, 9700 P2/P4, 9701 P2/P4, WCH11/12/14/15)
     return {"threshold": 0.30, "marks": 0.30, "cognitive": 0.22, "complexity": 0.18}
+
+
+def scored_by_demand(subject: str, category: str) -> bool:
+    """Written papers scored part by part (theory_demand). Only the subjects where that followed questions rated by
+    hand better than the older formula did: 9701 was tried and did worse, Edexcel was never tried."""
+    return subject in ("bio_o", "chem_o", "physics", "bio_a") and category in ("theory", "as", "a2")
 
 
 def difficulty_band(score: float) -> str:
@@ -536,8 +638,12 @@ def _analyze_one_raw(q: dict, subject: str, cat: str, tmap: dict, use_thresholds
         if not is_mcq(cat):
             mtags = ["Section A MCQ (1m)"]
     else:
+        if scored_by_demand(subject, cat):
+            cog, ctags = theory_demand(text)
         pmax = max(max_q_by_file.get(q.get("file") or "", 0), ref_max_q)
         comp, xtags = structured_complexity(text, mi, subject, cat, int(q.get("qnum") or 1), pmax)
+        if scored_by_demand(subject, cat):
+            comp = theory_score(cog, hard_ideas(text), comp)
 
     th_info = T.lookup_threshold(tmap, q) if use_thresholds else None
     th_h = th_info["hardness"] if th_info else None
@@ -564,6 +670,24 @@ def _analyze_one_raw(q: dict, subject: str, cat: str, tmap: dict, use_thresholds
     else:
         raw_score = (w_th * (th_used or 0.0) + w_m * mdep + w_c * cog + w_x * comp) / w_sum
     return raw_score, th_h, th_lab, mi, cog, comp, mdep, uniq_tags
+
+
+RATINGS_FILE = BASE / "difficulty_ratings.json"
+
+
+def load_ratings() -> dict:
+    """{uid: how many of the paper's questions (0..1) are easier}, from the ratings kept next to topics.json."""
+    try:
+        return _read_ratings(RATINGS_FILE.stat().st_mtime_ns)
+    except FileNotFoundError:
+        return {}
+
+
+@lru_cache(maxsize=1)
+def _read_ratings(_changed: int) -> dict:
+    data = json.loads(RATINGS_FILE.read_text(encoding="utf-8"))
+    share = {cat: {float(k): float(v) for k, v in t.items()} for cat, t in data["easier_than"].items()}
+    return {uid: share[cat][float(r)] for cat, rs in data["ratings"].items() for uid, r in rs.items()}
 
 
 def score_pool(pool: list[dict], subject: str | None = None, category: str | None = None,
@@ -613,8 +737,15 @@ def score_pool(pool: list[dict], subject: str | None = None, category: str | Non
     all_raw = sorted(x[1] for x in raw_items)
     n = len(all_raw)
     profiles: dict[str, DifficultyProfile] = {}
+    rated = load_ratings() if subject == SUBJECT else {}
     for uid, rscore, th_h, th_lab, mi, cog, comp, mdep, tags in raw_items:
-        if n > 4:
+        if n > 4 and uid in rated:                        # read by somebody: that beats the formula
+            pct = rated[uid]
+            rscore = all_raw[min(n - 1, int(pct * n))]
+            final = max(0.02, min(0.99, 0.65 * rscore + 0.35 * pct))
+            band = band_for_rank(pct)
+            tags = ["Rated by reading"] + tags[:2]
+        elif n > 4:
             below = sum(1 for v in all_raw if v < rscore)
             eq = sum(1 for v in all_raw if v == rscore)
             pct = (below + 0.5 * eq) / n

@@ -799,6 +799,21 @@
         "light": 2.5,
         "photographic": 5.0
       }
+    },
+    {
+      "name": "Neutral oxides",
+      "keywords": {
+        "neutral oxide": 5.0,
+        "basic neutral": 5.0,
+        "neutral basic": 5.0,
+        "neutral amphoteric": 5.0,
+        "amphoteric neutral": 5.0,
+        "neutral acidic": 5.0,
+        "acidic neutral": 5.0,
+        "both neutral": 5.0,
+        "basic or neutral": 5.0,
+        "is neutral but": 5.0
+      }
     }
   ],
   "twins": [],

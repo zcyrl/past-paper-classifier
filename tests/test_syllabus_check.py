@@ -42,6 +42,8 @@ out["not_fine"] = {t: bool(hit(t)) for t in (
     "Lime is added to\nacidic\nsoil. Why?",
     "Argon provides an inert\natmosphere in lamps.",
     "Sulfur trioxide is dissolved to form oleum.")}
+out["neutral"] = {t: bool(hit(t)) for t in (
+    "Which substance is a neutral oxide?", "A neutral solution is made from an acid and a base.")}
 out["no_list"] = K.detect_removed("anything", "mcq", [], None, 2018, 2023)
 out["no_list_now"] = K.detect_removed("anything", "mcq", [], None, 2023, 2023)
 out["same_syllabus"] = K.detect_removed("anything", "mcq", [], None, 2018, None)
@@ -57,6 +59,10 @@ BIO = HEAD + r"""
 out["hiv"] = bool(hit("HIV infection destroys lymphocytes."))
 out["lymphocytes"] = bool(hit("Lymphocytes are part of the immune system and make antibodies."))
 out["breeding"] = bool(hit("Artificial insemination and in vitro fertilisation are used in captive breeding programmes."))
+out["glass"] = {t: bool(hit(t, "theory")) for t in (
+    "Glasshouses are an example of a controlled environment.", "Carbon dioxide is added to a glasshouse. Explain why.",
+    "Methane adds to the greenhouse effect.", "Describe how the enhanced greenhouse effect causes climate change.",
+    "What is the definition of fitness?", "A fitness programme lowers the resting heart rate.")}
 name = {u["no"]: u["name"] for u in R.units()}
 def q(n, cat, topic, text, marks):
     return dict(uid=f"{cat}{n}", file=f"{cat}{n}", src="missing.pdf", ms_src="missing.pdf", segs=[], ms_segs=[], category=cat,
@@ -125,6 +131,9 @@ class Biology0610(unittest.TestCase):
         self.assertFalse(self.o["lymphocytes"])
         self.assertFalse(self.o["breeding"])
 
+    def test_glasshouses_and_fitness_are_gone_the_greenhouse_effect_is_not(self):
+        self.assertEqual(list(self.o["glass"].values()), [True, True, False, False, True, False])
+
     def test_unit_covered_by_another_paper_is_not_a_warning(self):
         self.assertEqual([i[0] for i in self.o["both"]], ["info"])
         self.assertIn("Paper 2 can still cover it", self.o["both"][0][2])
@@ -132,6 +141,11 @@ class Biology0610(unittest.TestCase):
     def test_unit_no_paper_covers_stays_a_warning(self):
         self.assertEqual([i[0] for i in self.o["alone"]], ["warning"])
         self.assertTrue(self.o["nowhere"] and all(i[0] == "warning" for i in self.o["nowhere"]))
+
+
+class NeutralOxides(unittest.TestCase):
+    def test_neutral_oxides_are_gone_neutral_solutions_are_not(self):
+        self.assertEqual(list(run("chem_o", CHEM)["neutral"].values()), [True, False])
 
 
 class Chemistry9701(unittest.TestCase):

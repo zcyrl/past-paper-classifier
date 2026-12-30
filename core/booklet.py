@@ -460,6 +460,36 @@ def seg_fit(room, on_page, max_h, width, w, h, need_extra=0, min_scale=0.55):
     return False, scale, d
 
 
+_PAGE_BARS: dict[tuple[str, int], tuple] = {}
+
+
+def _between_barcodes(doc, src, pno: int, y0: float, y1: float) -> tuple[float, float]:
+    """(y0, y1) without the barcodes that Cambridge papers from 2024 on print at the top and the foot of a page. Both are
+    tiny text in a barcode font: control characters at the top, accented letters at the foot. The corner marks reach a
+    little further than the text. A line of the question right beside a barcode is kept."""
+    if (src, pno) not in _PAGE_BARS:
+        page = doc[pno]
+        H, W = page.rect.height, page.rect.width
+        top, foot, lines = [], [], []
+        for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]:
+            for sp in (sp for line in b.get("lines", []) for sp in line["spans"]):
+                (bx0, by0, _, by1), t = sp["bbox"], sp["text"]
+                if sp["size"] <= 6 and by1 < 0.1 * H and sum(c < " " for c in t) >= 4:
+                    top.append(by1 + 4.5)
+                elif sp["size"] <= 6 and by0 > 0.9 * H and sum("\u0080" <= c <= "\u02ff" for c in t) >= 6:
+                    foot.append(by0 - 2.8)
+                elif t.strip() and 40 < bx0 < W - 40:                 # not "DO NOT WRITE IN THIS MARGIN"
+                    lines.append((by0, by1))
+        _PAGE_BARS[(src, pno)] = (max(top) if top else None, min(foot) if foot else None, lines)
+    top, foot, lines = _PAGE_BARS[(src, pno)]
+    inside = [(a, b) for a, b in lines if a >= y0 - 1 and b <= y1 + 1]
+    if top is not None and top > y0:
+        y0 = max(y0, min([top] + [a - 0.5 for a, b in inside if b > top]))      # above it: the page number
+    if foot is not None and foot < y1:
+        y1 = min(y1, max([foot] + [b + 0.5 for a, b in inside if a < foot]))
+    return y0, y1
+
+
 def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, scrub=False,
                    keep=False):
     """Place clipped regions; label_fn draws the question label above the first one.
@@ -469,6 +499,9 @@ def place_segments(flow, docs, src, segs, label_fn, min_scale=0.55, label_h=36, 
     sdoc = docs[src]
     if scrub:
         sdoc = scrub_qp(docs, src, sdoc, [s[0] for s in segs])
+    cut = [(p, x0, *_between_barcodes(sdoc, src, int(p), y0, y1), x1) for p, x0, y0, x1, y1 in segs]
+    # an area under 3 pt had nothing but the barcode in it
+    segs = [(p, x0, y0, x1, y1) for p, x0, y0, y1, x1 in cut if y1 - y0 >= 3] or segs
     if keep and len(segs) > 1:
         total = label_h + sum((y1 - y0) * min(1.0, flow.width / (x1 - x0)) + 4 for _, x0, y0, x1, y1 in segs)
         if flow.room() < total <= flow.max_h:
