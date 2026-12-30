@@ -30,6 +30,7 @@ from . import classify as K
 from . import cut as C
 from . import db
 from . import difficulty as D
+from . import overlap as O
 from . import thresholds as T
 from .classify import load_topics, topic_years
 from .config import CATEGORIES, DB_PATH, SUBJECT, TOPICS_FILE, is_mcq
@@ -1107,6 +1108,9 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
       - Chapter purity (pure questions beat borderline ones)
       - Exact / near-exact mark-budget packing without stranding awkward mark remainders
       - Controlled shuffle variety via `seed`
+
+    Multiple choice is picked last, so that it neither prints an answer of the structured questions nor asks the
+    same thing twice (core/overlap.py). Only when nothing else is left does such a question get in.
     """
     diff_level = difficulty if difficulty is not None else plan.difficulty_level
     rng = random.Random(seed)
@@ -1116,7 +1120,7 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
     avoid = set(avoid)
     out = {}
 
-    for p in plan.papers:
+    for p in sorted(plan.papers, key=lambda x: x.mcq):
         pool = plan.pool.get(p.key) or []
         if not pool:
             continue
@@ -1241,8 +1245,18 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
             used_in_paper: set[str] = set()
             used_parents: set[str] = set()
 
+            answers = O.Answers([q for qs in out.values() for q in qs]) if p.mcq and out else None
+            repeats = O.Repeats([q for g in groups.values() for q in g]) if p.mcq else None
+            clash: dict[str, bool] = {}                   # uid -> it gives an answer away (does not change)
+            strict_clash = True
+
             def _parent(q: dict) -> str:
                 return q.get("parent_uid") or q["uid"]
+
+            def _clashes(q: dict) -> bool:
+                if answers and q["uid"] not in clash:
+                    clash[q["uid"]] = answers.leaked_by(q)
+                return clash.get(q["uid"], False) or bool(repeats and repeats.repeated(q, chosen))
 
             def _pick_from_group(g: list[dict], slot_frac: float) -> dict | None:
                 eligible = [
@@ -1250,6 +1264,7 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
                     if q["uid"] not in used_in_paper
                     and _parent(q) not in used_parents
                     and (_text_sig(q) not in seen_text or not _text_sig(q))
+                    and not (strict_clash and _clashes(q))
                 ]
                 if not eligible:
                     return None
@@ -1306,7 +1321,9 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
                     chosen.append(q)
                     added = True
                 if not added:
-                    break
+                    if not strict_clash:
+                        break
+                    strict_clash = False                 # a repeated idea beats a missing question
         else:
             # Marks mode: exact 0/1 subset-sum packing so a 60-mark request really totals 60,
             # never 59 from an unlucky greedy remainder. Groups are balanced with a coverage bonus.
@@ -1446,7 +1463,7 @@ def pick(plan: Plan, lengths: dict, seed: int = 1, order: str = "random", avoid=
             chosen.sort(key=lambda q: (unit_order.get(q["unit"], 99), topic_order.get(q["topic"], 999),
                                        q["year"], q["session"], q["qnum"]))
         out[p.key] = chosen
-    return out
+    return {p.key: out[p.key] for p in plan.papers if p.key in out}
 
 
 def suggested_minutes(chosen, lengths, plan: Plan | None = None) -> int:

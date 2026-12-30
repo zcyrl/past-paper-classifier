@@ -256,19 +256,29 @@ _CHEM_ALEVEL_HARD_PATS = [
 
 # MCQ complexity signals (crucial because all MCQs are 1 mark!)
 _MCQ_MULTI_STMT = re.compile(
-    r"(?:1\s*,\s*2\s+and\s+3|1\s*,\s*2\s*,\s*3\s+and\s+4|which\s+statements?\s+(?:are|is)\s+correct|"
+    r"(?:1\s*,\s*2\s+and\s+3|1\s*,\s*2\s*,\s*3\s+and\s+4|which\s+statements\s|"
     r"which\s+(?:two|three)\s+statements|1\s+and\s+2\s+only|2\s+and\s+3\s+only)", re.I
 )
 _MCQ_MATRIX = re.compile(
     r"(?:key\s*=|=\s*present|=\s*correct|increases\s+decreases|decreases\s+increases|stays\s+the\s+same|"
-    r"which\s+row\s+(?:correctly|shows|describes|gives))", re.I
+    r"which\s+row\b)", re.I
 )
+_MCQ_NUMBERED = re.compile(r"\n\s*1\s+\S.*\n(?:.*\n)*?\s*2\s+\S.*\n(?:.*\n)*?\s*3\s+\S")      # statements 1, 2, 3 to judge
 _MCQ_NEGATIVE = re.compile(r"\b(?:not\s+correct|incorrect|not\s+true|except|cannot\s+be|which\s+.*\s+not\b)", re.I)
 _MCQ_CALC = re.compile(
-    r"(?:\d+(?:\.\d+)?\s*(?:mol|dm|cm|mm|μm|µm|nm|kg|g/cm|m/s|km/h|kj|hz|pa|v\b|a\b|ω|ohm|°c|k\b|%)|"
-    r"×\s*10|10\s*[⁻\-]\d|ratio\s+of|calculate|how\s+many\s+(?:moles|isomers|atoms|electrons|molecules)|"
-    r"magnification|actual\s+(?:size|length|diameter)|half-life|concentration|percentage)", re.I
+    r"(?:×\s*10|10\s*[⁻\-]\d|calculate|ratio\s+of|half-life|"
+    r"how\s+many\s+(?:moles|isomers|atoms|electrons|molecules|grams|times))", re.I
 )
+_MCQ_QUANTITY = re.compile(
+    r"\d+(?:\.\d+)?\s*(?:mol|dm|cm|mm|μm|µm|nm|[μµ]\s?m|km|kg|mg|g\b|m\b|m/s|s\b|min|hours?|kj|j\b|hz|k?pa\b|n\b|w\b|v\b|a\b|"
+    r"ω|ohm|°\s*c|k\b|%)", re.I)
+_MCQ_SCALE = re.compile(r"\b(?:magnif\w+|actual\s+(?:size|length|width|diameter))\b", re.I)
+_MCQ_WORK = re.compile(r"\b(?:graph|results?|investigat\w*|experiment|apparatus|pedigree|chromatogram|spectrum|curve|data)\b",
+                       re.I)
+# "What is the function / name / formula of ...": knowing it is enough.
+_MCQ_RECALL = re.compile(
+    r"^\W*(?:\d+\s+)?(?:what|which)\s+(?:is|are|was|does|do|\w+(?:\s+\w+)?\s+(?:is|are|has|have|does|shows?|describes?|"
+    r"contains?|causes?|produces?|carr(?:y|ies)))\b", re.I)
 _MCQ_DATA = re.compile(r"\b(?:graph|fig\.?|table|diagram|curve|chromatogram|spectrum|circuit|micrograph|equation|formula)\b", re.I)
 
 
@@ -344,33 +354,41 @@ def cognitive_score(text: str, marks_info: dict, subject: str, category: str) ->
 
 
 def mcq_complexity(text: str) -> tuple[float, list[str]]:
-    """Specialized complexity score [0, 1] for 1-mark Cambridge MCQs."""
-    clean = clean_prompt_text(text)
-    words = len(clean.split())
-    score = 0.0
-    tags = []
+    """How much work a 1-mark multiple-choice question takes, [0, 1]: the steps it asks for, not the words it uses
+    ("What is the formula for magnification?" is recall, not a calculation)."""
+    text = text or ""
+    m_opt = re.search(r"\n\s*A\b", text)
+    stem = clean_prompt_text(text[:m_opt.start()] if m_opt else text)
+    options = clean_prompt_text(text[m_opt.start():]) if m_opt else ""
+    stem_words, opt_words = len(stem.split()), len(options.split())
+    score, tags = 0.0, []
 
-    if _MCQ_MULTI_STMT.search(text or ""):
-        score += 0.34
+    multi = bool(_MCQ_MULTI_STMT.search(text) or _MCQ_NUMBERED.search(stem))
+    matrix = bool(_MCQ_MATRIX.search(text))
+    work = bool(_MCQ_WORK.search(stem))
+    amounts = len(_MCQ_QUANTITY.findall(stem))
+    calc = bool(_MCQ_CALC.search(stem)) or amounts >= 2 or (
+        amounts == 1 and bool(_MCQ_SCALE.search(text)))
+    if multi:
+        score += 0.28
         tags.append("Multi-statement MCQ")
-    if _MCQ_MATRIX.search(text or ""):
-        score += 0.22
+    if matrix:
+        score += 0.16
         tags.append("Matrix table MCQ")
-    calc_hits = len(_MCQ_CALC.findall(clean))
-    if calc_hits >= 2:
-        score += min(0.30, 0.14 + 0.05 * calc_hits)
+    if calc:
+        score += 0.24 + min(0.10, 0.03 * amounts)
         tags.append("Calculation MCQ")
-    elif calc_hits == 1:
+    if _MCQ_NEGATIVE.search(stem):
         score += 0.10
-    if _MCQ_NEGATIVE.search(clean):
-        score += 0.14
         tags.append("Negative logic")
-    if _MCQ_DATA.search(clean):
-        score += 0.12
-    # Stem length (after stripping options): analytical stems are 45-130 words; recall stems are 12-30 words
-    m_opt = re.search(r"\n\s*A\s*\n", text or "")
-    stem_words = len(clean_prompt_text(text[:m_opt.start()] if m_opt else text).split())
-    score += 0.22 * _sat(max(0, stem_words - 15), 40.0)
+    if work:
+        score += 0.16
+        tags.append("Data or experiment")
+    score += 0.26 * _sat(max(0, stem_words - 12), 30.0)
+    score += 0.18 * _sat(max(0, opt_words - 16), 30.0)            # four sentences to weigh, not four words
+    if stem_words <= 16 and not (multi or matrix or work or calc) and _MCQ_RECALL.search(stem):
+        score *= 0.5
+        tags.append("Recall")
     return round(max(0.0, min(1.0, score)), 4), tags
 
 
@@ -456,7 +474,8 @@ def mark_depth_score(marks_info: dict, subject: str, category: str) -> tuple[flo
 # ---------------------------------------------------------------- Paper-family weighting
 def _weights_for(subject: str, category: str) -> dict[str, float]:
     if is_mcq(category):
-        return {"threshold": 0.38, "marks": 0.0, "cognitive": 0.20, "complexity": 0.42}
+        # A grade threshold belongs to a whole 40-question paper: it says little about one question of it.
+        return {"threshold": 0.10, "marks": 0.0, "cognitive": 0.10, "complexity": 0.80}
     if subject in ("maths_cie", "maths"):
         return {"threshold": 0.26, "marks": 0.26, "cognitive": 0.20, "complexity": 0.28}
     if subject == "psych_a":
@@ -522,6 +541,8 @@ def _analyze_one_raw(q: dict, subject: str, cat: str, tmap: dict, use_thresholds
 
     th_info = T.lookup_threshold(tmap, q) if use_thresholds else None
     th_h = th_info["hardness"] if th_info else None
+    # Papers without a stored threshold count as average ones, or they would be ranked on another scale.
+    th_used = 0.5 if (th_h is None and use_thresholds and tmap and is_mcq(cat)) else th_h
     th_lab = th_info["short_label"] if th_info else "—"
 
     tags = []
@@ -533,7 +554,7 @@ def _analyze_one_raw(q: dict, subject: str, cat: str, tmap: dict, use_thresholds
     tags += mtags + ctags + xtags
     uniq_tags = list(dict.fromkeys(tags))[:3]
 
-    w_th = (base_w["threshold"] * max(0.0, min(2.0, threshold_boost))) if th_h is not None else 0.0
+    w_th = (base_w["threshold"] * max(0.0, min(2.0, threshold_boost))) if th_used is not None else 0.0
     w_m = base_w["marks"]
     w_c = base_w["cognitive"]
     w_x = base_w["complexity"]
@@ -541,7 +562,7 @@ def _analyze_one_raw(q: dict, subject: str, cat: str, tmap: dict, use_thresholds
     if w_sum <= 0:
         raw_score = 0.5
     else:
-        raw_score = (w_th * (th_h or 0.0) + w_m * mdep + w_c * cog + w_x * comp) / w_sum
+        raw_score = (w_th * (th_used or 0.0) + w_m * mdep + w_c * cog + w_x * comp) / w_sum
     return raw_score, th_h, th_lab, mi, cog, comp, mdep, uniq_tags
 
 

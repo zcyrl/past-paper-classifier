@@ -454,17 +454,19 @@ def ahash(doc, seg, n=16) -> str:
 
 
 # ---------------------------------------------------------------- question papers
-def _qp_candidates(infos, strict: bool, letters: bool = False, skip_rows: bool = False):
+def _qp_candidates(infos, strict: bool, letters: bool = False, skip_rows: bool = False,
+                   max_x: float | None = None):
     """Question starts in order. A number that can't be read is skipped (the next one is accepted
     when it sits exactly in the question-number column), so one miss doesn't lose the rest.
-    skip_rows: a number followed only by more numbers on the same printed line is a table row, not a question."""
+    skip_rows: a number followed only by more numbers on the same printed line is a table row, not a question.
+    max_x: numbers further right than this are not question numbers."""
     expected, starts, xs, sizes = 1, [], [], []
     last_p = 0
     for p, info in enumerate(infos):
         if p == 0 or info.blank or info.formulae:
             continue
         for L in sorted(info.lines, key=lambda l: (round(l.y0, 1), l.x0)):
-            if L.x0 > 0.16 * info.w:
+            if L.x0 > 0.16 * info.w or (max_x is not None and L.x0 > max_x):
                 continue
             if ANSWER_LINE_RE.match(L.text):
                 continue
@@ -576,9 +578,17 @@ def extract_qp(path: str, category: str, n_expected: int | None = None):
         # bold starts with non-bold scale/table entries (e.g. experiment rows 3, 4, 5, 6 in Paper 6 ATP)
         loose_set = {(p, round(y, 1), n) for p, y, n in loose}
         strict_hijacked = any((p, round(y, 1), n) not in loose_set for p, y, n in strict)
+        column = []
+        if not strict and loose and not EDEXCEL and not letters:
+            # No bold number anywhere (all fonts of the PDF merged into one, 0610 w25/41): the question numbers are
+            # the ones furthest left. The rows of a key or results table sit further right.
+            edge = min((L.x0 for i in infos[1:] for L in i.lines if QNUM_RE.match(L.first)), default=0.0)
+            column = _qp_candidates(infos, False, max_x=edge + 8.0)
         no_rows = _qp_candidates(infos, True, letters, skip_rows=True) if n_expected else []
         if no_rows and len(no_rows) == n_expected and _gapless(no_rows):
             starts = no_rows
+        elif len(column) >= 3 and _gapless(column):
+            starts = column
         elif not EDEXCEL and len(strict) == len(loose) and _gapless(strict):
             starts = strict                   # a line starting "2 mol dm-3 NaOH" is not Question 2
         elif len(strict) >= 3 and _gapless(strict) and (not _gapless(loose) or strict_hijacked):

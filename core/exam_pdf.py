@@ -18,6 +18,7 @@ from . import booklet as B
 from . import exam_rules as R
 from .booklet import Flow, place_segments, question_label, decorate, source_line, skip_note, note, _text, _fit
 from .booklet import BRAND, DARK, GREY, LIGHT, A4, A4L, PERIODIC, periodic_table_page
+from .extract import local_path
 from .config import OUTPUT, PROFILE, INFO, SESSION_CODES, SUBJECT
 
 TESTS = OUTPUT / "tests"
@@ -162,6 +163,39 @@ def section_heading(flow, k, n, m):
     flow.y += 52
 
 
+def _alone(docs, src, segs, qnum=None):
+    """A copy of a question's clipped regions with nothing else in it: (key in docs, segs in the copy).
+
+    A clipped page still carries the text of the whole page, so the neighbouring questions could be copied, searched
+    and read aloud from the finished test. qnum: also remove the question's old number, printed at its left edge."""
+    if src not in docs:
+        docs[src] = pymupdf.open(local_path(src))
+    out, new = pymupdf.open(), []
+    for i, (pno, x0, y0, x1, y1) in enumerate(segs):
+        out.insert_pdf(docs[src], from_page=pno, to_page=pno, links=False, annots=False, widgets=False)
+        page, clip = out[-1], pymupdf.Rect(x0, y0, x1, y1)
+        gone, inside = [], []
+        for w in page.get_text("words"):
+            cx, cy = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
+            (inside if x0 <= cx <= x1 and y0 <= cy <= y1 else gone).append(w)
+        if i == 0 and qnum is not None and inside:
+            first = min(inside, key=lambda w: w[0])
+            olds = [w for w in inside if w[4] == str(qnum) and w[0] <= first[0] + 3]
+            gone += olds[:1]
+        for w in gone:
+            # A redaction removes every letter it touches: a thin strip through the middle of the word spares
+            # the lines above and below it.
+            mid, dx = (w[1] + w[3]) / 2, min(1.0, (w[2] - w[0]) / 4)
+            page.add_redact_annot(pymupdf.Rect(w[0] + dx, mid - 0.5, w[2] - dx, mid + 0.5), fill=False)
+        if gone:
+            page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+        new.append([i, *clip])
+    key = f"{src}#{len(docs)}"
+    docs[key] = pymupdf.open("pdf", out.tobytes(garbage=3))       # a page just redacted cannot be placed directly
+    out.close()
+    return key, new
+
+
 def answer_sheet(doc, k, n, s):
     """A page of A B C D boxes for a multiple-choice section."""
     flow = Flow(doc, A4)
@@ -175,17 +209,15 @@ def answer_sheet(doc, k, n, s):
     _text(pg, x, flow.y + 62, "Name", 10, "hebo", DARK)
     pg.draw_line((x + 40, flow.y + 65), (x + flow.width, flow.y + 65), color=GREY, width=0.6)
     top = flow.y + 92
-    per_col = 25 if n > 30 else max(n, 1)
-    cols = (n + per_col - 1) // per_col
-    colw = flow.width / max(cols, 2)
+    cols = max(1, -(-n // 25))                       # 25 rows fit under the heading
+    per_col = -(-n // cols)
+    colw, step = flow.width / max(cols, 2), min(1.0, flow.width / cols / 160)
     for i in range(n):
         c, r = divmod(i, per_col)
         cx, cy = x + c * colw, top + r * 24
-        if cy > flow.rect.height - flow.mb - 20:
-            break
         _text(pg, cx, cy + 10, f"{i + 1}", 10, "hebo", BRAND)
         for j, L in enumerate("ABCD"):
-            bx = cx + 28 + j * 30
+            bx = cx + 28 * step + j * 30 * step
             pg.draw_rect(pymupdf.Rect(bx, cy, bx + 20, cy + 14), color=GREY, width=0.6, radius=0.3)
             _text(pg, bx + 10 - pymupdf.get_text_length(L, "helv", 8) / 2, cy + 10, L, 8, "helv", GREY)
 
@@ -217,7 +249,8 @@ def build_test(s: dict, picked: dict, out_dir: Path = TESTS):
 
             def lab(q=q, n=n, right=right):
                 question_label(flow, n, right, q["qnum"], skip=skip_note(q))
-            place_segments(flow, docs, q["src"], q["segs"], lab, label_h=36 + 13, keep=k.mcq)
+            src, segs = _alone(docs, q["src"], q["segs"], q["qnum"])
+            place_segments(flow, docs, src, segs, lab, label_h=36 + 13, keep=k.mcq)
             flow.y += 10
         if k.mcq and s.get("answer_sheet", True):
             answer_sheet(doc, k, len(qs), s)
@@ -257,7 +290,8 @@ def build_test(s: dict, picked: dict, out_dir: Path = TESTS):
             if segs and q.get("ms_src"):
                 def mlab(q=q, n=n, right=right):
                     question_label(flow, n, right, q["qnum"], ms=True, skip=skip_note(q))
-                place_segments(flow, docs, q["ms_src"], segs, mlab, label_h=36 + 13)
+                src, segs = _alone(docs, q["ms_src"], segs)
+                place_segments(flow, docs, src, segs, mlab, label_h=36 + 13)
             else:
                 missing += 1
                 flow.ensure(60)
@@ -301,7 +335,7 @@ def summary_pages(doc, s, ps, picked, total):
           f"Difficulty: {diff_lbl}  •  Precision: {strict_lbl}  •  {dt.date.today():%d %b %Y}",
           8.8, "helv", GREY)
     flow.y += 58
-    cols = [("Q", 0), ("Unit / topic", 28), ("From", W - 244), ("Difficulty / Threshold", W - 134), ("Marks", W - 36)]
+    cols = [("Q", 0), ("Unit / topic", 28), ("From", W - 244), ("Level / paper's A grade", W - 134), ("Marks", W - 36)]
 
     def header():
         p = flow.page
@@ -337,6 +371,8 @@ def summary_pages(doc, s, ps, picked, total):
             _text(p, x + 6 + W - 36, y + 11.5, mk, 9, "hebo", DARK)
             flow.y += 16
         flow.y += 12
+    if all(R.marks_of(q) is not None for k in ps for q in picked[k.key]):
+        return                                       # no * in the table, so nothing to explain
     flow.ensure(30)
     _text(flow.page, x, flow.y + 10, "* marks not printed on the question; a typical value was counted. "
                                      "Check the mark scheme.", 8, "helv", GREY)

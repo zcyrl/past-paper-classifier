@@ -2602,7 +2602,7 @@ function renderTest() {
                   </div>
                   <div class="table-wrap" style="max-height:310px;overflow:auto">
                     <table class="data-table">
-                      <thead><tr><th>Q</th><th>Unit</th><th>Topic</th><th>Past paper</th><th>Difficulty / Threshold</th><th style="text-align:right">Marks</th></tr></thead>
+                      <thead><tr><th>Q</th><th>Unit</th><th>Topic</th><th>Past paper</th><th>Level / paper's A grade</th><th style="text-align:right">Marks</th></tr></thead>
                       <tbody>
                         ${pk.rows.map((r) => `
                           <tr>
