@@ -1,5 +1,6 @@
 {
   "syllabus": "0610_biology_2026-2028_syllabus.pdf",
+  "syllabus_from": 2023,
   "units": [
     {
       "name": "Characteristics and classification of living organisms",
@@ -1523,7 +1524,11 @@
         "bronchitis": 5.0,
         "nicotine": 5.0,
         "tobacco smoke": 5.0,
-        "cigarette smoke": 5.0
+        "cigarette smoke": 5.0,
+        "lung cancer": 5.0,
+        "cigarette": 5.0,
+        "too much alcohol": 5.0,
+        "excessive alcohol": 5.0
       }
     },
     {
@@ -1568,7 +1573,9 @@
         "marasmus": 5.0,
         "angioplasty": 5.0,
         "coronary bypass": 5.0,
-        "stent!": 5.0
+        "stent!": 5.0,
+        "malnutrition": 5.0,
+        "aspirin": 5.0
       }
     },
     {
@@ -1585,6 +1592,94 @@
         "2,4-d": 5.0,
         "synthetic plant hormone": 5.0,
         "weedkiller": 5.0
+      }
+    },
+    {
+      "name": "Fertility treatment in humans",
+      "keywords": {
+        "fertility treatment": 5.0,
+        "infertil": 5.0,
+        "artificial insemination": 2.0,
+        "in vitro fertilisation": 2.0,
+        "in-vitro fertilisation": 2.0,
+        "potential parents": 3.0,
+        "becoming pregnant": 3.0,
+        "woman from a donor": 3.0
+      }
+    },
+    {
+      "name": "Rough endoplasmic reticulum",
+      "keywords": {
+        "endoplasmic": 5.0
+      }
+    },
+    {
+      "name": "Lymphatic system and tissue fluid",
+      "keywords": {
+        "lymphatic": 5.0,
+        "lymph vessel": 5.0,
+        "lymph!": 5.0,
+        "tissue fluid": 5.0
+      }
+    },
+    {
+      "name": "Human population growth and famine",
+      "keywords": {
+        "famine": 5.0,
+        "food shortage": 5.0,
+        "human population of": 5.0,
+        "global human population": 5.0,
+        "growth of the human population": 5.0,
+        "increasing human population": 5.0
+      }
+    },
+    {
+      "name": "Water cycle",
+      "keywords": {
+        "water cycle": 5.0
+      }
+    },
+    {
+      "name": "Voluntary and involuntary actions",
+      "keywords": {
+        "voluntary": 5.0,
+        "involuntary": 5.0
+      }
+    },
+    {
+      "name": "Shunt vessels",
+      "keywords": {
+        "shunt": 5.0
+      }
+    },
+    {
+      "name": "Sustainable development",
+      "keywords": {
+        "sustainable development": 5.0
+      }
+    },
+    {
+      "name": "How HIV affects the immune system",
+      "keywords": {
+        "hiv!": 4.0,
+        "lymphocyte": 1.0,
+        "immune system": 1.0
+      }
+    },
+    {
+      "name": "Stages of sewage treatment",
+      "keywords": {
+        "treatment of sewage": 5.0,
+        "sewage works": 5.0,
+        "sewage treatment works": 2.5,
+        "purified": 2.5
+      }
+    },
+    {
+      "name": "Bottle-feeding",
+      "keywords": {
+        "formula milk": 5.0,
+        "disadvantages of breast-feeding": 5.0
       }
     }
   ],

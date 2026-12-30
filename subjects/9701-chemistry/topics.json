@@ -1,4 +1,6 @@
 {
+  "syllabus": "9701_chemistry_2025-2027_syllabus.pdf",
+  "syllabus_from": 2022,
   "units": [
     {
       "name": "AS Physical Chemistry",
@@ -1005,25 +1007,49 @@
       }
     },
     {
-      "name": "Contact process (removed 2022)",
-      "keywords": {
-        "contact process": 5.0,
-        "oleum": 5.0,
-        "vanadium(v) oxide": 3.0
-      }
-    },
-    {
       "name": "Applications of chemistry (old syllabus)",
       "keywords": {
         "dna": 5.0,
         "rna": 5.0,
-        "base pair": 5.0,
         "tertiary structure": 5.0,
         "secondary structure": 4.0,
         "nanotechnolog": 5.0,
         "genetic fingerprint": 5.0,
         "nanoparticle": 4.0,
-        "mri": 4.0
+        "mri": 4.0,
+        "base pairing": 5.0,
+        "complementary base": 5.0
+      }
+    },
+    {
+      "name": "Oleum (making sulfuric acid from sulfur trioxide)",
+      "keywords": {
+        "oleum!": 5.0
+      }
+    },
+    {
+      "name": "CFCs and the ozone layer",
+      "keywords": {
+        "cfc": 5.0,
+        "chlorofluoro": 5.0
+      }
+    },
+    {
+      "name": "Enzymes as biological catalysts",
+      "keywords": {
+        "biological catalyst": 5.0
+      }
+    },
+    {
+      "name": "Fertilisers, lime in agriculture and ceramics",
+      "keywords": {
+        "fertiliser": 5.0,
+        "agriculture": 5.0,
+        "soil!": 5.0,
+        "slaked lime": 5.0,
+        "ceramic": 5.0,
+        "cement!": 5.0,
+        "food preservative": 5.0
       }
     }
   ],

@@ -219,15 +219,26 @@ def split_parts_labeled(text: str):
     return out
 
 
+UNCHECKED = "not checked: no removed-content list for papers before"
+
+
 def load_removed(data=None):
     data = data or load_topics()
     return [(g["name"], [(_kw_regex(k), float(w)) for k, w in g.get("keywords", {}).items() if k.strip()])
             for g in data.get("removed_content", [])]
 
 
+def syllabus_from(data=None) -> int | None:
+    """First exam year of the current syllabus ("syllabus_from" in topics.json). Papers from that year on were set
+    under it, so they are in the syllabus by definition; only older papers have to be checked.
+    None: the syllabus never changed over the years the app covers (the Edexcel subjects)."""
+    y = (data or load_topics()).get("syllabus_from")
+    return int(y) if y else None
+
+
 def removed_in(text, groups, threshold=5.0):
     """Names of removed-content groups this text is about (empty list = fine)."""
-    t = _norm(text)
+    t = re.sub(r"\s+", " ", _norm(text))          # a phrase may be broken over two lines of the PDF
     hits = []
     for name, pats in groups:
         sc = sum(w for rx, w in pats if rx.search(t))
@@ -236,10 +247,14 @@ def removed_in(text, groups, threshold=5.0):
     return hits
 
 
-def detect_removed(text, category, groups, clf=None):
-    """{'all': bool, 'parts': [letters], 'names': [...]} - which parts use content no longer taught."""
-    if not groups:
+def detect_removed(text, category, groups, clf=None, year=None, since=None):
+    """{'all': bool, 'parts': [letters], 'names': [...]} - which parts use content no longer taught.
+    year: of the paper, since: syllabus_from(). An older paper of a subject whose removed content has not been
+    listed yet cannot be checked, so it counts as removed (0620 had an empty list and nobody noticed)."""
+    if since and year and int(year) >= since:
         return {}
+    if not groups:
+        return {"all": True, "parts": [], "names": [f"{UNCHECKED} {since}"]} if since and year else {}
     if is_mcq(category):
         names = removed_in(text, groups)
         return {"all": True, "parts": [], "names": names} if names else {}
@@ -259,6 +274,22 @@ def detect_removed(text, category, groups, clf=None):
         if len(flagged) + len(neutral) == len(parts):
             flagged = [l for l, _ in parts]
     return {"all": len(flagged) == len(parts), "parts": [x for x in flagged if x], "names": names}
+
+
+def refresh_removed(c) -> int:
+    """Bring the saved 'removed' column in line with topics.json, for Review and the booklets; topics are not touched.
+    (classify_all does this too, but also re-sorts every question.) Returns how many questions changed."""
+    from .db import all_questions, set_fields
+    rows = all_questions(c)
+    clf = Classifier(examples=[(r["text"], r["topic"]) for r in rows if r["topic_manual"] and r["topic"]])
+    groups, since = load_removed(), syllabus_from()
+    n = 0
+    for r in rows:
+        new = detect_removed(r["text"], r["category"], groups, clf, r["year"], since)
+        if new != r["removed"]:
+            set_fields(c, r["uid"], removed=json.dumps(new))
+            n += 1
+    return n
 
 
 def kept_text(text, removed):
@@ -301,14 +332,14 @@ def classify_all(c, force=False):
     clf = Classifier(examples=examples)
     n = 0
     valid = set(topic_names())
-    groups = load_removed()
+    groups, since = load_removed(), syllabus_from()
     twins = twin_groups()
 
     # Pre-detect removed content and group rows by source paper for joint paper-level decoding
     removed_by_uid = {}
     kept_rows_by_file: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
-        rm = detect_removed(r["text"], r["category"], groups, clf)
+        rm = detect_removed(r["text"], r["category"], groups, clf, r["year"], since)
         removed_by_uid[r["uid"]] = rm
         r_clean = dict(r)
         r_clean["text"] = kept_text(r["text"], rm)

@@ -10,7 +10,7 @@ Evidence levels used below:
 - **Real use**: has produced real output in this folder (papers, booklets or tests on disk). Not re-checked automatically.
 - **Not tested**: nobody has run it on real data yet, or there is no output on disk to prove it.
 
-_Last reviewed: 2026-12-27 (sections 1, 3 and Create a test only)._
+_Last reviewed: 2026-12-30 (section 2 and Create a test only)._
 
 ---
 
@@ -60,7 +60,8 @@ _Last reviewed: 2026-12-27 (sections 1, 3 and Create a test only)._
 |---|---|
 | Files | `subjects/<key>/topics.json`, `core/grouping.py`, `core/classify.py`, `core/subject_algo.py`, `studio.js` (`renderTopics`) |
 | Works | Real use: every subject with papers has topics in booklets. |
-| Auto | Every `topics.json` loads and has units. |
+| Auto | Every `topics.json` loads and has units. `tests/test_syllabus_check.py`: older questions on removed content are found, content still taught is kept. |
+| Syllabus | Papers before `syllabus_from` are checked against `removed_content` (both in `topics.json`); `tools/syllabus_check.py` lists what is left out and what the rules may miss. It looks for words, so it is not perfect · [update note](updates/2026-12-30-syllabus-check.md) |
 | Not tested | Merge/rename topics, then re-sort, on a large library. Custom grouping save. |
 | Known issues | 4MA1: 15 of 777 questions have no topic. All other libraries: none (checked 2026-12-24). |
 | 0620 accuracy | 89.8 % on exam sessions it never saw (`tools/cv_topics.py`), was 87.6 % · [update note](updates/2026-12-24-classifier-accuracy.md) |
@@ -91,7 +92,7 @@ _Last reviewed: 2026-12-27 (sections 1, 3 and Create a test only)._
 | Works | Real use: tests on disk for 9700 (10), 0620 (4), 9990 (2), 0610 (2), 9701. Chemistry tests end with the board's own Periodic Table; one test built and looked at in each chemistry subject (2026-12-24). |
 | Auto | `tests/test_chem_periodic_table.py`: every chemistry subject gets a table page, other subjects don't. `tests/test_on_topic_parts.py`: Strict keeps the opening on-topic parts of mixed questions, warnings name the real reason. |
 | Not tested | Every paper of the Edexcel subjects. Grade-threshold download for every series. Trimmed mixed questions looked at on paper for 0610 only. |
-| Last change | [2026-12-27 on-topic parts and honest warnings](updates/2026-12-27-strict-on-topic-parts.md). [2026-12-25 even marks per unit](updates/2026-12-25-chapter-balance.md). [2026-12-24 Periodic Table and cut-off questions](updates/2026-12-24-chem-periodic-table.md) |
+| Last change | [2026-12-30 checked against the current syllabus](updates/2026-12-30-syllabus-check.md). [2026-12-27 on-topic parts and honest warnings](updates/2026-12-27-strict-on-topic-parts.md). [2026-12-25 even marks per unit](updates/2026-12-25-chapter-balance.md). [2026-12-24 Periodic Table and cut-off questions](updates/2026-12-24-chem-periodic-table.md) |
 
 ## History & storage
 | | |

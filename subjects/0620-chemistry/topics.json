@@ -1,4 +1,6 @@
 {
+  "syllabus": "0620_chemistry_2026-2028_syllabus.pdf",
+  "syllabus_from": 2023,
   "units": [
     {
       "name": "Physical Chemistry",
@@ -618,7 +620,187 @@
       ]
     }
   ],
-  "removed_content": [],
+  "removed_content": [
+    {
+      "name": "Simple cells (electricity from two metals)",
+      "keywords": {
+        "simple cell": 5.0,
+        "voltmeter": 5.0,
+        "voltage": 5.0,
+        "electrochemical cell": 5.0
+      }
+    },
+    {
+      "name": "Extraction of zinc",
+      "keywords": {
+        "zinc blende": 5.0,
+        "zinc ore": 5.0,
+        "extraction of zinc": 5.0,
+        "zinc is extracted": 5.0,
+        "ore containing zinc sulfide": 5.0
+      }
+    },
+    {
+      "name": "Carbohydrates and hydrolysis of polymers",
+      "keywords": {
+        "carbohydrate": 5.0,
+        "simple sugar": 5.0,
+        "hydrolys": 5.0
+      }
+    },
+    {
+      "name": "Carbon cycle and respiration",
+      "keywords": {
+        "carbon cycle": 5.0,
+        "respiration": 5.0
+      }
+    },
+    {
+      "name": "Terylene (now PET)",
+      "keywords": {
+        "terylene": 5.0
+      }
+    },
+    {
+      "name": "Lime, slaked lime, cement and soil acidity",
+      "keywords": {
+        "lime!": 5.0,
+        "slaked lime": 5.0,
+        "cement!": 5.0,
+        "acidic soil": 5.0,
+        "alkaline soil": 5.0,
+        "acid soil": 5.0,
+        "acidity in soil": 5.0,
+        "acidity of the soil": 5.0,
+        "acidity in the soil": 5.0
+      }
+    },
+    {
+      "name": "Fractional distillation of liquid air",
+      "keywords": {
+        "liquid air": 5.0,
+        "liquefied air": 5.0
+      }
+    },
+    {
+      "name": "Sublimation",
+      "keywords": {
+        "sublim": 5.0
+      }
+    },
+    {
+      "name": "Brownian motion",
+      "keywords": {
+        "brownian": 5.0,
+        "smoke particle": 5.0
+      }
+    },
+    {
+      "name": "Radioactive isotopes and nuclear fuel",
+      "keywords": {
+        "radioactiv": 5.0,
+        "uranium": 5.0,
+        "235 u": 5.0
+      }
+    },
+    {
+      "name": "Uses of noble gases",
+      "keywords": {
+        "weather balloon": 5.0,
+        "fill balloon": 5.0,
+        "filling balloon": 5.0,
+        "balloon": 2.5,
+        "helium": 2.5,
+        "inert atmosphere": 5.0,
+        "light bulb": 5.0,
+        "electric lamp": 5.0,
+        "used in lamps": 5.0
+      }
+    },
+    {
+      "name": "Uses of sulfur dioxide",
+      "keywords": {
+        "food preservative": 5.0,
+        "as a bleach": 5.0,
+        "bleaching agent": 5.0,
+        "wood pulp": 5.0,
+        "paper pulp": 5.0
+      }
+    },
+    {
+      "name": "Concentrated sulfuric acid: oleum and dehydration",
+      "keywords": {
+        "oleum!": 5.0,
+        "dehydrating agent": 5.0,
+        "dehydrated": 5.0,
+        "dehydration": 5.0
+      }
+    },
+    {
+      "name": "Steel-making and uses of mild steel",
+      "keywords": {
+        "into steel": 5.0,
+        "converted to steel": 5.0,
+        "to make steel": 5.0,
+        "steel is produced by": 5.0,
+        "mild steel": 2.5,
+        "car bod": 2.5,
+        "chemical plant": 2.5,
+        "machinery": 2.5,
+        "basic oxygen": 5.0
+      }
+    },
+    {
+      "name": "Heating nitrates, carbonates and hydroxides",
+      "keywords": {
+        "nitrate is heated": 5.0,
+        "nitrates decompose": 5.0,
+        "nitrate decomposes": 5.0,
+        "carbonates decompose": 5.0,
+        "nitrates and carbonates": 5.0,
+        "does not decompose when": 5.0,
+        "nitrate": 3.0,
+        "thermal decomposition": 2.0,
+        "decomposes when": 2.0,
+        "decompose when": 2.0,
+        "compounds decompose": 2.0,
+        "are heated strongly": 2.0,
+        "a salt is heated strongly": 2.0
+      }
+    },
+    {
+      "name": "Cables, ceramics and cooking utensils",
+      "keywords": {
+        "ceramic": 5.0,
+        "steel core": 5.0,
+        "steel-core": 5.0,
+        "utensil": 5.0
+      }
+    },
+    {
+      "name": "Lead compounds as air pollutants",
+      "keywords": {
+        "lead compounds": 2.5,
+        "petrol": 2.5
+      }
+    },
+    {
+      "name": "Explosive mixtures (flour, coal dust)",
+      "keywords": {
+        "coal dust": 5.0,
+        "flour!": 5.0,
+        "flour mill": 5.0
+      }
+    },
+    {
+      "name": "Silver salts in photography",
+      "keywords": {
+        "silver bromide": 2.5,
+        "light": 2.5,
+        "photographic": 5.0
+      }
+    }
+  ],
   "twins": [],
   "groupings": {
     "default": "adel",

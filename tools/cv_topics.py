@@ -68,11 +68,12 @@ def run_fold(job) -> dict:
     examples = [(r["text"], want[r["uid"]][0]) for r in rows
                 if learn and r["uid"] in want and session_of(r) not in hidden]
     clf = K.Classifier(examples=examples)
-    groups, twins = K.load_removed(), K.twin_groups()
+    groups, since, twins = K.load_removed(), K.syllabus_from(), K.twin_groups()
     papers = defaultdict(list)
     for r in rows:
         if session_of(r) in hidden:
-            text = K.kept_text(r["text"], K.detect_removed(r["text"], r["category"], groups, clf))
+            gone = K.detect_removed(r["text"], r["category"], groups, clf, r["year"], since)
+            text = K.kept_text(r["text"], gone)
             papers[r["file"]].append({**r, "text": text, "topic_manual": 0, "topic": None})
     out = {}
     for qs in papers.values():

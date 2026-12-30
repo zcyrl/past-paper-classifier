@@ -1,5 +1,6 @@
 {
   "syllabus": "9700_biology_2025-2027_syllabus.pdf",
+  "syllabus_from": 2022,
   "units": [
     {
       "name": "Cell structure",
@@ -1175,5 +1176,90 @@
       ]
     }
   ],
-  "removed_content": []
+  "removed_content": [
+    {
+      "name": "Smoking and lung disease",
+      "keywords": {
+        "tobacco smoke": 5.0,
+        "cigarette": 5.0,
+        "smoking": 5.0,
+        "smoker": 5.0,
+        "people who smoke": 5.0,
+        "nicotine": 5.0,
+        "lung cancer": 5.0,
+        "copd!": 5.0,
+        "chronic obstructive": 5.0,
+        "emphysema": 5.0,
+        "bronchitis": 5.0,
+        "carbon monoxide": 5.0,
+        "carboxyhaemoglobin": 5.0
+      }
+    },
+    {
+      "name": "Autoimmune disease (myasthenia gravis)",
+      "keywords": {
+        "myasthenia": 5.0,
+        "autoimmune": 5.0,
+        "auto-immune": 5.0
+      }
+    },
+    {
+      "name": "Smallpox and measles",
+      "keywords": {
+        "smallpox": 5.0,
+        "measles": 5.0,
+        "morbillivirus": 5.0
+      }
+    },
+    {
+      "name": "Non-infectious disease",
+      "keywords": {
+        "non-infectious disease": 5.0
+      }
+    },
+    {
+      "name": "Bioinformatics",
+      "keywords": {
+        "bioinformatics": 5.0
+      }
+    },
+    {
+      "name": "Menstrual cycle and contraceptive pills",
+      "keywords": {
+        "menstrual": 5.0,
+        "contracepti": 5.0,
+        "oestrogen": 5.0,
+        "progesterone": 5.0
+      }
+    },
+    {
+      "name": "C4 plants (maize and sorghum)",
+      "keywords": {
+        "c4 plant": 5.0,
+        "pep carboxylase": 5.0,
+        "bundle sheath": 5.0,
+        "maize or sorghum": 5.0
+      }
+    },
+    {
+      "name": "Vitamin A enhanced rice",
+      "keywords": {
+        "golden rice": 5.0
+      }
+    },
+    {
+      "name": "Reflex arcs",
+      "keywords": {
+        "reflex": 5.0
+      }
+    },
+    {
+      "name": "Gametogenesis and prenatal tests",
+      "keywords": {
+        "gametogenesis": 5.0,
+        "amniocentesis": 5.0,
+        "chorionic villus": 5.0
+      }
+    }
+  ]
 }

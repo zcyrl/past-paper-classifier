@@ -1,5 +1,6 @@
 {
   "syllabus": "0625_physics_2026-2028_syllabus.pdf",
+  "syllabus_from": 2023,
   "units": [
     {
       "name": "Motion, forces and energy",
@@ -633,6 +634,33 @@
         "cathode ray": 5,
         "deflection tube": 5,
         "electron gun": 5
+      }
+    },
+    {
+      "name": "Barometers and manometers",
+      "keywords": {
+        "barometer": 5.0,
+        "manometer": 5.0
+      }
+    },
+    {
+      "name": "Thermometer design and thermal capacity",
+      "keywords": {
+        "liquid-in-glass": 5.0,
+        "thermometers": 5.0,
+        "thermal capacity": 5.0
+      }
+    },
+    {
+      "name": "Methods of demagnetisation",
+      "keywords": {
+        "demagnetis": 5.0
+      }
+    },
+    {
+      "name": "Specific latent heat",
+      "keywords": {
+        "latent heat": 5.0
       }
     }
   ]

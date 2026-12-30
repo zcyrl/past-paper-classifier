@@ -26,6 +26,7 @@ import statistics
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 
+from . import classify as K
 from . import cut as C
 from . import db
 from . import difficulty as D
@@ -41,6 +42,7 @@ _ANALYZER_CACHE: dict = {}
 _DECODE_CACHE: dict = {}
 _DIFF_CACHE: dict = {}
 _TRIM_CACHE: dict = {}
+_REMOVED_CACHE: dict = {}
 
 
 def _cache_sig() -> tuple[int, int]:
@@ -271,8 +273,26 @@ def _usable(q: dict, years, sessions, own_years, require_ms=True) -> bool:
     return True
 
 
-def library(ps, years, sessions, require_ms=True) -> dict[str, list[dict]]:
-    """paper key -> the usable questions of that paper (any topic), years and sessions."""
+def check_syllabus(rows) -> None:
+    """Set 'removed' of every row from today's topics.json. The column in the database is only as new as the last
+    Topics run, so a test never relies on it: a rule added later has to count for questions already in the library."""
+    data = K.load_topics()
+    groups, since = K.load_removed(data), K.syllabus_from(data)
+    key = (SUBJECT, _cache_sig()[1])
+    if key not in _REMOVED_CACHE:
+        _REMOVED_CACHE.clear()
+        _REMOVED_CACHE[key] = {}
+    seen = _REMOVED_CACHE[key]
+    for r in rows:
+        k = (r["category"], r["year"], r["text"])
+        if k not in seen:
+            seen[k] = K.detect_removed(r["text"] or "", r["category"], groups, None, r["year"], since)
+        r["removed"] = seen[k]
+
+
+def library(ps, years, sessions, require_ms=True, off_syllabus: set | None = None) -> dict[str, list[dict]]:
+    """paper key -> the usable questions of that paper (any topic), years and sessions.
+    off_syllabus: collects the uids that were left out only because they are not in the current syllabus."""
     cats = sorted({p.category for p in ps})
     if not cats:
         return {}
@@ -289,15 +309,18 @@ def library(ps, years, sessions, require_ms=True) -> dict[str, list[dict]]:
         r["segs"] = json.loads(r.get("segs") or "[]")
         r["ms_segs"] = json.loads(r.get("ms_segs") or "[]")
         r["also_topics"] = json.loads(r.get("also_topics") or "[]")
-        r["removed"] = json.loads(r.get("removed") or "{}")
+    check_syllabus(rows)
     out = {}
     for p in ps:
         allowed_cats = {p.category}
         if uses_lin and p.category.startswith("u") and p.category[1:].isdigit():
             allowed_cats.add("lin")
-        out[p.key] = [q for q in rows if q["category"] in allowed_cats
-                      and (not p.component or str(q["component"] or "").upper().startswith(p.component))
-                      and _usable(q, tuple(years), sessions, own_years, require_ms)]
+        mine = [q for q in rows if q["category"] in allowed_cats
+                and (not p.component or str(q["component"] or "").upper().startswith(p.component))]
+        out[p.key] = [q for q in mine if _usable(q, tuple(years), sessions, own_years, require_ms)]
+        if off_syllabus is not None:
+            off_syllabus.update(q["uid"] for q in mine if q["removed"] and not q["removed_keep"] and
+                                _usable({**q, "removed": {}}, tuple(years), sessions, own_years, require_ms))
     return out
 
 
@@ -465,7 +488,17 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
 
     # ---- 5. Per-subject deep scope verification + Cambridge/Edexcel threshold difficulty scoring
     custom_lib = lib is not None
-    lib = lib if lib is not None else library(ps, years, sessions, require_ms)
+    off_syllabus: set = set()
+    lib = lib if lib is not None else library(ps, years, sessions, require_ms, off_syllabus)
+    since = K.syllabus_from(raw_data)
+    if off_syllabus and not raw_data.get("removed_content"):
+        add("warning", f"Papers before {since} are not used.",
+            f"The syllabus changed in {since} and this subject has no list of removed content yet, so "
+            f"{len(off_syllabus)} older question(s) cannot be checked. Add the list on the Topics step to use them.")
+    elif off_syllabus:
+        add("info", f"{len(off_syllabus)} question(s) left out: not in the current syllabus.",
+            f"Papers from {since} on were set on this syllabus; every older question is checked against the "
+            f"content that was removed." if since else "They use content on this subject's removed-content list.")
     examples = _manual_examples_from_db() if lib else []
     sig = _cache_sig()
     custom_data = data is not None
@@ -482,6 +515,8 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
     tmap_sig = (len(tmap), round(sum(float(v.get("hardness") or 0) for v in tmap.values()), 4)) if tmap else (0, 0)
     sess_key = tuple(sorted(sessions))
 
+    covers: dict[str, list[str]] = defaultdict(list)     # unit -> the papers of this test that have questions on it
+    empties = []                                         # (paper, units it has nothing on, how to explain that)
     for p in ps:
         allowed = set(plan.topics[p.key])
         allowed_units = {plan.unit_of[t] for t in allowed if t in plan.unit_of} & chosen_unit_names
@@ -772,6 +807,8 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
 
         # Units that will have no question, one message per real reason.
         have = {q["unit"] for q in kept_pool}
+        for name in have:
+            covers[name].append(p.name)
         in_range = defaultdict(list)
         for q in verified_pool:
             in_range[q["unit"]].append(q)
@@ -786,10 +823,7 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
             why_empty["level" if u["name"] in in_range else "range" if u["name"] in on_topic else
                       "mixed" if left_out[u["name"]] else "none"].append(u)
 
-        def unit_list(us) -> str:
-            return join(f"Unit {u['no']} ({u['name']})" for u in us)
-
-        def precision_tip(us) -> str:
+        def precision_tip(us, wider=wider) -> str:
             """The first wider precision that brings a question back for some of these units."""
             for lvl, got in wider.items():
                 back = [u for u in us if any(name == u["name"] for name, _ in got.values())]
@@ -798,8 +832,10 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                             f"{join('Unit ' + str(u['no']) for u in back)}.")
             return ""
 
-        rest = "The test is made from the other units."
-        for reason, us in why_empty.items():
+        # Written after the last paper (another paper may cover the unit), so it keeps this paper's values.
+        def explain(reason, us, p=p, in_range=in_range, prof_map=prof_map, left_out=left_out,
+                    tip=precision_tip) -> tuple[str, str]:
+            it = "it" if len(us) == 1 else "them"
             if reason == "level":
                 counts = []
                 for u in us:
@@ -809,20 +845,21 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
                             bands[prof_map[q["uid"]].band] += 1
                     counts.append(f"Unit {u['no']}: " + ", ".join(
                         f"{bands[b]} {b}" for b in ("Easy", "Medium", "Hard", "Very Hard") if bands[b]))
-                add("warning", f"No {band_lbl} {p.name} questions on {unit_list(us)}.",
-                    f"Your library has them at other levels ({'; '.join(counts)}). {rest} "
-                    f"Pick another Difficulty to include {'it' if len(us) == 1 else 'them'}." + precision_tip(us))
-            elif reason == "range":
-                add("warning", f"No {p.name} questions within {range_lbl} marks on {unit_list(us)}.",
-                    f"{rest} Widen the marks range to include {'it' if len(us) == 1 else 'them'}.")
-            elif reason == "mixed":
+                return (f"No {band_lbl} {p.name} questions on {unit_list(us)}.",
+                        f"Your library has them at other levels ({'; '.join(counts)}). {{rest}} "
+                        f"Pick another Difficulty to include {it}." + tip(us))
+            if reason == "range":
+                return (f"No {p.name} questions within {range_lbl} marks on {unit_list(us)}.",
+                        f"{{rest}} Widen the marks range to include {it}.")
+            if reason == "mixed":
                 k = sum(left_out[u["name"]] for u in us)
-                add("warning", f"No {p.name} questions only on {unit_list(us)}.",
-                    f"{k} question(s) were left out in {prec_lbl} mode: they also test units you didn't pick, or their "
-                    f"topic is not certain. {rest}" + precision_tip(us))
-            else:
-                add("warning", f"No {p.name} questions on {unit_list(us)} in your library ({y0}–{y1}).",
-                    f"{rest} Add years or sessions, or download more papers.")
+                return (f"No {p.name} questions only on {unit_list(us)}.",
+                        f"{k} question(s) were left out in {prec_lbl} mode: they also test units you didn't pick, or "
+                        f"their topic is not certain. {{rest}}" + tip(us))
+            return (f"No {p.name} questions on {unit_list(us)} in your library ({y0}–{y1}).",
+                    "{rest} Add years or sessions, or download more papers.")
+
+        empties += [(reason, us, explain) for reason, us in why_empty.items()]
 
         if n <= 0:
             add("error", f"Set how long {p.name} is.", "Give a number of marks or questions above 0.")
@@ -878,7 +915,25 @@ def validate(unit_names, paper_keys, years, sessions, lengths=None, topic_names=
         if len(chosen) > 1 and mode == "questions" and n < len(have):
             add("warning", f"{p.name}: {n} question(s) can't cover {len(have)} units.",
                 "Some units will have no question in this test.")
+
+    # A unit one paper has nothing on is only worth a warning when no other paper of this test has it either.
+    for reason, us, explain in empties:
+        for level, some in (("warning", [u for u in us if u["name"] not in covers]),
+                            ("info", [u for u in us if u["name"] in covers])):
+            if not some:
+                continue
+            title, detail = explain(reason, some)
+            if level == "warning":
+                rest = "The test is made from the other units."
+            else:
+                other = join(sorted({name for u in some for name in covers[u["name"]]}))
+                rest = f"{other} can still cover {'it' if len(some) == 1 else 'them'} in this test."
+            add(level, title, detail.replace("{rest}", rest))
     return plan
+
+
+def unit_list(us) -> str:
+    return join(f"Unit {u['no']} ({u['name']})" for u in us)
 
 
 MIN_TRIM_MARKS = 3          # a shorter leftover ("name part A [1]") is not worth a place in a test
